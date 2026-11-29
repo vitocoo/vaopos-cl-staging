@@ -7,15 +7,18 @@
 <link rel="icon" type="image/png" href="favicon-48.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
-<title>[STAGING] Clientes · VAO POS</title>
+<title>Clientes · VAO POS</title>
 <style>
-/* clientes.html v1 (v044.1) — P2 Gestión. Gestión de clientes: lista, deuda, ficha con movimientos, desactivar / reactivar / eliminar.
+/* clientes.html v2 (v046.2): ➕ Agregar cliente (nombre y teléfono) sin tener que fiarle primero. Abre solo con #nuevo (botón «Agregar cliente» de la botonera).
+   clientes.html v1 (v044.1) — P2 Gestión. Gestión de clientes: lista, deuda, ficha con movimientos, desactivar / reactivar / eliminar.
    Antes el botón «Clientes» abría Fiados. Para fiar o cobrar se sigue usando 🧾 Fiados (este módulo no cobra). */
 .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
 .filtros button { border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 999px; padding: 6px 12px; font: 700 .82rem inherit; cursor: pointer; min-height: 36px; }
 .filtros button.activo { border-color: var(--grupo); background: var(--grupo-fondo); color: var(--grupo-tinta); }
 .deuda { font-weight: 900; color: var(--rojo); white-space: nowrap; }
 .mov { border-bottom: 1px solid var(--borde); padding: 6px 0; font-size: .86rem; }
+.cab-v2 { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.cab-v2 .vao-campo { margin-bottom: 0; }
 </style>
 </head>
 <body>
@@ -25,13 +28,13 @@
   <div id="vaoAviso" class="oculto"></div>
   <div class="vao-kpis" id="kpis"></div>
   <div class="vao-tarjeta">
-    <div class="vao-campo"><label for="buscar">Buscar cliente</label><input id="buscar" placeholder="Nombre o teléfono"></div>
+    <div class="cab-v2"><div class="vao-campo"><label for="buscar">Buscar cliente</label><input id="buscar" placeholder="Nombre o teléfono"></div>
+      <button class="vao-btn primario vao-escribe" id="btnNuevo" type="button">➕ Agregar cliente</button></div>
     <div class="filtros" id="filtros"><button data-f="todos" class="activo">Todos</button><button data-f="deben">💰 Con deuda</button><button data-f="inactivos">⛔ Desactivados</button></div>
     <div id="msg" class="oculto"></div>
     <ul class="vao-lista" id="lista"></ul>
   </div>
 </main>
-<div class="staging-badge">STAGING</div>
 <script src="vao-comun.js"></script>
 <script>
 const $ = id => document.getElementById(id); let CLI = [], DEUDA = {}, FILTRO = 'todos';
@@ -43,7 +46,7 @@ function pintar() {
   $('lista').innerHTML = l.length ? l.map((c, i) => { const d = DEUDA[norm(c.nombre)] || 0;
     return '<li class="vao-item"><div class="izq"><b>' + VAO.esc(c.nombre) + (c.activo ? '' : ' <span class="vao-chip gris">desactivado</span>') + '</b><small>' + VAO.esc(c.telefono || 'sin teléfono') + '</small></div>' +
       (d > 0 ? '<span class="deuda">' + VAO.pesos(d) + '</span>' : '') + '<button class="vao-btn chico" data-i="' + CLI.indexOf(c) + '">Ficha</button></li>'; }).join('')
-    : VAO.vacio('👥', CLI.length ? 'Ningún cliente con ese filtro.' : 'Todavía no hay clientes. Se crean solos cuando fiás desde 🧾 Fiados o el POS.');
+    : VAO.vacio('👥', CLI.length ? 'Ningún cliente con ese filtro.' : 'Todavía no hay clientes. Tocá ➕ Agregar cliente, o se crean solos cuando fiás desde 🧾 Fiados o el POS.');
   $('lista').querySelectorAll('[data-i]').forEach(b => b.onclick = () => ficha(CLI[+b.dataset.i]));
 }
 async function cargar() {
@@ -84,8 +87,42 @@ async function ficha(c) {
     b.disabled = false;
   });
 }
+// v2 (v046.2): ➕ Agregar cliente. Lo guarda el servidor (agregarCliente) con las mismas reglas que un fiado nuevo:
+// no crea otro si ya existe ese nombre o ese teléfono. Queda enseguida en la lista y para fiar.
+function nuevoCliente(nombreInicial) {
+  if (VAO.soloLectura) return;
+  const m = document.createElement('div'); m.className = 'vao-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Agregar cliente');
+  m.innerHTML = '<div><h2 style="margin:0 0 8px">➕ Agregar cliente</h2>' +
+    '<div class="vao-campo"><label for="ncNombre">Nombre</label><input id="ncNombre" maxlength="60" autocomplete="off" placeholder="Ej.: Rosa Pérez"></div>' +
+    '<div class="vao-campo"><label for="ncTel">Teléfono (WhatsApp, opcional)</label><input id="ncTel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Ej.: 2944 551234"></div>' +
+    '<div id="ncMsg" class="oculto"></div>' +
+    '<div class="vao-fila" style="margin-top:10px"><button class="vao-btn primario" id="ncGuardar" type="button">Guardar cliente</button><button class="vao-btn" id="ncCerrar" type="button">Cancelar</button></div></div>';
+  document.body.appendChild(m);
+  const cerrar = () => m.remove();
+  m.addEventListener('click', e => { if (e.target === m) cerrar(); });
+  m.querySelector('#ncCerrar').onclick = cerrar;
+  const inN = m.querySelector('#ncNombre'), inT = m.querySelector('#ncTel'), bt = m.querySelector('#ncGuardar');
+  if (nombreInicial && !/^\d+$/.test(nombreInicial)) inN.value = nombreInicial; else if (nombreInicial) inT.value = nombreInicial;
+  setTimeout(() => inN.focus(), 50);
+  const guardar = async () => {
+    const nombre = inN.value.trim(), telefono = inT.value.trim();
+    if (!nombre) { VAO.msg(m.querySelector('#ncMsg'), 'Escribí el nombre del cliente.', 'error'); inN.focus(); return; }
+    bt.disabled = true; bt.textContent = 'Guardando…';
+    let r; try { r = await VAO.api('agregarCliente', { nombre: nombre, telefono: telefono }); } catch (e) { r = { success: false, error: VAO.sinConexion }; }
+    bt.disabled = false; bt.textContent = 'Guardar cliente';
+    if (!r || !r.success) { VAO.msg(m.querySelector('#ncMsg'), (r && r.error) || 'No se pudo guardar.', 'error'); return; }
+    VAO.msg(m.querySelector('#ncMsg'), r.mensaje || 'Cliente guardado.', 'ok');
+    $('buscar').value = r.nombre || nombre;
+    setTimeout(cerrar, 1100);
+    cargar();
+  };
+  bt.onclick = guardar;
+  [inN, inT].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); guardar(); } }));
+}
 VAO.iniciar({ modulo: 'extra_fiados_gestion', titulo: 'Clientes', icono: '👥', grupo: 'P2' }).then(ok => {
   if (!ok) return;
+  $('btnNuevo').onclick = () => nuevoCliente($('buscar').value.trim());
+  if (location.hash === '#nuevo') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} nuevoCliente(''); }
   $('buscar').oninput = pintar;
   $('filtros').querySelectorAll('button').forEach(b => b.onclick = () => { FILTRO = b.dataset.f; $('filtros').querySelectorAll('button').forEach(x => x.classList.toggle('activo', x === b)); pintar(); });
   cargar();
@@ -93,7 +130,7 @@ VAO.iniciar({ modulo: 'extra_fiados_gestion', titulo: 'Clientes', icono: '👥',
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'clientes', nombre: 'Clientes', version: '1' };
+window.VAO_PAGINA = { id: 'clientes', nombre: 'Clientes', version: '2' };
 </script>
 <script src="vao-version.js"></script>
 </body>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>[STAGING] SmartPOS · VAO Sistemas</title>
+<title>SmartPOS · VAO Sistemas</title>
 <!-- V33: app instalable (PWA). Íconos con el logo nuevo de VAO. -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0D47A1">
@@ -1042,27 +1042,6 @@ body.carrito-on .fab-cot { display: none !important; }
 </style>
 </head>
 <body>
-<!-- STAGING-ONLY:INICIO -->
-<style>
-@keyframes vaoStgPulso {
-    0%, 94%, 100% { transform: scale(1); }
-    96% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255,120,0,.35); }
-    98% { transform: scale(1); }
-}
-#vaoStagingBadge { animation: vaoStgPulso 30s ease-in-out infinite; transform-origin: left bottom; }
-@media (prefers-reduced-motion: reduce) { #vaoStagingBadge { animation: none; } }
-</style>
-<div id="vaoStagingBadge" style="position:fixed;left:6px;bottom:84px;z-index:99999;padding:3px 8px;border-radius:10px;background:rgba(255,120,0,0.88);color:#fff;font:600 11px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25);">🧪 STAGING · sistema de pruebas</div>
-<script>
-(function () { // mantener [STAGING] en el título aunque el POS lo reemplace
-    var P = '[STAGING] ';
-    function f() { if (document.title.indexOf(P) !== 0) document.title = P + document.title; }
-    f();
-    var t = document.querySelector('title');
-    if (t) new MutationObserver(f).observe(t, { childList: true, characterData: true, subtree: true });
-})();
-</script>
-<!-- STAGING-ONLY:FIN -->
 
 <!-- OVERLAY PIN -->
 <div id="overlayPin" style="position:fixed;inset:0;z-index:5000;background:linear-gradient(135deg,#0A2472,#1E88E5);
@@ -1139,6 +1118,7 @@ body.carrito-on .fab-cot { display: none !important; }
                 font-weight:700;cursor:pointer;font-family:inherit;margin-right:6px;">📣</button>
         <!-- V43.6: en el celular, ✨ P3 PRO, Mi plan y Salir van acá (iconos) para dejar más lugar al catálogo -->
         <button class="hdr-cel hdr-p3" id="hdrVerP3" onclick="verP3V432()" style="display:none" title="Conocé P3 PRO" aria-label="Conocé P3 PRO">✨</button>
+        <button class="hdr-cel hdr-act-v4356" id="hdrActualizar" onclick="cargarProductos(true)" title="Actualizar" aria-label="Actualizar productos (el carrito no se toca)">🔄</button>   <!-- V43.56: solo celular; en pantallas grandes está al lado del buscador -->
         <button class="hdr-cel" id="hdrMiPlan" onclick="abrirPagoPlan()" title="Mi plan" aria-label="Mi plan">💳</button>
         <button class="hdr-cel hdr-salir" id="hdrSalir" onclick="confirmarSalir()" title="Salir" aria-label="Salir">🚪</button>
     </div>
@@ -1477,7 +1457,7 @@ body.carrito-on .fab-cot { display: none !important; }
     <div class="modal-sheet">
         <div class="modal-handle"></div>
         <div class="modal-header">
-            <span class="modal-titulo">📦 Ingresar mercadería</span>
+            <span class="modal-titulo">📦 Cargar productos y mercadería</span>
             <button class="modal-cerrar" onclick="cerrarIngreso()">✕</button>
         </div>
         <div class="form-scroll">
@@ -1527,7 +1507,7 @@ body.carrito-on .fab-cot { display: none !important; }
     <div class="modal-sheet">
         <div class="modal-handle"></div>
         <div class="modal-header">
-            <span class="modal-titulo">✏️ Ajuste rápido</span>
+            <span class="modal-titulo">✏️ Ajuste rápido de productos</span>
             <button class="modal-cerrar" onclick="cerrarAjuste()">✕</button>
         </div>
         <!-- Buscador FIJO arriba, nunca scrollea -->
@@ -1642,7 +1622,7 @@ body.carrito-on .fab-cot { display: none !important; }
     <div class="modal-sheet" style="padding-bottom:20px;">
         <div class="modal-handle"></div>
         <div class="modal-header">
-            <span class="modal-titulo">📊 Resumen del día</span>
+            <span class="modal-titulo">💵 Caja de hoy</span>
             <button class="modal-cerrar" onclick="cerrarResumen()">✕</button>
         </div>
         <div style="overflow-y:auto;max-height:75vh;padding-bottom:10px;" id="resumenContenido"></div>
@@ -1665,8 +1645,8 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 }
 
 // ========== CONFIG ==========
-const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.52';   // V43.52: banderita 🇨🇱/🇦🇷 en la esquina del círculo del comercio, según la dirección (Chile / Argentina) · V43.51: aviso «VAO POS se actualizó a v…» con la versión completa (antes comparaba solo el 43 y no avisaba desde la V43) y cartel «Hay una versión nueva» (vao-version.js) · V43.50: COBRO ÚNICO = el mixto para todos (abre directo en las tarjetas; la deuda sumada va dentro; transferencia con alias y QR); cotización una vez por día; Clientes en P1; sin Cobro mixto / Monedas en la botonera · V43.49: «Revisar cobro» al instante: las cuentas las hace la app (mismas que el servidor); el servidor las vuelve a controlar al confirmar · V43.48: pesos chilenos y dólares abren vacíos (se paga con billetes; el saldo queda como referencia) · V43.47: pago mixto — cada medio arranca con el saldo (en su moneda) y ✕ para borrar · V43.46: los pasos del cobro a la vista (con el tiempo que midió el servidor, Code.gs v045.7) · V43.45: el pago mixto usa siempre la cotización del servidor (al volver de Mis datos, al abrir el mixto y al revisar) · V43.44: celular — paso 1 «Cobrar →» (acción principal), paso 2 «Siguiente →» con borde que late · V43.43: un solo aviso verde al registrar (el cartel de avance; sin el aviso viejo encima) · V43.42: celular — el botón de la barra dice «Siguiente →» y late (borde) mientras hay productos · V43.41: avance real del cobro con segundos y reintento automático sin duplicar; panel técnico con ?diag=1 · V43.40: el botón del ticket muestra «Preparando… calculando la deuda» y se pone verde cuando está listo · V43.39: la lista de clientes se abre hacia arriba si abajo la tapan el teclado o los botones · V43.38: «Revisando si ya debe» recién al elegir el cliente (no mientras se escribe) · V43.37: el Fiado común no deja confirmar mientras revisa si el cliente ya debe · V43.36: el ticket del Fiado común muestra la deuda total del cliente · V43.35: el buscador de clientes funciona desde la primera letra aunque la lista todavía esté llegando · V43.34: el Fiado común busca el cliente mientras escribís (como Copihue) · V43.33: ticket de WhatsApp estilo Copihue (cómo pagó, vuelto a la deuda, estado de la deuda con números del servidor) · V43.32: PAGO MIXTO estilo Copihue · V43.31: COBRO ÚNICO (un medio o combinado en la misma pantalla, cuenta en centavos igual al servidor, resumen con monedas y equivalentes) + siempre arranca en P1 (pedido V43.30, no estaba en este respaldo) · V43.28: botón Stock en P2 (stock.html) + config.pack2_editor_stock   // lo que se ve en el encabezado (para saber qué versión cargó el celular)
+const API_URL  = 'https://script.google.com/macros/s/AKfycby7dKjuGSCBfz5tWB8ca2TaJ_eGrxwJlh6s4LGrBrElapESH9bDPQbGWaaCp7YUBFeN/exec';
+const APP_VERSION_TXT = '43.56';   // V43.56 (v046.2): navegación en 4 ramas (Productos · Clientes · Ventas · Plata) desde la planilla; 📣 Promociones dentro de Ventas; ⚙️ Mi comercio y 🎙️ Voz arriba; un solo 🔄; «Vendiste hoy» en Caja de hoy · V43.55: sin las etiquetitas P2 / P3 en los botones (pedido de Víctor; el plan se ve en Mi plan y planes.html; los permisos los sigue controlando el servidor) · V43.54: botonera por TAREA desde la planilla (Vender, Productos, Consultas, PRO, Complementos, Mi comercio: nombres, íconos, tarjetas y orden salen de BOTONES_VAO / TARJETAS_VAO; el plan de cada botón, de PLANES_VAO) · ✏️ Corregir productos en P1 · «Sin stock» escrito · cantidad en azul · Hoy con gráfico por medio (P2) · en la computadora botones más grandes y sin «Instalar app» ni Cotizar flotante · VV43.53: con la caja vacía, cartel «Cargá tu primer producto» con botón que abre Ingresar (antes solo decía «Sin productos») y aviso para dejar VAO en la pantalla del celular (Android e iPhone) con el código del comercio · V43.52: banderita 🇨🇱/🇦🇷 en la esquina del círculo del comercio, según la dirección (Chile / Argentina) · V43.51: aviso «VAO POS se actualizó a v…» con la versión completa (antes comparaba solo el 43 y no avisaba desde la V43) y cartel «Hay una versión nueva» (vao-version.js) · V43.50: COBRO ÚNICO = el mixto para todos (abre directo en las tarjetas; la deuda sumada va dentro; transferencia con alias y QR); cotización una vez por día; Clientes en P1; sin Cobro mixto / Monedas en la botonera · V43.49: «Revisar cobro» al instante: las cuentas las hace la app (mismas que el servidor); el servidor las vuelve a controlar al confirmar · V43.48: pesos chilenos y dólares abren vacíos (se paga con billetes; el saldo queda como referencia) · V43.47: pago mixto — cada medio arranca con el saldo (en su moneda) y ✕ para borrar · V43.46: los pasos del cobro a la vista (con el tiempo que midió el servidor, Code.gs v045.7) · V43.45: el pago mixto usa siempre la cotización del servidor (al volver de Mis datos, al abrir el mixto y al revisar) · V43.44: celular — paso 1 «Cobrar →» (acción principal), paso 2 «Siguiente →» con borde que late · V43.43: un solo aviso verde al registrar (el cartel de avance; sin el aviso viejo encima) · V43.42: celular — el botón de la barra dice «Siguiente →» y late (borde) mientras hay productos · V43.41: avance real del cobro con segundos y reintento automático sin duplicar; panel técnico con ?diag=1 · V43.40: el botón del ticket muestra «Preparando… calculando la deuda» y se pone verde cuando está listo · V43.39: la lista de clientes se abre hacia arriba si abajo la tapan el teclado o los botones · V43.38: «Revisando si ya debe» recién al elegir el cliente (no mientras se escribe) · V43.37: el Fiado común no deja confirmar mientras revisa si el cliente ya debe · V43.36: el ticket del Fiado común muestra la deuda total del cliente · V43.35: el buscador de clientes funciona desde la primera letra aunque la lista todavía esté llegando · V43.34: el Fiado común busca el cliente mientras escribís (como Copihue) · V43.33: ticket de WhatsApp estilo Copihue (cómo pagó, vuelto a la deuda, estado de la deuda con números del servidor) · V43.32: PAGO MIXTO estilo Copihue · V43.31: COBRO ÚNICO (un medio o combinado en la misma pantalla, cuenta en centavos igual al servidor, resumen con monedas y equivalentes) + siempre arranca en P1 (pedido V43.30, no estaba en este respaldo) · V43.28: botón Stock en P2 (stock.html) + config.pack2_editor_stock   // lo que se ve en el encabezado (para saber qué versión cargó el celular)
 const APP_VERSION = 43; // V43.32 (v045.7): PAGO MIXTO estilo Copihue — dos recuadros (a pagar/pagado · recibido/falta-vuelto), tarjetas por medio con «¿Cuánto recibís?», Enter/AGREGAR y ✕ por ingreso; «Tarjeta / Posnet» unifica débito, crédito y QR; «Cobrar deuda del cliente» aparte del mixto y «Aplicar vuelto a deuda» dentro; una deuda no se paga con otro fiado · V43.18: 🗑 vaciar flotante (celular); 🔄 Actualizar en la botonera P1 (base) con aviso; volver del Cotizador sin recargar todo · V43.17: computadora — catálogo y venta lado a lado (el catálogo usa todo el alto) y herramientas en una franja compacta · V43.8: celular «carrito al tocar» — el catálogo ocupa la pantalla; 🛒 (con cantidad) en la barra de Cobrar abre la venta para corregir; 🔍 y 🔄 flotantes; «✏️ Corregir la venta» en Confirmar · V43.7: «Venta actual · Limpiar» solo aparece con productos en el carrito; 📣 comparte el afiche nuevo (og-vao-pos-2.jpg) · V43.6: celular — mini botones P1 · P2 · P3 · ➕ (tocar abre/cierra sus herramientas; arranca cerrado), Mi plan / Salir / ✨ en el encabezado y barra de Cobrar más baja · V43.5: Mi plan igual que planes.html v5.5 (cada tarjeta con sus herramientas y «Incluye ✔ Todo P1 · ✔ Todo P2») · V43.4: con la prueba vencida o en modo consulta, ↩️ Anular queda bloqueado como Ingresar y Ajustar; «Pagar mi plan» → «Elegir mi plan» (el pago lo confirma VAO) · V43.3: «✨ P3 PRO» abre su propia ventana (precio, las 7 herramientas que suma con su explicación, Pedir por WhatsApp y Comparar planes) · V43.2: botones ocultos por el comercio (P2/P3, Mis datos → ⚙️ Ajustes) y cotización propia con fecha (aviso a los 7 días) · en el celular las tarjetas se pliegan (una abierta, las demás en una línea con sus íconos; se recuerda cuál) · pastilla dorada «✨ P3 PRO» que abre Mi plan para quien no tiene P3 · V43.1: «Mi plan» con tarjetas (P2 abraza a P1, P3 abraza a P2; P2 recomendado; tu plan marcado) · V43 (v044.1): botonera desde la MATRIZ CENTRAL de aplicaciones del servidor (un botón por aplicación y su destino); Clientes abre clientes.html (antes Fiados), Mis datos abre misdatos.html e Inventario abre inventario.html (antes los dos abrían la misma ventana); tarjeta P3 PRO (paquete completo) y tarjeta ➕ Complementos (Cobro mixto, Monedas, Juego); Mi plan con P1/P2/P3 PRO y lo que suma cada uno · V42 (v044): la tarjeta P3 muestra cada complemento contratado (cotización, compras, salidas, finanzas, mis deudas, egresos, juego, voz) y abre su pantalla; P2 suma ↩️ Anular venta; 💳 Mi plan coherente (nombres del servidor, sin «Pagar» si el pago en línea está apagado: se pide a VAO) · V41 (v043): las funciones se muestran en TARJETAS por plan — P1 · Esencial, P2 · Gestión y P3 · Complementos — cada una con título, descripción y sus botones; solo las contratadas (sin tarjetas vacías ni botones bloqueados); en celular se apilan · V40 (v043): la barra se arma por plan — P1 Esencial (Ingresar, Hoy, Fiados) y P2 Gestión (Ajustar, Reportes) en grupos; se ve solo lo contratado y habilitado; 🔀 Mixto solo con el complemento Cobro avanzado; ✔️ Revisar inventario solo con P2; 💳 Mi plan muestra tu plan, complementos y vencimiento y permite pedir cambios por WhatsApp · V39: 🔀 Mixto (solo si VAO prende el cobro avanzado): varios medios, monedas, vuelto, fiar lo que falta o cobrar deuda, con Revisar antes de cobrar y reintento sin duplicar; Hoy muestra la caja del servidor (todos los equipos); Mis datos → ✔️ Revisar inventario (solo lectura) · V38: al fiar avisa si el cliente ya debe (solo lectura, no bloquea) · V37: sin 🏠 en el encabezado (cerraba la sesión); Salir pide confirmación; '¿Perdiste o te robaron el celular?' en la pantalla del PIN · V36: PIN oculto ●●●●●● con 👁️; 📣 Compartir con el afiche (menú del celular: elegís WhatsApp Business); PIN: cierra el teclado y muestra ⏳ Verificando visible arriba; aviso único de versión nueva · V35: 📣 comparte planes.html?v=N (WhatsApp guarda la vista previa vieja de un link ya enviado) · V34: botón 💬 Soporte por WhatsApp a VAO Sistemas (encabezado y pantalla del PIN) · V33: app instalable (manifest + service worker sin copias) y recuerda el último comercio · V32: el Historial se abre SOLO (cierra Mis datos antes; en algunos celulares quedaba tapado) · V31: 🕵️ Historial de cambios (solo lectura, backend v040.4) · V30: búsqueda por TODAS las palabras
 const HOY_KEY    = 'vao_ventas_' + PREFIJO + '_' + new Date().toISOString().slice(0, 10);
 const CARRITO_KEY= 'vao_carrito_' + PREFIJO;
@@ -1729,7 +1709,8 @@ function generarToolbarSegunPacks(config) {
     });
     _aplicarAppsV43_(botonesPorPack);    // V43: si el servidor manda la matriz central de aplicaciones, ella decide (mismo resultado que el permiso real)
     _pintarComplementosP3V42_(config);   // V42: un botón por complemento contratado
-    ['tarjetaP1', 'tarjetaP2', 'tarjetaP3', 'tarjetaC'].forEach(function (g) { // V41: una tarjeta sin botones no se muestra
+    _tarjetasPorTareaV4354_();   // V43.54: si el servidor manda las tarjetas por tarea, se arma con ellas
+    _idsTarjetasV4354_().forEach(function (g) { // V41: una tarjeta sin botones no se muestra
         const el = document.getElementById(g); if (!el) return;
         el.style.display = [...el.querySelectorAll('.btn-tool')].some(b => b.style.display !== 'none') ? '' : 'none';
     });
@@ -1737,13 +1718,137 @@ function generarToolbarSegunPacks(config) {
     _plegablesV432_();
 }
 
+// V43.54: TARJETAS POR TAREA desde la planilla (servidor v046.1: getConfig.prestaciones.tarjetas y apps[].tarjeta/orden/nombre/icono/grupo).
+// Los botones de siempre se MUEVEN a su tarjeta (mismo id y misma acción); las páginas sin botón fijo se crean acá.
+// El servidor sigue controlando cada acción: mover o renombrar un botón no cambia ningún permiso. Sin tarjetas del servidor, queda como antes.
+function _idsTarjetasV4354_() { return [...document.querySelectorAll('#planesPos > .tarjeta-plan')].map(t => t.id); }
+function _etqV4354_(t, ETQ) { return ETQ[t.id] || [t.dataset.etq || '•', t.dataset.sub || '']; }
+function _tarjetasPorTareaV4354_() {
+    const apps = _appsV43_(), tars = PRESTACIONES_ACTUAL && PRESTACIONES_ACTUAL.tarjetas;
+    if (!apps || !Array.isArray(tars) || !tars.length || !apps.some(a => a.tarjeta)) return false;
+    const cont = document.getElementById('planesPos'); if (!cont) return false;
+    const cuenta = cont.querySelector('.planes-cuenta');
+    const _cl = c => String(c || '').replace(/[^A-Z0-9_]/g, '');
+    const ENC = 'ENCABEZADO', subs = tars.filter(t => _cl(t.dentro) && _cl(t.dentro) !== _cl(t.clave) && tars.some(x => _cl(x.clave) === _cl(t.dentro) && !_cl(x.dentro)));   // V43.56
+    _subTarjetasV4356_(subs);   // V43.56: cada tarjeta «dentro» de otra es una ventanita (sus botones van ahí)
+    tars.forEach(t => {
+        const clave = String(t.clave || '').replace(/[^A-Z0-9_]/g, ''); if (!clave) return;
+        if (clave === ENC || subs.indexOf(t) !== -1) return;   // V43.56: el encabezado y las tarjetas «dentro» no se dibujan como tarjeta
+        let sec = document.getElementById('tarjeta_' + clave);
+        if (!sec) {
+            sec = document.createElement('section'); sec.className = 'tarjeta-plan tarea'; sec.id = 'tarjeta_' + clave;
+            sec.innerHTML = '<div class="tp-cab"><span class="tp-sello"></span><div><h2 class="tp-titulo"></h2><p class="tp-desc"></p></div></div><div class="tp-botones"></div>';
+        }
+        sec.dataset.plan = clave; sec.dataset.etq = t.icono || '•'; sec.dataset.sub = t.titulo || clave;
+        const se = sec.querySelector('.tp-sello'); se.textContent = t.icono || '•'; se.title = t.titulo || clave;
+        sec.querySelector('.tp-titulo').textContent = t.titulo || clave; sec.querySelector('.tp-desc').textContent = t.descripcion || '';
+        cont.insertBefore(sec, cuenta);   // en el orden de TARJETAS_VAO
+    });
+    document.querySelectorAll('.btn-gen-v4354').forEach(b => b.remove());
+    ['p3Complementos', 'cComplementos'].forEach(id => { const x = document.getElementById(id); if (x) x.innerHTML = ''; });
+    const porBoton = {}; Object.keys(BOTON_APP_V43_).forEach(b => { porBoton[BOTON_APP_V43_[b]] = b; });
+    const ocu = _ocultosV432_(), andr = /Android/i.test(navigator.userAgent || ''), mc = !!(CONFIG_ACTUAL && CONFIG_ACTUAL.modoConsulta);
+    const lista = apps.slice().concat(subs.map(t => ({ _sub: t, orden: t.orden })));   // V43.56: el botón que abre cada tarjeta «dentro» va entre los botones de su tarjeta madre
+    const enc = [];
+    lista.sort((a, b) => (Number(a.orden) || 0) - (Number(b.orden) || 0)).forEach(a => {
+        if (a._sub) { const madre = document.getElementById('tarjeta_' + _cl(a._sub.dentro)); if (madre) madre.querySelector('.tp-botones').appendChild(_lanzadorSubV4356_(a._sub)); return; }
+        if (_cl(a.tarjeta) === ENC) { enc.push(a); return; }   // V43.56: van arriba (encabezado)
+        const sec = document.getElementById('tarjeta_' + String(a.tarjeta || '').replace(/[^A-Z0-9_]/g, '')); if (!sec) return;
+        let el = porBoton[a.id] ? document.getElementById(porBoton[a.id]) : null;
+        if (!el && a.pagina && /^[a-z0-9_-]+\.html(#[a-z0-9_-]+)?$/i.test(a.destino || '')) {   // página sin botón fijo (PRO, complementos, Cotizar) · V43.56: admite #nuevo
+            if (!(a.habilitada === true && ocu.indexOf(a.id) === -1 && (!a.soloAndroid || andr))) return;
+            if (a.id === 'cotizador' && (mc || _celuV438_())) return;   // en el celular Cotizar sigue siendo el botón flotante
+            el = document.createElement('button'); el.type = 'button'; el.className = 'btn-tool p3mod btn-gen-v4354'; el.id = 'btnApp_' + a.id;
+            const dp = String(a.destino).split('#'); el.onclick = () => { window.location.href = dp[0] + '?p=' + PREFIJO + (dp[1] ? '#' + dp[1] : ''); };
+            el.innerHTML = '<span class="ico"></span><span class="txt"></span>';
+        }
+        if (!el) return;
+        const ic = el.querySelector('.ico'), tx = el.querySelector('.txt');
+        if (ic) ic.textContent = a.icono || ''; if (tx) tx.textContent = a.nombre || ''; el.title = a.descripcion || a.nombre || '';
+        { const tag = el.querySelector('.plan-tag'); if (tag) tag.remove(); }   // V43.55: sin etiquetas P2 / P3 (decisión de Víctor)
+        sec.querySelector('.tp-botones').appendChild(el);
+    });
+    // V43.56: 🔄 Actualizar ya no va en la botonera: queda uno solo, al lado del buscador (es del sistema, no del negocio).
+    _encabezadoV4356_(enc, porBoton, ocu, andr);   // V43.56: Mi comercio y Voz arriba (iconos del encabezado y, en pantallas grandes, junto a Mi plan)
+    ['tarjetaP1', 'tarjetaP2', 'tarjetaP3', 'tarjetaC'].forEach(id => { const t = document.getElementById(id); if (t) t.remove(); });   // las tarjetas por plan ya quedaron vacías
+    subs.forEach(t => _actualizarLanzadorV4356_(_cl(t.clave)));
+    document.querySelectorAll('#planesPos > .tarjeta-plan').forEach(s => { const n = [...s.querySelectorAll('.btn-tool')].filter(b => b.style.display !== 'none').length;
+        s.classList.toggle('muchos', n > 4); s.style.setProperty('--n-botones', String(Math.max(n, 1))); });   // computadora: cada tarjeta ancha según sus botones
+    document.body.classList.add('tareas-v4354');
+    return true;
+}
+// V43.56: tarjeta «dentro» de otra (ej.: 📣 Promociones dentro de 🛒 Ventas). En la tarjeta madre se ve como UN botón;
+// al tocarlo se abre una ventanita con sus botones (los mismos de siempre, con su misma acción y su mismo permiso).
+function _subTarjetasV4356_(subs) {
+    document.querySelectorAll('.modal-bg.sub-v4356').forEach(m => { if (!subs.some(t => 'modalSub_' + String(t.clave).replace(/[^A-Z0-9_]/g, '') === m.id)) m.remove(); });
+    subs.forEach(t => {
+        const clave = String(t.clave).replace(/[^A-Z0-9_]/g, ''); let m = document.getElementById('modalSub_' + clave);
+        if (!m) {
+            m = document.createElement('div'); m.className = 'modal-bg sub-v4356'; m.id = 'modalSub_' + clave;
+            m.innerHTML = '<div class="modal-sheet"><div class="modal-handle"></div><div class="modal-header"><span class="modal-titulo"></span><button class="modal-cerrar" type="button" aria-label="Cerrar">✕</button></div>' +
+                '<p class="sub-desc-v4356"></p><section class="sub-sec-v4356" id="tarjeta_' + clave + '"><div class="tp-botones"></div></section></div>';
+            m.addEventListener('click', e => { if (e.target === m || e.target.classList.contains('modal-cerrar')) m.classList.remove('open'); });
+            m.querySelector('.tp-botones').addEventListener('click', e => { if (e.target.closest('.btn-tool')) m.classList.remove('open'); });
+            document.body.appendChild(m);
+        }
+        m.querySelector('.modal-titulo').textContent = (t.icono ? t.icono + ' ' : '') + (t.titulo || clave);
+        m.querySelector('.sub-desc-v4356').textContent = t.descripcion || '';
+    });
+}
+function _lanzadorSubV4356_(t) {
+    const clave = String(t.clave).replace(/[^A-Z0-9_]/g, '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-tool btn-gen-v4354 btn-sub-v4356'; b.id = 'btnSub_' + clave; b.dataset.sub = clave;
+    b.innerHTML = '<span class="ico"></span><span class="txt"></span>'; b.querySelector('.ico').textContent = t.icono || '•'; b.querySelector('.txt').textContent = t.titulo || clave; b.title = t.descripcion || t.titulo || '';
+    b.onclick = () => { const m = document.getElementById('modalSub_' + clave); if (m) m.classList.add('open'); };
+    return b;
+}
+function _actualizarLanzadorV4356_(clave) {   // sin botones visibles adentro → el botón no se muestra (igual que una tarjeta vacía)
+    const b = document.getElementById('btnSub_' + clave), sec = document.getElementById('tarjeta_' + clave); if (!b || !sec) return;
+    b.style.display = [...sec.querySelectorAll('.btn-tool')].some(x => x.style.display !== 'none') ? '' : 'none';
+}
+// V43.56: botones de la tarjeta ENCABEZADO (Mi comercio, Voz): arriba, como Mi plan y Salir. Respeta permiso, ocultos y «solo Android».
+function _encabezadoV4356_(enc, porBoton, ocu, andr) {
+    document.querySelectorAll('.hdr-gen-v4356').forEach(x => x.remove());
+    let guarda = document.getElementById('guardaEncV4356');
+    if (!guarda) { guarda = document.createElement('div'); guarda.id = 'guardaEncV4356'; guarda.hidden = true; document.body.appendChild(guarda); }
+    const hdrRef = document.getElementById('hdrMiPlan'), ctaRef = document.getElementById('btnMiPlan');
+    enc.forEach(a => {
+        let accion = null;
+        const fijo = porBoton[a.id] ? document.getElementById(porBoton[a.id]) : null;
+        if (fijo) { if (fijo.style.display === 'none') return; guarda.appendChild(fijo); accion = () => fijo.click(); }   // el botón de siempre, guardado (misma acción)
+        else if (a.pagina && /^[a-z0-9_-]+\.html(#[a-z0-9_-]+)?$/i.test(a.destino || '')) {
+            if (!(a.habilitada === true && ocu.indexOf(a.id) === -1 && (!a.soloAndroid || andr))) return;
+            const dp = String(a.destino).split('#'); accion = () => { window.location.href = dp[0] + '?p=' + PREFIJO + (dp[1] ? '#' + dp[1] : ''); };
+        }
+        if (!accion) return;
+        const nom = a.nombre || a.id, ico = a.icono || '•';
+        if (hdrRef && hdrRef.parentNode) {
+            const h = document.createElement('button'); h.type = 'button'; h.className = 'hdr-cel hdr-gen-v4356'; h.id = 'hdrApp_' + a.id;
+            h.textContent = ico; h.title = nom; h.setAttribute('aria-label', nom); h.onclick = accion;
+            hdrRef.parentNode.insertBefore(h, hdrRef);
+        }
+        if (ctaRef && ctaRef.parentNode) {
+            const c = document.createElement('button'); c.type = 'button'; c.className = 'btn-cuenta hdr-gen-v4356'; c.id = 'ctaApp_' + a.id;
+            c.innerHTML = '<span></span> <span></span>'; c.firstChild.textContent = ico; c.lastChild.textContent = nom; c.title = a.descripcion || nom; c.setAttribute('aria-label', nom); c.onclick = accion;
+            ctaRef.parentNode.insertBefore(c, ctaRef);
+        }
+    });
+}
+// V43.54: Hoy con gráfico (P2 Gestión): la caja del servidor repartida por medio. Los números son los del servidor.
+function _graficoCajaV4354_(porMedio) {
+    if (!(PRESTACIONES_ACTUAL && PRESTACIONES_ACTUAL.modulos && PRESTACIONES_ACTUAL.modulos.pack2_reportes === true)) return '';
+    const k = Object.keys(porMedio || {}).filter(m => Number(porMedio[m]) > 0); if (!k.length) return '';
+    const tot = k.reduce((s, m) => s + Number(porMedio[m]), 0), COL = ['#1E88E5', '#43A047', '#FB8C00', '#8E24AA', '#E53935', '#00897B'];
+    return '<div class="gcaja-v4354" aria-label="Caja por medio"><div class="gcaja-barra">' + k.map((m, i) => '<span style="width:' + (Number(porMedio[m]) / tot * 100).toFixed(2) + '%;background:' + COL[i % COL.length] + '"></span>').join('') + '</div>' +
+        '<div class="gcaja-ref">' + k.map((m, i) => '<span><i style="background:' + COL[i % COL.length] + '"></i>' + _escH(m) + ' ' + Math.round(Number(porMedio[m]) / tot * 100) + '%</span>').join('') + '</div></div>';
+}
 // V43.2: tarjetas plegables en el celular. Con más de una tarjeta, queda una abierta y las demás en una línea con sus íconos;
 // tocar el título abre esa y pliega las otras. Se recuerda cuál quedó abierta (solo en este equipo). En tablet y computadora no cambia nada.
 // También: pastilla dorada «✨ P3 PRO» (abre Mi plan) para quien todavía no tiene P3 PRO.
 function _claveTarjetaV432_() { return 'vao_tarjeta_' + (typeof PREFIJO !== 'undefined' ? PREFIJO : ''); }
 function _plegablesV432_() {
     const cont = document.getElementById('planesPos'); if (!cont) return;
-    const vis = ['tarjetaP1', 'tarjetaP2', 'tarjetaP3', 'tarjetaC'].map(id => document.getElementById(id)).filter(t => t && t.style.display !== 'none');
+    const vis = _idsTarjetasV4354_().map(id => document.getElementById(id)).filter(t => t && t.style.display !== 'none');
     vis.forEach(function (t) {
         const cab = t.querySelector('.tp-cab'); if (!cab) return;
         let mini = cab.querySelector('.tp-mini'); if (!mini) { mini = document.createElement('span'); mini.className = 'tp-mini'; mini.setAttribute('aria-hidden', 'true'); cab.querySelector('div').appendChild(mini); }
@@ -1759,7 +1864,7 @@ function _plegablesV432_() {
     cont.classList.toggle('mini', vis.length > 1);   // V43.6: en el celular, fila de mini botones
     let mt = cont.querySelector('.mini-tabs'); if (!mt) { mt = document.createElement('div'); mt.className = 'mini-tabs'; mt.setAttribute('role', 'tablist'); cont.insertBefore(mt, cont.firstChild); }
     const ETQ = { tarjetaP1: ['P1', 'Esencial'], tarjetaP2: ['P2', 'Gestión'], tarjetaP3: ['P3', 'PRO'], tarjetaC: ['C+', 'Compl.'] };   // V43.6: «C+» = complementos (pedido del dueño)
-    mt.innerHTML = vis.map(t => '<button type="button" role="tab" class="' + t.dataset.plan + '" data-t="' + t.id + '">' + ETQ[t.id][0] + (ETQ[t.id][1] ? '<small>' + ETQ[t.id][1] + '</small>' : '') + '</button>').join('') + '<div class="mini-pill" data-idx="0"></div>';   // V43.26: barrita paginadora
+    mt.innerHTML = vis.map(t => '<button type="button" role="tab" class="' + t.dataset.plan + '" data-t="' + t.id + '">' + _etqV4354_(t, ETQ)[0] + (_etqV4354_(t, ETQ)[1] ? '<small>' + _etqV4354_(t, ETQ)[1] + '</small>' : '') + '</button>').join('') + '<div class="mini-pill" data-idx="0"></div>';   // V43.26: barrita paginadora
     mt.querySelectorAll('button').forEach(b => b.onclick = () => { const ab = document.querySelector('#planesPos .tarjeta-plan:not(.plegada)'); _abrirTarjetaV432_(ab && ab.id === b.dataset.t ? '' : b.dataset.t, true); });
     let abierta = null; try { abierta = localStorage.getItem(_claveTarjetaV432_()); } catch (e) {}
     const celu = window.matchMedia && window.matchMedia('(max-width: 599px)').matches;
@@ -1789,7 +1894,7 @@ function cerrarP3V433() { document.getElementById('modalP3').classList.remove('o
 function pedirP3V433() { _pedirV42_(document.getElementById('p3Nombre').textContent || 'P3 PRO'); }
 function compararPlanesV433() { cerrarP3V433(); abrirPagoPlan(); }
 function _abrirTarjetaV432_(id, guardar) {
-    ['tarjetaP1', 'tarjetaP2', 'tarjetaP3', 'tarjetaC'].forEach(function (g) {
+    _idsTarjetasV4354_().forEach(function (g) {
         const t = document.getElementById(g); if (!t) return;
         const abierta = g === id; t.classList.toggle('plegada', !abierta);
         const cab = t.querySelector('.tp-cab'); if (cab) cab.setAttribute('aria-expanded', abierta ? 'true' : 'false');
@@ -1798,7 +1903,8 @@ function _abrirTarjetaV432_(id, guardar) {
     // V43.26: mover la barrita paginadora al índice del plan activo
     const _btns = [...document.querySelectorAll('#planesPos .mini-tabs button')];
     const _pill = document.querySelector('#planesPos .mini-tabs .mini-pill');
-    if (_pill) { const _idx = _btns.findIndex(b => b.dataset.t === id); _pill.dataset.idx = _idx >= 0 ? _idx : 0; }
+    if (_pill) { const _idx = _btns.findIndex(b => b.dataset.t === id); _pill.dataset.idx = _idx >= 0 ? _idx : 0;
+        if (_btns.length) { _pill.style.width = (100 / _btns.length) + '%'; _pill.style.transform = 'translateX(' + ((_idx >= 0 ? _idx : 0) * 100) + '%)'; } }   // V43.54: cualquier cantidad de tarjetas
     if (guardar) { try { localStorage.setItem(_claveTarjetaV432_(), id || 'cerrar'); } catch (e) {} }
 }
 
@@ -1830,7 +1936,7 @@ function _swipePlanesV4320_() {
         if (!mov) return;
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;   // muy corto o más vertical que horizontal
-        const IDS = ['tarjetaP1', 'tarjetaP2', 'tarjetaP3', 'tarjetaC'].filter(id => { const t = document.getElementById(id); return t && t.style.display !== 'none'; });
+        const IDS = _idsTarjetasV4354_().filter(id => { const t = document.getElementById(id); return t && t.style.display !== 'none'; });
         const ab = document.querySelector('#planesPos .tarjeta-plan:not(.plegada)');
         const ci = ab ? IDS.indexOf(ab.id) : 0;
         const ni = dx < 0 ? Math.min(ci + 1, IDS.length - 1) : Math.max(ci - 1, 0);
@@ -2133,7 +2239,7 @@ function irAlInicio() {
 document.getElementById('headerTitulo').textContent = PREFIJO;
 document.getElementById('lnkTerminos').href = 'contrato.html?p=' + encodeURIComponent(PREFIJO); // V28: contrato digital del comercio conectado
 // V43.52 · Admin V29: banderita del país según la dirección de la página (vaopos.vercel.app = Chile; vaopos-ar… = Argentina). Dibujada en SVG: en Windows, Chrome no dibuja las banderas emoji.
-function _paisVAO() { var h = String(location.hostname || ''); return (h === 'vaopos.vercel.app' || h.indexOf('vaopos-cl') === 0) ? 'CL' : (h.indexOf('vaopos-ar') === 0 ? 'AR' : ''); }
+function _paisVAO() { var h = String(location.hostname || ''); return h === 'vaopos.vercel.app' ? 'CL' : (h.indexOf('vaopos-ar') === 0 ? 'AR' : ''); }
 function _banderaVAO(alto, sinMargen) {
     var p = _paisVAO(), a = alto || 12, w = Math.round(a * 1.5), s = 'width:' + w + 'px;height:' + a + 'px;vertical-align:-2px;margin-right:' + (sinMargen ? 0 : 5) + 'px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);';
     if (p === 'CL') return '<svg role="img" aria-label="Chile" viewBox="0 0 30 20" style="' + s + '"><title>Chile</title><rect width="30" height="20" fill="#D52B1E"/><rect width="30" height="10" fill="#fff"/><rect width="10" height="10" fill="#0039A6"/><polygon points="5,2 5.9,4.8 8.8,4.8 6.4,6.5 7.3,9.2 5,7.5 2.7,9.2 3.6,6.5 1.2,4.8 4.1,4.8" fill="#fff"/></svg>';
@@ -2357,7 +2463,7 @@ function renderListaTodos(conservarVista) {
         html += '<div class="cat-v4310">' + _escHTML(cat) + '</div>';
         cats[cat].forEach(p => { html += _filaProdV4310_(p, false); });
     });
-    container.innerHTML = chips + (html || '<div style="padding:20px;text-align:center;color:var(--gris);">Sin productos</div>');
+    container.innerHTML = chips + (html || _vacioCatalogoV4353_());   // V43.53: guía en vez de «Sin productos»
     _swipeInitV4310_();
     if (ancla && wrap) {
         const f = container.querySelector('.swipe-v4310[data-prod-id="' + ancla.id + '"]:not(.arriba)');
@@ -2371,9 +2477,9 @@ function _filaProdV4310_(p, arriba) {
     return '<div class="swipe-v4310' + (arriba ? ' arriba' : '') + '" data-prod-id="' + p.id + '" data-q="' + q + '"><div class="swipe-fondo">−1 ✋</div><div class="swipe-fondo-der">📊 Ventas</div>' +
         '<div class="prod-v439' + (q > 0 ? ' en-venta' : '') + (sinStock ? ' sin-stock' : '') + '" data-prod-id="' + p.id + '" onclick="agregarDesdeLista(' + p.id + ')">' +
         _tileV0451_(p) +
-            (q > 0 ? '<b class="globo-v439">' + (Number.isInteger(q) ? q : q.toFixed(1)) + '</b>' : '') + '</div>' +
+            (q > 0 ? '<b class="globo-v439" title="En la venta">×' + (Number.isInteger(q) ? q : q.toFixed(1)) + '</b>' : '') + '</div>' +
         '<div style="flex:1;min-width:0;">' +
-            '<div style="font-size:0.88rem;font-weight:600;color:var(--texto);">' + (sinStock ? '❌ ' : '') + p.name + '</div>' +
+            '<div style="font-size:0.88rem;font-weight:600;color:var(--texto);">' + p.name + (sinStock ? ' <span class="sinstock-v4354">Sin stock</span>' : '') + '</div>' +
             '<div style="font-size:0.7rem;color:var(--gris);">$' + p.price.toLocaleString('es-AR') + ' · Stock: ' + p.stock + '</div>' +
         '</div>' +
         (q > 0
@@ -2742,7 +2848,7 @@ window.addEventListener('pageshow', function (e) {   // V43.18: vuelta instantá
         // V43.22: al volver siempre mostrar P1 en mobile (el usuario ya usó otra pantalla, vuelve al punto de partida)
         if (window.matchMedia && window.matchMedia('(max-width: 599px)').matches) {
             try {
-                const vis = ['tarjetaP1','tarjetaP2','tarjetaP3','tarjetaC'].filter(id => { const t = document.getElementById(id); return t && t.style.display !== 'none'; });
+                const vis = _idsTarjetasV4354_().filter(id => { const t = document.getElementById(id); return t && t.style.display !== 'none'; });
                 if (vis.length) _abrirTarjetaV432_(vis[0], false);   // V43.23: vuelve a P1, sin auto-cierre
             } catch (x) {}
         }
@@ -3691,7 +3797,7 @@ function abrirResumen() {
         div.innerHTML = '<div style="text-align:center;padding:40px;color:#bbb;">Sin ventas hoy aún</div>';
     } else {
         div.innerHTML = '<div class="resumen-card">' +
-            '<div class="resumen-label">💰 Total del día</div>' +
+            '<div class="resumen-label">📱 Vendido en este equipo</div>' +   // V43.56: este número es solo de este celular; el de todos los equipos va arriba («Vendiste hoy»)
             '<div class="resumen-total">$' + total.toLocaleString('es-AR') + '</div>' +
             '<div class="resumen-stat">' +
                 '<span class="resumen-label">🛒 Ventas: <strong>' + ventas.length + '</strong></span>' +
@@ -3721,11 +3827,16 @@ async function mostrarCajaServidor() {
     if (!r || !r.success) { caja.innerHTML = '<div class="resumen-label">🏦 Caja del día (servidor)</div><div style="font-size:0.85rem;color:#c62828;padding-top:6px;">' + _escH(r && r.error ? (/Acción no reconocida/i.test(r.error) ? 'El servidor todavía no tiene la caja del día (falta actualizarlo).' : r.error) : 'Sin conexión: no se pudo consultar la caja. Las ventas no se ven afectadas.') + '</div>'; return; }
     const lista = (o) => { const k = Object.keys(o || {}); return k.length ? k.map(m => '<div style="display:flex;justify-content:space-between;font-size:0.88rem;padding:2px 0;"><span>' + _escH(m) + '</span><b>$' + Number(o[m]).toLocaleString('es-AR') + '</b></div>').join('') : '<div style="font-size:0.85rem;color:#999;">Sin movimientos</div>'; };
     const mon = Object.keys(r.cajonPorMoneda || {}).filter(m => m !== 'ARS' && r.cajonPorMoneda[m]).map(m => m + ' ' + Number(r.cajonPorMoneda[m]).toLocaleString('es-AR')).join(' · ');
-    caja.innerHTML = '<div class="resumen-label">🏦 Caja del día (servidor, todos los equipos)</div>' +
+    // V43.56: «Vendiste hoy» = ventas del día de todos los equipos, como las cuenta el servidor (ventasPorMedio: incluye lo fiado y descuenta lo anulado).
+    const vpm = r.ventasPorMedio && typeof r.ventasPorMedio === 'object' ? r.ventasPorMedio : null;
+    const vendido = vpm ? Object.keys(vpm).reduce((s, m) => s + (Number(vpm[m]) || 0), 0) : null;
+    caja.innerHTML = (vendido !== null ? '<div class="vendiste-v4356"><div class="resumen-label">🛒 Vendiste hoy</div><div class="resumen-total">$' + Math.round(vendido).toLocaleString('es-AR') + '</div>' +
+            (r.fiadoDelDia ? '<div style="font-size:0.8rem;color:#666;">De eso, fiado: $' + Number(r.fiadoDelDia).toLocaleString('es-AR') + ' (todavía no entró a la caja)</div>' : '') + '</div>' : '') +
+        '<div class="resumen-label">🏦 Plata que entró a la caja hoy (todos los equipos)</div>' +
         '<div class="resumen-total" style="font-size:1.4rem;">$' + Number(r.totalCaja || 0).toLocaleString('es-AR') + '</div>' +
         '<div style="font-size:0.72rem;color:#888;margin:6px 0 2px;text-transform:uppercase;letter-spacing:1px;">Entró por medio (ventas + cobros de fiados − vueltos)</div>' + lista(r.cajaPorMedio) +
         (r.fiadoDelDia ? '<div style="font-size:0.85rem;margin-top:6px;">🧾 Quedó fiado hoy: <b>$' + Number(r.fiadoDelDia).toLocaleString('es-AR') + '</b></div>' : '') +
-        (mon ? '<div style="font-size:0.85rem;margin-top:6px;">💱 En el cajón también: <b>' + _escH(mon) + '</b></div>' : '');
+        (mon ? '<div style="font-size:0.85rem;margin-top:6px;">💱 En el cajón también: <b>' + _escH(mon) + '</b></div>' : '') + _graficoCajaV4354_(r.cajaPorMedio);   // V43.54
 }
 function _escH(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -6039,6 +6150,220 @@ async function instalarApp() {
     _eventoInstalar = null; document.getElementById('btnInstalarApp').style.display = 'none';
 }
 </script>
+<!-- ===== V43.53: PRIMEROS PASOS — cartel de bienvenida (caja vacía) y aviso para dejar VAO en la pantalla ===== -->
+<!-- Solo pantalla: no habla con el servidor, no cambia cobro, ventas, stock ni PIN. El botón usa el mismo «📦 Ingresar» de siempre. -->
+<style>
+.bienv-v4353 { margin: 18px 14px; padding: 20px 18px; background: #F3F8FF; border: 2px dashed #90CAF9; border-radius: 18px; text-align: center; color: #0D2B4E; }
+.bienv-v4353 .bv-ico { font-size: 2.2rem; line-height: 1; }
+.bienv-v4353 .bv-tit { font-weight: 800; font-size: 1.15rem; margin: 8px 0 6px; }
+.bienv-v4353 .bv-txt { font-size: .95rem; line-height: 1.4; color: #37474F; }
+.bienv-v4353 .bv-btn { margin: 14px auto 12px; display: block; width: 100%; max-width: 320px; padding: 15px 14px; border: none; border-radius: 14px;
+    background: #2CCB6F; color: #0E1A12; font-weight: 800; font-size: 1.05rem; font-family: inherit; cursor: pointer; box-shadow: 0 4px 12px rgba(44,203,111,.35); }
+.bienv-v4353 .bv-pasos { text-align: left; max-width: 320px; margin: 0 auto; font-size: .9rem; line-height: 1.55; color: #37474F; }
+.bienv-v4353 .bv-ayuda { margin-top: 12px; font-size: .85rem; color: #546E7A; }
+.bienv-v4353 .bv-ayuda button { background: none; border: none; color: #1565C0; font-weight: 700; font-family: inherit; font-size: inherit; cursor: pointer; padding: 0; text-decoration: underline; }
+.bienv-v4353.suave { border-style: solid; border-color: #E3F2FD; background: #fff; }
+#ingPrimeraVezV4353 { background: #E8F5E9; border-left: 4px solid #2CCB6F; padding: 10px 12px; border-radius: 10px; font-size: .9rem; line-height: 1.4; margin-bottom: 12px; color: #1B3A23; }
+.inst-v4353 { position: fixed; left: 10px; right: 10px; bottom: max(114px, calc(var(--tb, 80px) + 14px)); z-index: 950; max-width: 460px; margin: 0 auto;
+    background: #0D2B4E; color: #fff; border-radius: 16px; padding: 14px 14px 12px; box-shadow: 0 10px 28px rgba(0,0,0,.35); font-size: .92rem; line-height: 1.4; }
+.inst-v4353 .inst-tit { font-weight: 800; font-size: 1.02rem; margin: 0 26px 6px 0; }
+.inst-v4353 .inst-x { position: absolute; top: 6px; right: 8px; background: none; border: none; color: #B0BEC5; font-size: 1.2rem; cursor: pointer; padding: 4px 6px; }
+.inst-v4353 .inst-cod { margin-top: 8px; padding: 7px 9px; background: rgba(255,255,255,.1); border-radius: 9px; font-size: .85rem; }
+.inst-v4353 .inst-bot { display: flex; gap: 8px; margin-top: 10px; }
+.inst-v4353 .inst-bot button { flex: 1; padding: 11px 8px; border-radius: 11px; border: none; font-weight: 800; font-family: inherit; font-size: .95rem; cursor: pointer; }
+.inst-v4353 .inst-si { background: #2CCB6F; color: #0E1A12; }
+.inst-v4353 .inst-no { background: rgba(255,255,255,.14); color: #fff; }
+body.inst-v4353-on #btnInstalarApp { display: none !important; }
+body.carrito-on .inst-v4353 { display: none !important; }
+</style>
+<div id="instalarV4353" class="inst-v4353" hidden role="dialog" aria-live="polite">
+    <button class="inst-x" type="button" aria-label="Cerrar" onclick="cerrarInstalarV4353_()">✕</button>
+    <div class="inst-tit">📲 Dejá VAO POS en tu pantalla</div>
+    <div id="instTxtV4353"></div>
+    <div class="inst-cod" id="instCodV4353"></div>
+    <div class="inst-bot"><button class="inst-si" id="instSiV4353" type="button" onclick="instalarAhoraV4353_()">📲 Instalar</button><button class="inst-no" id="instNoV4353" type="button" onclick="cerrarInstalarV4353_()">Ahora no</button></div>
+</div>
+<script>
+// ── A. Caja vacía: en vez de «Sin productos», qué pasó y qué hacer ahora ──
+let _estadoCatV4353 = 'inicio';   // inicio · cargando · ok · error (se lee del indicador de carga que ya existe; no cambia cargarProductos)
+(function () {
+    const ind = document.getElementById('indicadorCarga'); if (!ind || !window.MutationObserver) return;
+    new MutationObserver(function () {
+        const antes = _estadoCatV4353;
+        _estadoCatV4353 = ind.classList.contains('cargando') ? 'cargando' : ind.classList.contains('ok') ? 'ok' : (antes === 'cargando' ? 'error' : antes);
+        if (_estadoCatV4353 !== antes && _estadoCatV4353 === 'error' && !productos.length && typeof listaTodosAbierta !== 'undefined' && listaTodosAbierta) renderListaTodos();
+    }).observe(ind, { attributes: true, attributeFilter: ['class'] });
+})();
+function _puedeIngresarV4353_() {
+    const b = document.getElementById('btnIngreso');
+    return !!(b && b.style.display !== 'none' && !b.classList.contains('bloqueado-prueba') && !(typeof MODO_CONSULTA !== 'undefined' && MODO_CONSULTA));
+}
+function _vacioCatalogoV4353_() {
+    const viejo = '<div style="padding:20px;text-align:center;color:var(--gris);">Sin productos</div>';
+    if (productos.length) return viejo;                                   // hay productos pero ninguno en este filtro
+    if (_estadoCatV4353 === 'inicio' || _estadoCatV4353 === 'cargando')
+        return '<div class="bienv-v4353 suave"><div class="bv-txt">⏳ Trayendo tus productos…</div></div>';
+    if (_estadoCatV4353 === 'error')
+        return '<div class="bienv-v4353 suave"><div class="bv-ico">📡</div><div class="bv-tit">No pudimos traer tus productos</div>' +
+               '<div class="bv-txt">Revisá que tengas internet y tocá <b>🔄 Actualizar</b>. No se perdió nada.</div></div>';
+    if (!_puedeIngresarV4353_()) return viejo;                            // sin permiso para cargar (plan o modo consulta): como antes
+    return '<div class="bienv-v4353">' +
+        '<div class="bv-ico">👋</div>' +
+        '<div class="bv-tit">¡Bienvenido! Empecemos por tus productos</div>' +
+        '<div class="bv-txt">Tu caja todavía está vacía. Cargá 5 o 10 de los que más vendés y ya podés cobrar.</div>' +
+        '<button class="bv-btn" type="button" onclick="primerProductoV4353_()">➕ Cargar mi primer producto</button>' +
+        '<div class="bv-pasos">1️⃣ Cargás el producto con su <b>precio de venta</b>.<br>2️⃣ Lo tocás y se suma a la venta.<br>3️⃣ Tocás <b>Cobrar</b> y listo.</div>' +
+        '<div class="bv-ayuda">Después, para cargar más, usá <b>📦 Ingresar</b>.<br>¿Te trabaste? <button type="button" onclick="abrirSoporte()">💬 Escribinos por WhatsApp</button></div>' +
+        '</div>';
+}
+function primerProductoV4353_() {
+    const b = document.getElementById('btnIngreso');
+    if (b) b.click(); else abrirIngreso();   // el mismo camino que el botón 📦 Ingresar (con todas sus protecciones)
+}
+// Ayuda dentro de «Ingresar mercadería» cuando todavía no hay ningún producto
+(function () {
+    const modal = document.getElementById('modalIngreso'); if (!modal || !window.MutationObserver) return;
+    const scroll = modal.querySelector('.form-scroll'); if (!scroll) return;
+    const tip = document.createElement('div'); tip.id = 'ingPrimeraVezV4353'; tip.style.display = 'none';
+    tip.innerHTML = '💡 <b>Tu primer producto:</b> escribí el nombre, cuántos tenés y el <b>precio de VENTA</b>. ' +
+                    'El costo, la categoría y el proveedor los podés dejar vacíos.';
+    scroll.insertBefore(tip, scroll.firstChild);
+    new MutationObserver(function () {
+        if (modal.classList.contains('open')) tip.style.display = productos.length ? 'none' : '';
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+})();
+
+// ── B. Aviso para dejar VAO en la pantalla del celular (una vez; si lo cierra, no vuelve) ──
+const _INST_KEY_V4353 = 'vao_aviso_instalar';
+function _esAppV4353_() { return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true); }
+function _plataformaV4353_() {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    const dentroDeApp = /FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/i.test(ua);   // navegador interno de otra app
+    return { ios: ios, android: android, dentroDeApp: dentroDeApp, celu: ios || android || /Mobi/i.test(ua) };
+}
+function _textoInstalarV4353_(conBoton) {
+    const p = _plataformaV4353_();
+    if (p.dentroDeApp) return p.ios
+        ? 'Para que VAO quede como una app, abrí este enlace en <b>Safari</b> y ahí tocá <b>Compartir ⬆️</b> → <b>«Agregar a pantalla de inicio»</b>.'
+        : 'Para que VAO quede como una app, abrí este enlace en <b>Chrome</b> (menú <b>⋮</b> → <b>«Abrir en Chrome»</b>) y ahí tocá <b>Instalar</b>.';
+    if (p.ios) return 'Tocá <b>Compartir</b> (el cuadrado con la flecha ⬆️) y elegí <b>«Agregar a pantalla de inicio»</b>. Te queda el ícono de VAO como cualquier app.';
+    if (conBoton) return 'Tocá <b>Instalar</b> y te queda el ícono de VAO en el celular, como cualquier app. Así no lo perdés si cerrás el navegador.';
+    return 'Tocá el menú <b>⋮</b> (arriba a la derecha) y elegí <b>«Instalar app»</b> o <b>«Agregar a pantalla de inicio»</b>. Te queda el ícono de VAO como cualquier app.';
+}
+function _mostrarInstalarV4353_() {
+    const caja = document.getElementById('instalarV4353'); if (!caja || !caja.hidden) return;
+    const conBoton = !!(typeof _eventoInstalar !== 'undefined' && _eventoInstalar);
+    document.getElementById('instTxtV4353').innerHTML = _textoInstalarV4353_(conBoton);
+    document.getElementById('instCodV4353').innerHTML = '🔑 Tu código de comercio es <b>' + _escHTML(PREFIJO) + '</b>. Si alguna vez se cierra, entrás con ese código y tu PIN.';
+    document.getElementById('instSiV4353').style.display = conBoton ? '' : 'none';
+    document.getElementById('instNoV4353').textContent = conBoton ? 'Ahora no' : 'Entendido';
+    caja.hidden = false; document.body.classList.add('inst-v4353-on');
+}
+function cerrarInstalarV4353_() {
+    const caja = document.getElementById('instalarV4353'); if (caja) caja.hidden = true;
+    document.body.classList.remove('inst-v4353-on');
+    try { localStorage.setItem(_INST_KEY_V4353, new Date().toISOString()); } catch (e) {}
+}
+async function instalarAhoraV4353_() {
+    try { await instalarApp(); } catch (e) {}
+    cerrarInstalarV4353_();
+}
+window.addEventListener('appinstalled', cerrarInstalarV4353_);
+(function () {
+    try { if (localStorage.getItem(_INST_KEY_V4353)) return; } catch (e) {}
+    if (_esAppV4353_() || !_plataformaV4353_().celu) return;
+    let vueltas = 0, listoDesde = 0;
+    const t = setInterval(function () {
+        if (++vueltas > 90) { clearInterval(t); return; }   // 3 minutos como mucho
+        const pin = document.getElementById('overlayPin');
+        const libre = pin && pin.style.display === 'none' && _estadoCatV4353 === 'ok' &&
+                      !document.querySelector('.modal-bg.open') && !document.body.classList.contains('carrito-on');
+        if (!libre) { listoDesde = 0; return; }
+        if (!listoDesde) { listoDesde = Date.now(); return; }
+        if (Date.now() - listoDesde < 3000) return;          // que primero vea su caja tranquilo
+        clearInterval(t); _mostrarInstalarV4353_();
+    }, 2000);
+})();
+</script>
+
+
+<!-- ===== V43.54: tarjetas por tarea, etiqueta de plan, «Sin stock», cantidad, Hoy con gráfico y computadora ===== -->
+<style>
+.tarjeta-plan.tarea { --tp-color: #546E7A; --tp-fondo: #ECEFF1; --tp-tinta: #263238; }
+.tarjeta-plan.tarea[data-plan="VENDER"]       { --tp-color: #8E44AD; --tp-fondo: #F3E5F5; --tp-tinta: #4A148C; }
+.tarjeta-plan.tarea[data-plan="PRODUCTOS"]    { --tp-color: #E67E22; --tp-fondo: #FFF3E0; --tp-tinta: #8A3B00; }
+.tarjeta-plan.tarea[data-plan="CONSULTAS"]    { --tp-color: #1E88E5; --tp-fondo: #E3F2FD; --tp-tinta: #0D47A1; }
+.tarjeta-plan.tarea[data-plan="PRO"]          { --tp-color: #B07D12; --tp-fondo: #FFF6DC; --tp-tinta: #6B4A00; }
+.tarjeta-plan.tarea[data-plan="PRO"] .tp-sello { background: linear-gradient(135deg, #8A5A00, #D4A017 60%, #F3D27A); color: #241800; }
+.tarjeta-plan.tarea[data-plan="COMPLEMENTOS"] { --tp-color: #2E8B57; --tp-fondo: #E8F5E9; --tp-tinta: #1B5E20; }
+.tarjeta-plan.tarea[data-plan="MI_COMERCIO"]  { --tp-color: #546E7A; --tp-fondo: #ECEFF1; --tp-tinta: #263238; }
+/* V43.56: las 4 ramas (los colores de siempre, uno por rama) */
+.tarjeta-plan.tarea[data-plan="CLIENTES"]     { --tp-color: #8E44AD; --tp-fondo: #F3E5F5; --tp-tinta: #4A148C; }
+.tarjeta-plan.tarea[data-plan="VENTAS"]       { --tp-color: #1E88E5; --tp-fondo: #E3F2FD; --tp-tinta: #0D47A1; }
+.tarjeta-plan.tarea[data-plan="PLATA"]        { --tp-color: #2E8B57; --tp-fondo: #E8F5E9; --tp-tinta: #1B5E20; }
+.sub-desc-v4356 { margin: 0 16px 10px; color: #555; font-size: .88rem; }
+.sub-sec-v4356 .tp-botones { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; padding: 0 16px 8px; }
+.sub-sec-v4356 { --tp-color: #1E88E5; --tp-fondo: #E3F2FD; --tp-tinta: #0D47A1; }
+.sub-sec-v4356 .btn-tool { min-height: 64px; font-size: .9rem; background: var(--tp-fondo) !important; color: var(--tp-tinta) !important; border: 1px solid #BBDEFB !important; }
+.sub-sec-v4356 .btn-tool .ico { font-size: 1.5rem; }
+/* V43.56: con los nombres del comerciante («Cargar mercadería», «Lo que debo»…) el nombre del botón puede ir en dos renglones en vez de cortarse con «…» */
+body.tareas-v4354 .tarjeta-plan .btn-tool .txt { white-space: normal; text-overflow: clip; line-height: 1.08; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: center; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+@media (min-width: 600px) and (max-height: 1000px) { body .planes-pos .tarjeta-plan.tarea { min-width: calc(var(--n-botones, 2) * 82px + 14px); } }   /* V43.56: lugar para «Presupuestos» o «Promociones» enteros; si no entran en una fila, la tarjeta pasa a la otra */
+@media (min-width: 600px) and (min-height: 1001px) { .planes-pos .tarjeta-plan.tarea .btn-tool { min-width: 82px; } }
+.vendiste-v4356 { border-bottom: 1px dashed #CFD8DC; padding-bottom: 8px; margin-bottom: 8px; }
+.vendiste-v4356 .resumen-total { color: #0D47A1; }
+@media (min-width: 600px) { .header-right .hdr-cel.hdr-act-v4356 { display: none !important; } }
+/* V43.56: celular — con ⚙️ y 🔄 arriba, los iconos del encabezado se achican un poco para que el nombre del comercio se siga leyendo */
+@media (max-width: 599px) {
+    .header-right { gap: 3px; }
+    .header-right .hdr-cel { width: 28px; height: 28px; font-size: .82rem; }
+    .header-right > button[onclick^="abrirSoporte"], .header-right > button[onclick^="abrirRecomendar"], .header-right > .lnk-terminos {
+        width: 28px; height: 28px; padding: 0 !important; border-radius: 50% !important; display: inline-flex; align-items: center; justify-content: center; font-size: .82rem !important; flex-shrink: 0; }
+}   /* V43.56: en pantallas grandes el 🔄 está al lado del buscador */
+.tarjeta-plan.tarea .tp-sello { font-size: .95rem; padding: 2px 6px; }
+.tarjeta-plan .btn-tool { position: relative; }
+.plan-tag { position: absolute; top: 2px; right: 3px; font-style: normal; font-size: .55rem; font-weight: 900; line-height: 1.35; padding: 0 4px; border-radius: 6px; background: #7E57C2; color: #fff; letter-spacing: .2px; }
+.plan-tag[data-g="P3"] { background: linear-gradient(135deg, #8A5A00, #D4A017); color: #241800; }
+.sinstock-v4354 { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #FFEBEE; color: #C62828; font-size: .68rem; font-weight: 800; vertical-align: 1px; }
+.globo-v439 { background: #1565C0 !important; }
+.prod-v439.sin-stock { opacity: 1 !important; background: #F5F5F5 !important; }   /* antes se transparentaba el fondo rojo del deslizar */
+.prod-v439.sin-stock > *:not(:last-child) { opacity: .6; }
+.gcaja-v4354 { margin-top: 10px; }
+.gcaja-barra { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: #ECEFF1; }
+.gcaja-barra span { display: block; height: 100%; }
+.gcaja-ref { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: .78rem; color: #455A64; }
+.gcaja-ref i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+/* celular: la tarjeta abierta dice dónde estás (ícono + título) */
+@media (max-width: 599px) {
+    .planes-pos.mini .tarjeta-plan.tarea .tp-cab { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .planes-pos.mini .tarjeta-plan.tarea .tp-cab .tp-sello { font-size: .8rem; padding: 1px 5px; }
+    .planes-pos.mini .tarjeta-plan.tarea .tp-desc, .planes-pos.mini .tarjeta-plan.tarea .tp-mini, .planes-pos.mini .tarjeta-plan.tarea .tp-flecha { display: none !important; }
+    .planes-pos.mini .tarjeta-plan.tarea .tp-titulo { font-size: .74rem; color: var(--tp-tinta); }
+}
+/* computadora y tablet: botones más grandes y el título de cada tarjeta a la vista */
+@media (min-width: 600px) and (max-height: 1000px) {
+    .tarjeta-plan .btn-tool, .tarjeta-plan.muchos .btn-tool { min-height: 44px; font-size: .76rem; padding: 4px 4px; }
+    .tarjeta-plan .btn-tool .ico { font-size: 1.15rem; }
+    .planes-pos .tarjeta-plan.tarea { flex: var(--n-botones, 2) 1 0; flex-direction: column; align-items: stretch; gap: 3px; padding: 3px 6px 5px;
+                                      min-width: calc(var(--n-botones, 2) * 70px + 14px); }   /* ancha según sus botones; si no entran, pasa a otra fila en vez de cortar nombres */
+    .tarjeta-plan.tarea .tp-cab { display: flex; align-items: center; gap: 5px; }
+    .tarjeta-plan.tarea .tp-cab > div { display: block; }
+    .tarjeta-plan.tarea .tp-cab .tp-desc { display: none; }
+    .tarjeta-plan.tarea .tp-cab .tp-sello { font-size: .72rem; padding: 0 4px; }
+    .tarjeta-plan.tarea .tp-titulo { font-size: .7rem; white-space: nowrap; color: var(--tp-tinta); margin: 0; }
+    .planes-pos .tarjeta-plan.tarea .tp-botones .btn-tool { min-width: 58px; }
+    .btn-cuenta, .header-right .hdr-cel { font-size: .78rem; }
+}
+@media (min-width: 900px) {
+    #btnInstalarApp { display: none !important; }            /* en la computadora no distrae del cobro */
+}
+@media (min-width: 600px) {
+    body.tareas-v4354 #fabCotizarV4314 { display: none !important; }   /* Cotizar está en la tarjeta Vender: no tapa la lista */
+}
+</style>
+
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
 window.VAO_PAGINA = { id: 'pos', nombre: 'VAO POS', version: APP_VERSION_TXT,

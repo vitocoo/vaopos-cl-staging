@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>[STAGING] VAO POS · Probalo gratis 7 días</title>
+<title>VAO POS · Probalo gratis 7 días</title>
 <meta name="description" content="VAO POS: ventas, stock, fiados y reportes para tu comercio, desde el celular. Probalo gratis 7 días, sin tarjeta.">
 <meta property="og:title" content="VAO POS · Tu comercio, organizado">
 <meta property="og:description" content="Probalo gratis 7 días. Sin tarjeta de crédito.">
-<meta property="og:image" content="https://vaopos-cl-staging.vercel.app/og-vao-pos-2.jpg">
+<meta property="og:image" content="https://vaopos.vercel.app/og-vao-pos-2.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-/* planes.html v5.8-CL (15/11): prefijo telefónico +56 por defecto (CL); selector +54/+56/+1/otro · v5.8 (13/11): WhatsApp con el número internacional correcto (5492944907380) y primero WhatsApp Business · v5.7 (07/11): vista previa al compartir con el afiche nuevo (og-vao-pos-2.jpg) · v5.6 (07/11): Prueba gratis arriba de «Planes» y clickeable (lleva al formulario); marco que abraza P1 → plan elegido; tarjetas alineadas · v5.5 (07/11): cada tarjeta muestra solo sus herramientas con su etiqueta encima; «Incluye ✔ Todo P1 · ✔ Todo P2» en una línea · v5.4 (07/11): sin «lista de espera» — «Reservar mi prueba gratis», aviso amable con WhatsApp y sin «no hay fecha asegurada» · v5.3 (07/11): el rompecabezas une P1 + P2 + P3 PRO en una sola pieza (antes P3 quedaba separada) · v5.2: enlace Términos · v5 (STAGING · v044.1) — tres planes como composición envolvente: P1 es la base, P2 abraza a P1, P3 PRO abraza a P1 y P2 y suma el paquete PRO.
+/* planes.html v5.10-CL (29/11): prefijo telefónico +56 por defecto (CL); selector +54/+56/+1/otro · v5.8 (13/11): WhatsApp con el número internacional correcto (5492944907380) y primero WhatsApp Business · v5.7 (07/11): vista previa al compartir con el afiche nuevo (og-vao-pos-2.jpg) · v5.6 (07/11): Prueba gratis arriba de «Planes» y clickeable (lleva al formulario); marco que abraza P1 → plan elegido; tarjetas alineadas · v5.5 (07/11): cada tarjeta muestra solo sus herramientas con su etiqueta encima; «Incluye ✔ Todo P1 · ✔ Todo P2» en una línea · v5.4 (07/11): sin «lista de espera» — «Reservar mi prueba gratis», aviso amable con WhatsApp y sin «no hay fecha asegurada» · v5.3 (07/11): el rompecabezas une P1 + P2 + P3 PRO en una sola pieza (antes P3 quedaba separada) · v5.2: enlace Términos · v5 (STAGING · v044.1) — tres planes como composición envolvente: P1 es la base, P2 abraza a P1, P3 PRO abraza a P1 y P2 y suma el paquete PRO.
    Complementos opcionales aparte (verdes). Íconos y nombres salen de la matriz central del servidor (catalogoV043.apps).
    planes.html v4 (STAGING · v044) — «Armá tu plan» como rompecabezas: arrastrar y encajar, o tocar las piezas.
    planes.html v3 (STAGING · v043) — página pública. Planes P1/P2, complementos P3 «Armá tu plan». Nombres, prestaciones y precios vienen del servidor (PLANES_VAO y COMPLEMENTOS_VAO). */
@@ -203,12 +203,6 @@ ul.hace b { color: var(--tinta); }
 .campo input:focus { border-color: var(--azul); outline: none; }
 .campo .ayuda { font-size: .85rem; color: var(--suave); margin-top: 3px; }
 .campo.mal input { border-color: var(--rojo); }
-/* v5.8-CL: prefijo teléfono */
-.tel-fila { display: flex; gap: 6px; }
-.tel-prefijo { flex: 0 0 auto; min-height: 50px; border: 2px solid var(--borde); border-radius: 10px; padding: 10px 8px; font: inherit; background: #fff; color: var(--texto); font-size: .97rem; cursor: pointer; }
-.tel-prefijo:focus { border-color: var(--azul); outline: none; }
-.campo.mal .tel-prefijo, .campo.mal input { border-color: var(--rojo); }
-.tel-numero { flex: 1 1 auto; }
 .trampa { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
 .condiciones { border: 2px solid var(--borde); border-radius: 10px; padding: 10px 12px; max-height: 190px; overflow-y: auto; font-size: .9rem; white-space: pre-line; background: #FAFCFF; }
 .check { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; margin: 12px 0 16px; font-weight: 700; }
@@ -236,6 +230,13 @@ details p { margin: 0; padding: 0 16px 14px; }
 footer { padding: 26px 0 40px; font-size: .88rem; color: var(--suave); }
 .oculto { display: none !important; }
 @media (min-width: 720px) { body { font-size: 18px; } .ticket { margin: -7px 40px 0; } }
+.p5-desc { margin: 4px 0 8px; font-size: .86rem; line-height: 1.35; color: #455A64; }   /* 5.10: descripción del plan (PLANES_VAO) */
+/* v5.8-CL: prefijo teléfono */
+.tel-fila { display: flex; gap: 6px; }
+.tel-prefijo { flex: 0 0 auto; min-height: 50px; border: 2px solid var(--borde); border-radius: 10px; padding: 10px 8px; font: inherit; background: #fff; color: var(--texto); font-size: .97rem; cursor: pointer; }
+.tel-prefijo:focus { border-color: var(--azul); outline: none; }
+.campo.mal .tel-prefijo, .campo.mal input { border-color: var(--rojo); }
+.tel-numero { flex: 1 1 auto; }
 </style>
 </head>
 <body>
@@ -406,7 +407,7 @@ footer { padding: 26px 0 40px; font-size: .88rem; color: var(--suave); }
 
 <script>
 // planes.html v5 (v044.1) — STAGING. v4 (v044) / v3 (v043): Todo lo comercial (precios, oferta, condiciones, cupos) lo decide el servidor.
-const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby7dKjuGSCBfz5tWB8ca2TaJ_eGrxwJlh6s4LGrBrElapESH9bDPQbGWaaCp7YUBFeN/exec';
 const URL_PUBLICA = location.origin + location.pathname;
 const LS_SOL = 'vao_registro_solicitud';
 const T0 = Date.now();
@@ -418,6 +419,29 @@ try { const e = JSON.parse(localStorage.getItem(LS_ELEC) || 'null'); if (e && ty
 function guardarEleccion() { try { localStorage.setItem(LS_ELEC, JSON.stringify(ELECCION)); } catch (e) {} }
 
 const $ = id => document.getElementById(id);
+
+// v5.8-CL: actualizar placeholder/ayuda al cambiar prefijo
+(function() {
+  const pref = $('telPrefijo'); if (!pref) return;
+  const ayudas = { '+56': 'Sin el 0. Ej.: 9 1234 5678', '+54': 'Sin 0 ni 15. Ej.: 2944 123456', '+1': 'Ej.: 212 555 1234', '': 'Con código de país completo' };
+  const ph = { '+56': '9 1234 5678', '+54': '2944 123456', '+1': '212 555 1234', '': '+XX ...' };
+  pref.addEventListener('change', function() {
+    const v = pref.value;
+    $('telefono').placeholder = ph[v] || ph[''];
+    $('ayudaTel').textContent = ayudas[v] || ayudas[''];
+  });
+})();
+
+function _telCL_(prefijo, numero) {
+  // Si el usuario ya escribió el prefijo completo (ej: +569...) no duplicar
+  var n = String(numero || '').trim();
+  if (!prefijo) return n; // "otro": tal cual
+  var digits = n.replace(/\D/g, '');
+  var prefDigits = prefijo.replace(/\D/g, '');
+  // Si ya empieza con el prefijo, no agregar
+  if (digits.indexOf(prefDigits) === 0) return n;
+  return prefijo + n;
+}
 const pesos = n => '$' + Number(n).toLocaleString('es-AR');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function guardarSol(id) { try { id ? localStorage.setItem(LS_SOL, id) : localStorage.removeItem(LS_SOL); } catch (e) {} }
@@ -489,6 +513,7 @@ function htmlPlanV3(p) {
     '<label class="elegir"><input type="radio" name="planElegido" value="' + esc(p.codigo) + '"' + (el ? ' checked' : '') + '> Elegir ' + esc(p.nombre) + '</label></div>';
 }
 const NOM5 = { BASICO: 'P1', PRO: 'P2', PLUS: 'P3' }, BASES5 = ['BASICO', 'PRO', 'PLUS'];
+function grupoNom510(g) { const n = CATALOGO && CATALOGO.grupos && CATALOGO.grupos[g]; return n || { P1: 'P1 Esencial', P2: 'P2 Gestión', P3: 'P3 PRO' }[g] || g; }   // 5.10: nombres desde PLANES_VAO
 function iconos5(g) { const apps = (CATALOGO && CATALOGO.apps) || []; return '<div class="iconos">' + apps.filter(a => a.grupo === g).map(a => '<span class="ic5" title="' + esc(a.descripcion) + '">' + esc(a.icono) + ' ' + esc(a.nombre) + '</span>').join('') + '</div>'; }
 function env5(n, tit, g) { return '<div class="env e' + n + '"><span class="env-tit">' + esc(tit) + '</span>' + iconos5(g) + '</div>'; }
 function htmlPlanV5(p) {
@@ -498,10 +523,10 @@ function htmlPlanV5(p) {
   // composición envolvente: cada plan contiene al anterior dentro de su propia línea
   // v5.5: cada tarjeta muestra SOLO sus herramientas, con su etiqueta encima; lo que trae de los planes anteriores va en una línea de pastillas
   const cant = g => ((CATALOGO && CATALOGO.apps) || []).filter(a => a.grupo === g).length;
-  const inc = n >= 2 ? '<div class="inc5"><span class="inc5-t">Incluye</span>' + ['P1 Esencial', 'P2 Gestión'].slice(0, n - 1).map((t, i) => '<span class="inc5-p e' + (i + 1) + '">✔ Todo ' + esc(t) + ' <small>· ' + cant('P' + (i + 1)) + '</small></span>').join('') + '</div>' : '';
-  const cuerpo = inc + env5(n, (n === 1 ? '' : '+ ') + ['', 'P1 Esencial', 'P2 Gestión', 'P3 PRO'][n], 'P' + n);
+  const inc = n >= 2 ? '<div class="inc5"><span class="inc5-t">Incluye</span>' + [grupoNom510('P1'), grupoNom510('P2')].slice(0, n - 1).map((t, i) => '<span class="inc5-p e' + (i + 1) + '">✔ Todo ' + esc(t) + ' <small>· ' + cant('P' + (i + 1)) + '</small></span>').join('') + '</div>' : '';
+  const cuerpo = inc + env5(n, (n === 1 ? '' : '+ ') + grupoNom510('P' + n), 'P' + n);
   return '<div class="p5 plan elegible ' + p.codigo + (el ? ' elegido' : '') + '" data-plan="' + esc(p.codigo) + '">' + (n === 3 ? '<span class="tag">COMPLETO</span>' : n === 2 ? '<span class="tag reco">⭐ RECOMENDADO</span>' : '') +
-    '<div class="p5-cab"><span class="p5-sello">' + NOM5[p.codigo] + '</span><h3>' + esc(p.nombre) + '</h3></div>' + precio + cuerpo +
+    '<div class="p5-cab"><span class="p5-sello">' + NOM5[p.codigo] + '</span><h3>' + esc(p.nombre) + '</h3></div>' + precio + (p.descripcion ? '<p class="p5-desc">' + esc(p.descripcion) + '</p>' : '') + cuerpo +
     '<label class="elegir"><input type="radio" name="planElegido" value="' + esc(p.codigo) + '"' + (el ? ' checked' : '') + '> Elegir ' + esc(p.nombre) + '</label></div>';
 }
 function pintarPlanesV3() {
@@ -675,29 +700,6 @@ function mostrarResultado(r) {
   if (r.esperaCodigo) { solicitudId = r.solicitudId; $('textoCodigo').textContent = r.mensaje; paso(2); return; }
 }
 
-// v5.8-CL: actualizar placeholder/ayuda al cambiar prefijo
-(function() {
-  const pref = $('telPrefijo'); if (!pref) return;
-  const ayudas = { '+56': 'Sin el 0. Ej.: 9 1234 5678', '+54': 'Sin 0 ni 15. Ej.: 2944 123456', '+1': 'Ej.: 212 555 1234', '': 'Con código de país completo' };
-  const ph = { '+56': '9 1234 5678', '+54': '2944 123456', '+1': '212 555 1234', '': '+XX ...' };
-  pref.addEventListener('change', function() {
-    const v = pref.value;
-    $('telefono').placeholder = ph[v] || ph[''];
-    $('ayudaTel').textContent = ayudas[v] || ayudas[''];
-  });
-})();
-
-function _telCL_(prefijo, numero) {
-  // Si el usuario ya escribió el prefijo completo (ej: +569...) no duplicar
-  var n = String(numero || '').trim();
-  if (!prefijo) return n; // "otro": tal cual
-  var digits = n.replace(/\D/g, '');
-  var prefDigits = prefijo.replace(/\D/g, '');
-  // Si ya empieza con el prefijo, no agregar
-  if (digits.indexOf(prefDigits) === 0) return n;
-  return prefijo + n;
-}
-
 $('formDatos').addEventListener('submit', async ev => {
   ev.preventDefault();
   if (!CONDICIONES) { mensaje('Todavía no cargaron las condiciones. Recargá la página.', 'error'); return; }
@@ -832,9 +834,9 @@ $('btnBajarQR').addEventListener('click', () => {
 prepararCompartir();
 cargarPlanes().then(retomar);
 </script>
-<!-- v045.9 · aviso de versión -->
+<!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'planes', nombre: 'Planes', version: '5.9-CL' };
+window.VAO_PAGINA = { id: 'planes', nombre: 'Planes', version: '5.10-CL' };   // 5.10: nombres y descripción de cada plan desde la planilla (PLANES_VAO)
 </script>
 <script src="vao-version.js"></script>
 </body>

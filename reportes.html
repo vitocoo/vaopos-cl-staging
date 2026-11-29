@@ -4,7 +4,7 @@
 <link rel="icon" type="image/png" href="favicon-48.png"><!-- logo nuevo VAO -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>[STAGING] SmartPOS · VAO Sistemas · Reportes</title>
+<title>SmartPOS · VAO Sistemas · Reportes</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -87,8 +87,21 @@ body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--t
 .prod-header { display:flex; justify-content:space-between; margin-bottom:3px; }
 .prod-nombre { font-size:0.8rem; font-weight:700; color:var(--texto); }
 .prod-detalle { font-size:0.75rem; color:var(--gris); }
-.barra-bg { background:var(--oliva-light); border-radius:20px; height:7px; }
-.barra-fill { background:linear-gradient(90deg,var(--oliva-dark),var(--naranja)); border-radius:20px; height:7px; transition:width 0.4s; }
+.barra-bg { background:var(--oliva-light); border-radius:20px; height:12px; }   /* V12: barras más gruesas */
+.barra-fill { background:linear-gradient(90deg,var(--oliva-dark),var(--naranja)); border-radius:20px; height:12px; transition:width 0.4s; }
+/* V12: gráficos */
+.torta-v12 { display:flex; align-items:center; gap:14px; margin:2px 0 10px; }
+.torta-v12 svg { width:130px; height:130px; flex:0 0 130px; transform:none; }
+.torta-num { font-size:4.4px; font-weight:900; fill:var(--texto); } .torta-sub { font-size:3px; fill:var(--gris); }
+.torta-ref { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; font-size:.8rem; }
+.torta-ref div { display:flex; align-items:center; gap:6px; } .torta-ref span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--gris); }
+.torta-ref i, .punto-v12 { display:inline-block; width:10px; height:10px; border-radius:3px; flex:0 0 10px; margin-right:6px; vertical-align:-1px; }
+.barras-v12 { display:flex; align-items:flex-end; gap:2px; height:120px; padding-top:4px; }
+.bar-v12 { flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; border:0; background:none; padding:0; cursor:pointer; }
+.bar-v12 span { display:block; background:var(--oliva); border-radius:3px 3px 0 0; min-height:0; }
+.bar-v12.sel span { background:var(--naranja); }
+.bar-v12 small { font-size:.55rem; color:var(--gris); height:12px; line-height:12px; text-align:center; }
+.barras-ayuda { font-size:.75rem; color:var(--gris); margin-top:6px; }
 
 .dia-detalle { background:white; border-radius:12px; border:1px solid var(--arena-dark); margin-bottom:8px; overflow:hidden; }
 .dia-det-header { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--arena); cursor:pointer; }
@@ -120,18 +133,6 @@ body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--t
 </style>
 </head>
 <body>
-<!-- STAGING-ONLY:INICIO -->
-<style>
-@keyframes vaoStgPulso {
-    0%, 94%, 100% { transform: scale(1); }
-    96% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255,120,0,.35); }
-    98% { transform: scale(1); }
-}
-#vaoStagingBadge { animation: vaoStgPulso 30s ease-in-out infinite; transform-origin: left bottom; }
-@media (prefers-reduced-motion: reduce) { #vaoStagingBadge { animation: none; } }
-</style>
-<div id="vaoStagingBadge" style="position:fixed;left:6px;bottom:6px;z-index:99999;padding:3px 8px;border-radius:10px;background:rgba(255,120,0,0.88);color:#fff;font:600 11px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25);">🧪 STAGING · sistema de pruebas</div>
-<!-- STAGING-ONLY:FIN -->
 
 <div class="header">
     <img src="logo_oscuro.png" alt="VAO Sistemas" style="height:30px;width:auto;flex-shrink:0;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.35));">
@@ -147,8 +148,8 @@ body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--t
 </div>
 
 <script>
-const APP_VERSION = 11; // V10: aviso si la carga tarda, reintentar y mensaje claro cuando todavía no hay ventas · V9 (servidor v045.4): ventas del cobro avanzado con su medio real (getVentas.pagosPorVenta): totales por medio, filtro y ticket con cada pago. V8: con un día elegido, 🏦 Caja del día por medio según el servidor (separa el cobro mixto en cada medio e incluye cobros de fiados)
-const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
+const APP_VERSION = 12; // V12: 🥧 torta por medio de pago, 📊 barras de ventas por día (tocá una barra para elegir el día) y ranking con barras más gruesas · V10: aviso si la carga tarda, reintentar y mensaje claro cuando todavía no hay ventas · V9 (servidor v045.4): ventas del cobro avanzado con su medio real (getVentas.pagosPorVenta): totales por medio, filtro y ticket con cada pago. V8: con un día elegido, 🏦 Caja del día por medio según el servidor (separa el cobro mixto en cada medio e incluye cobros de fiados)
+const API_URL = 'https://script.google.com/macros/s/AKfycby7dKjuGSCBfz5tWB8ca2TaJ_eGrxwJlh6s4LGrBrElapESH9bDPQbGWaaCp7YUBFeN/exec';
 // Paso 11: reportes.html no tenía prefijo ni token propios — por eso
 // getVentas se llamaba sin prefijo y siempre traía las ventas de "NE"
 // (el default del backend). Se usa exactamente el mismo esquema que ya
@@ -289,6 +290,27 @@ function calcularTopProductos(ventas) {
 }
 
 function fmt(n) { return '$' + Math.round(n).toLocaleString('es-AR'); }
+// V12 · gráficos dibujados por la página (SVG, sin programas de afuera). Los montos son los que ya calcula la pantalla con los datos del servidor.
+const COLORES_V12 = ['#2E7D32', '#1E88E5', '#FB8C00', '#8E24AA', '#E53935', '#00897B', '#6D4C41', '#546E7A'];
+function _tortaV12(pares, centro, sub) {   // pares: [[nombre, monto], ...] ya ordenados
+    const tot = pares.reduce((s, p) => s + p[1], 0); if (!(tot > 0)) return '';
+    let acum = 0;
+    const arcos = pares.map((p, i) => { const pct = p[1] / tot * 100, a = '<circle r="15.9155" cx="21" cy="21" fill="none" stroke="' + COLORES_V12[i % COLORES_V12.length] + '" stroke-width="6.5" stroke-dasharray="' + pct.toFixed(3) + ' ' + (100 - pct).toFixed(3) + '" stroke-dashoffset="' + (25 - acum).toFixed(3) + '"></circle>'; acum += pct; return a; }).join('');
+    return '<div class="torta-v12"><svg viewBox="0 0 42 42" role="img" aria-label="Gráfico de torta">' + '<circle r="15.9155" cx="21" cy="21" fill="none" stroke="#ECEFF1" stroke-width="6.5"></circle>' + arcos +
+        '<text x="21" y="21" text-anchor="middle" class="torta-num">' + _esc(centro) + '</text><text x="21" y="26.5" text-anchor="middle" class="torta-sub">' + _esc(sub || '') + '</text></svg>' +
+        '<div class="torta-ref">' + pares.map((p, i) => '<div><i style="background:' + COLORES_V12[i % COLORES_V12.length] + '"></i><span>' + _esc(p[0]) + '</span><b>' + Math.round(p[1] / tot * 100) + '%</b></div>').join('') + '</div></div>';
+}
+
+function _barrasDiasV12(porDia, diasEnMes) {
+    let max = 0; for (let d = 1; d <= diasEnMes; d++) { const ds = anioActual + '-' + String(mesActual + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); max = Math.max(max, (porDia[ds] || {}).total || 0); }
+    if (!(max > 0)) return '';
+    let h = '<div class="barras-v12" role="img" aria-label="Ventas por día del mes">';
+    for (let d = 1; d <= diasEnMes; d++) {
+        const ds = anioActual + '-' + String(mesActual + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), t = (porDia[ds] || {}).total || 0;
+        h += '<button type="button" class="bar-v12' + (diasSeleccionados.has(ds) ? ' sel' : '') + '" title="' + d + ': ' + fmt(t) + '" onclick="toggleDia(\'' + ds + '\')"><span style="height:' + (t ? Math.max(4, t / max * 100) : 0).toFixed(1) + '%"></span><small>' + (d === 1 || d % 5 === 0 ? d : '') + '</small></button>';
+    }
+    return h + '</div><div class="barras-ayuda">Mejor día: <b>' + (() => { let bd = '', bt = -1; Object.keys(porDia).forEach(k => { if (porDia[k].total > bt) { bt = porDia[k].total; bd = k; } }); return bd ? parseInt(bd.split('-')[2]) + ' (' + fmt(bt) + ')' : '—'; })() + '</b> · Tocá una barra para elegir ese día.</div>';
+}
 
 function renderApp() {
     const ventasMes = ventasDelMes();
@@ -336,9 +358,10 @@ function renderApp() {
     const diasLabel = nDias===0?'Ningún día seleccionado':nDias===1?'1 día seleccionado':nDias+' días seleccionados';
 
     // Métodos breakdown
-    const metodosRows = Object.entries(totSel.metodos).sort((a,b)=>b[1]-a[1]).map(([m,t]) => {
+    const metodosOrd = Object.entries(totSel.metodos).sort((a,b)=>b[1]-a[1]);   // V12: mismo orden y colores en la torta y en la lista
+    const metodosRows = metodosOrd.map(([m,t], i) => {
         const pct = totSel.total>0 ? Math.round(t/totSel.total*100) : 0;
-        return '<div class="metodo-row"><span class="metodo-nombre">'+_esc(m)+'</span><span><strong class="metodo-monto">'+fmt(t)+'</strong><span class="metodo-pct">'+pct+'%</span></span></div>';
+        return '<div class="metodo-row"><span class="metodo-nombre"><i class="punto-v12" style="background:'+COLORES_V12[i % COLORES_V12.length]+'"></i>'+_esc(m)+'</span><span><strong class="metodo-monto">'+fmt(t)+'</strong><span class="metodo-pct">'+pct+'%</span></span></div>';
     }).join('');
 
     // Top productos
@@ -375,8 +398,9 @@ function renderApp() {
                 '<button class="btn-accion" onclick="selSemana()">📅 Esta semana</button>' +
                 '<button class="btn-accion" onclick="selHoy()">📍 Hoy</button>' +
             '</div>' +
+            '<div class="tarjeta"><div class="tarjeta-titulo">📊 Ventas por día · '+MESES[mesActual]+'</div>'+(_barrasDiasV12(porDia, diasEnMes) || '<div class="empty" style="padding:8px;">Todavía no hay ventas este mes</div>')+'</div>' +
             '<div class="resumen-seleccion"><div class="res-label">Total seleccionado</div><div class="res-total">'+fmt(totSel.total)+'</div><div class="res-dias">'+diasLabel+' · '+_contarOperaciones(ventasSel)+' transacciones</div></div>' +
-            (Object.keys(totSel.metodos).length ? '<div class="tarjeta"><div class="tarjeta-titulo">💳 Por método de pago</div>'+metodosRows+'</div>' : '') +
+            (Object.keys(totSel.metodos).length ? '<div class="tarjeta"><div class="tarjeta-titulo">💳 Por método de pago</div>'+_tortaV12(metodosOrd, fmt(totSel.total), 'total')+metodosRows+'</div>' : '') +
             (nDias === 1 ? '<div class="tarjeta" id="cajaDiaV8"><div class="tarjeta-titulo">🏦 Caja del día (servidor)</div><div class="empty" style="padding:8px;">Consultando…</div></div>' : '') +
             '<div class="tarjeta"><div class="tarjeta-titulo">🏆 Top productos</div>'+topsHTML+'</div>' +
             (diasOrdenados.length ? '<div class="seccion-titulo" style="margin-top:4px;">📋 Detalle por día</div>'+detalleHTML : '') +

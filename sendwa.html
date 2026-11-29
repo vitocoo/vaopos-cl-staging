@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>SendWA · VAO POS</title>
 <style>
-/* sendwa.html v1.0 (2026-11-14): publicador WhatsApp para VAO POS.
+/* sendwa.html v2 (2026-11-28): lee name / price del servidor. v1.0 (2026-11-14): publicador WhatsApp para VAO POS.
    Modo simple (3 pasos) por defecto. Modo avanzado recordado en localStorage. */
 
 /* ── Variables ── */
@@ -820,11 +820,11 @@ VAO.iniciar({ modulo: 'pack2_editor_stock', titulo: 'SendWA', icono: '📲', gru
   }
 
   _productos = rows
-    .filter(r => r && r.nombre && (parseFloat(r.precio || r.precioVenta || 0) > 0))
+    .filter(r => r && (r.nombre || r.name) && (parseFloat(r.precio || r.precioVenta || r.price || 0) > 0))   // v2: el servidor manda name / price (antes se descartaban todos)
     .map(r => ({
-      id:           Number(r.id) || r.nombre,
-      nombre:       String(r.nombre || '').trim(),
-      precioVenta:  parseFloat(r.precio || r.precioVenta || 0),
+      id:           Number(r.id) || r.nombre || r.name,
+      nombre:       String(r.nombre || r.name || '').trim(),
+      precioVenta:  parseFloat(r.precio || r.precioVenta || r.price || 0),
       categoria:    String(r.categoria || r.category || '').trim(),
       stock:        parseFloat(r.stock ?? 1),
       foto:         String(r.foto || r.image || r.imagen || '').trim(),
@@ -922,7 +922,7 @@ VAO.iniciar({ modulo: 'pack2_editor_stock', titulo: 'SendWA', icono: '📲', gru
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'sendwa', nombre: 'SendWA', version: '1' };
+window.VAO_PAGINA = { id: 'sendwa', nombre: 'SendWA', version: '2' };   // v2: lee los productos como los manda el servidor (name / price): antes decía «No hay productos con stock»
 </script>
 <script src="vao-version.js"></script>
 </body>
