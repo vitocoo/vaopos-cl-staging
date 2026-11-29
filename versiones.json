@@ -2,7 +2,7 @@
   "_nota": "Versión publicada de cada página de VAO POS. La lee vao-version.js para avisar «Hay una versión nueva». Se actualiza en cada entrega, junto con la página.",
   "actualizado": "2026-11-29",
   "paginas": {
-    "pos": "43.56",
+    "pos": "43.57",
     "admin": "31",
     "index": "12",
     "fiados": "8",
