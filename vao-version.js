@@ -1,4 +1,4 @@
-// VAO POS · avisos de versión (v1, 26/11/2026). Lo comparten todas las páginas.
+// VAO POS · avisos de versión (v2, 04/12/2026: también avisa cuando cambia vao-comun.js · v1, 26/11/2026). Lo comparten todas las páginas.
 // Cada página declara ANTES de este archivo:  window.VAO_PAGINA = { id: 'inventario', nombre: 'Inventario', version: '1' }
 //   (opcional) anterior(): versión vista con el sistema viejo · ocupado(): true mientras no conviene interrumpir (p. ej. un cobro)
 // B) La primera vez que se abre una versión nueva: «✅ Inventario se actualizó a v2» (verde, unos segundos). La primera vez que se usa, no avisa.
@@ -69,6 +69,7 @@
       .then(function (j) {
         var v = j && j.paginas ? j.paginas[P.id] : null;
         if (v && cmp(P.version, v) < 0) { hayNueva = String(v); ofrecer(); }
+        else if (j && j.comun && window.VAO && window.VAO.version && cmp(String(window.VAO.version).replace(/^v/i, ''), String(j.comun)) < 0) { hayNueva = String(P.version) + '+'; ofrecer(); }   // v046.6: cambió la base compartida
       }).catch(function () {});
   }
   window.VAO_VERSION.revisar = revisar;

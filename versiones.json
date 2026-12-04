@@ -1,8 +1,8 @@
 {
   "_nota": "Versión publicada de cada página de VAO POS. La lee vao-version.js para avisar «Hay una versión nueva». Se actualiza en cada entrega, junto con la página.",
-  "actualizado": "2026-12-03",
+  "actualizado": "2026-12-04",
   "paginas": {
-    "pos": "43.58",
+    "pos": "43.59",
     "admin": "31",
     "index": "12",
     "fiados": "8",
@@ -23,6 +23,8 @@
     "salidas": "2",
     "sendwa": "2",
     "stock": "1",
-    "voz": "1"
-  }
+    "voz": "1",
+    "recetas": "1"
+  },
+  "comun": "046.6"
 }
