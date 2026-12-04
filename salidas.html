@@ -67,13 +67,15 @@ async function registrar() {
   if (!(cant > 0)) return VAO.msg('msg', 'Escribí la cantidad.', 'error');
   if (cant > PROD.stock) return VAO.msg('msg', 'Hay ' + PROD.stock + ' en stock: no puede salir más de eso.', 'error');
   if (!MOTIVO) return VAO.msg('msg', 'Elegí el motivo.', 'error');
-  if (!confirm('¿Registrar la salida de ' + cant + ' × ' + PROD.name + ' (' + MOTIVOS[MOTIVO].slice(2).trim() + ')? Baja el stock a ' + (PROD.stock - cant) + '.')) return;
+  if (!confirm('¿Dar de baja ' + cant + ' × ' + PROD.name + ' (' + MOTIVOS[MOTIVO].slice(2).trim() + ')?')) return;   // v2: sin el stock de la pantalla (puede ser viejo); el servidor controla el real
   VAO.operador(oper); OP = OP || VAO.opId('SAL');
   const b = $('btnRegistrar'); b.disabled = true;
   try {
-    const r = await VAO.api('registrarSalida', { opId: OP, id: PROD.id, cantidad: cant, motivo: MOTIVO, obs: $('obs').value, operador: oper || 'Comercio' });
-    if (!r.success) VAO.msg('msg', r.error, 'error');
-    else { VAO.msg('msg', r.yaExistia ? r.mensaje : r.mensaje, 'ok'); PROD.stock = r.nuevoStock !== undefined ? r.nuevoStock : PROD.stock - cant; PROD = null; OP = null; MOTIVO = ''; $('cantidad').value = '1'; $('obs').value = ''; pintarElegido(); pintarMotivos(); }
+    const r = await VAO.api('registrarSalida', { opId: OP, id: PROD.id, codigo: PROD.codigo || '', nombre: PROD.name || '', cantidad: cant, motivo: MOTIVO, obs: $('obs').value, operador: oper || 'Comercio' });
+    if (!r.success && r.identidad) { VAO.msg('msg', r.error, 'error'); PROD = null; OP = null; $('buscar').value = ''; pintarElegido(); VAO._prods = null; VAO.productos().catch(() => {}); }   // v2 (v046.3): la fila ya no es ese producto → elegirlo de nuevo con la lista actual
+    else if (!r.success) VAO.msg('msg', r.error, 'error');
+    else { VAO.msg('msg', (r.yaExistia || r.nuevoStock === undefined || !r.producto) ? r.mensaje : '✅ Baja registrada · ' + r.producto + ' · ' + r.cantidad + (r.cantidad === 1 ? ' unidad' : ' unidades') + ' · quedan ' + r.nuevoStock, 'ok'); if (r.nuevoStock !== undefined) PROD.stock = r.nuevoStock;   // v2: aviso con lo que devolvió el servidor (no con números de la pantalla)
+      PROD = null; OP = null; MOTIVO = ''; $('cantidad').value = '1'; $('obs').value = ''; pintarElegido(); pintarMotivos(); }
   } catch (e) { VAO.msg('msg', VAO.sinConexion, 'error'); }
   b.disabled = false;
 }
@@ -114,7 +116,7 @@ VAO.iniciar({ modulo: 'extra_retiro_local', titulo: 'Salida del local', icono: '
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'salidas', nombre: 'Salidas', version: '1' };
+window.VAO_PAGINA = { id: 'salidas', nombre: 'Salidas', version: '2' };   // v2 (v046.3): manda código y nombre del producto (el servidor controla que la fila siga siendo ese producto)
 </script>
 <script src="vao-version.js"></script>
 </body>

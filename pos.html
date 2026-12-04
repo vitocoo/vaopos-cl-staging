@@ -293,7 +293,7 @@ body {
     .planes-pos .planes-cuenta { display: none; }   /* Mi plan, Salir y ✨ P3 PRO pasan al encabezado (como en el celular) */
     .header-right .hdr-cel { display: inline-flex; align-items: center; gap: 5px; border: none; border-radius: 999px; background: rgba(255,255,255,.16); color: #fff; font-family: inherit; font-weight: 800; font-size: .74rem; padding: 6px 12px; margin-left: 6px; cursor: pointer; }
     .header-right .hdr-cel::after { content: attr(title); }
-    .header-right .hdr-cel.hdr-salir { background: rgba(214,66,66,.6); }
+    .header-right .hdr-cel.hdr-salir { background: #D32F2F; }   /* V43.58 (C5): rojo sólido (antes semitransparente) */
     .header-right .hdr-cel.hdr-p3 { background: linear-gradient(135deg, #8A5A00, #D4A017 60%, #F3D27A); color: #241800; }
     body .prod-v439 { padding-top: 5px; padding-bottom: 5px; }
     body .prod-v439 .ini-v439 { width: 34px; height: 34px; font-size: .95rem; border-radius: 10px; }
@@ -1667,7 +1667,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.57';   // V43.57: la copia de productos que guarda el POS es la lista completa (la usan las otras pantallas para abrir al instante) y la bienvenida dice el nombre del botón de la planilla («Cargar mercadería») · V43.56 (v046.2): navegación en 4 ramas (Productos · Clientes · Ventas · Plata) desde la planilla; 📣 Promociones dentro de Ventas; ⚙️ Mi comercio y 🎙️ Voz arriba; un solo 🔄; «Vendiste hoy» en Caja de hoy · V43.55: sin las etiquetitas P2 / P3 en los botones (pedido de Víctor; el plan se ve en Mi plan y planes.html; los permisos los sigue controlando el servidor) · V43.54: botonera por TAREA desde la planilla (Vender, Productos, Consultas, PRO, Complementos, Mi comercio: nombres, íconos, tarjetas y orden salen de BOTONES_VAO / TARJETAS_VAO; el plan de cada botón, de PLANES_VAO) · ✏️ Corregir productos en P1 · «Sin stock» escrito · cantidad en azul · Hoy con gráfico por medio (P2) · en la computadora botones más grandes y sin «Instalar app» ni Cotizar flotante · VV43.53: con la caja vacía, cartel «Cargá tu primer producto» con botón que abre Ingresar (antes solo decía «Sin productos») y aviso para dejar VAO en la pantalla del celular (Android e iPhone) con el código del comercio · V43.52: banderita 🇨🇱/🇦🇷 en la esquina del círculo del comercio, según la dirección (Chile / Argentina) · V43.51: aviso «VAO POS se actualizó a v…» con la versión completa (antes comparaba solo el 43 y no avisaba desde la V43) y cartel «Hay una versión nueva» (vao-version.js) · V43.50: COBRO ÚNICO = el mixto para todos (abre directo en las tarjetas; la deuda sumada va dentro; transferencia con alias y QR); cotización una vez por día; Clientes en P1; sin Cobro mixto / Monedas en la botonera · V43.49: «Revisar cobro» al instante: las cuentas las hace la app (mismas que el servidor); el servidor las vuelve a controlar al confirmar · V43.48: pesos chilenos y dólares abren vacíos (se paga con billetes; el saldo queda como referencia) · V43.47: pago mixto — cada medio arranca con el saldo (en su moneda) y ✕ para borrar · V43.46: los pasos del cobro a la vista (con el tiempo que midió el servidor, Code.gs v045.7) · V43.45: el pago mixto usa siempre la cotización del servidor (al volver de Mis datos, al abrir el mixto y al revisar) · V43.44: celular — paso 1 «Cobrar →» (acción principal), paso 2 «Siguiente →» con borde que late · V43.43: un solo aviso verde al registrar (el cartel de avance; sin el aviso viejo encima) · V43.42: celular — el botón de la barra dice «Siguiente →» y late (borde) mientras hay productos · V43.41: avance real del cobro con segundos y reintento automático sin duplicar; panel técnico con ?diag=1 · V43.40: el botón del ticket muestra «Preparando… calculando la deuda» y se pone verde cuando está listo · V43.39: la lista de clientes se abre hacia arriba si abajo la tapan el teclado o los botones · V43.38: «Revisando si ya debe» recién al elegir el cliente (no mientras se escribe) · V43.37: el Fiado común no deja confirmar mientras revisa si el cliente ya debe · V43.36: el ticket del Fiado común muestra la deuda total del cliente · V43.35: el buscador de clientes funciona desde la primera letra aunque la lista todavía esté llegando · V43.34: el Fiado común busca el cliente mientras escribís (como Copihue) · V43.33: ticket de WhatsApp estilo Copihue (cómo pagó, vuelto a la deuda, estado de la deuda con números del servidor) · V43.32: PAGO MIXTO estilo Copihue · V43.31: COBRO ÚNICO (un medio o combinado en la misma pantalla, cuenta en centavos igual al servidor, resumen con monedas y equivalentes) + siempre arranca en P1 (pedido V43.30, no estaba en este respaldo) · V43.28: botón Stock en P2 (stock.html) + config.pack2_editor_stock   // lo que se ve en el encabezado (para saber qué versión cargó el celular)
+const APP_VERSION_TXT = '43.58';   // V43.58: si no hay conexión al abrir, «No pudimos conectar con VAO» + Intentar nuevamente (antes «Trayendo tus productos…» para siempre); el fiado avisa «No encontramos ese cliente» antes de crear uno nuevo; Salir más visible en el celular · V43.57: la copia de productos que guarda el POS es la lista completa (la usan las otras pantallas para abrir al instante) y la bienvenida dice el nombre del botón de la planilla («Cargar mercadería») · V43.56 (v046.2): navegación en 4 ramas (Productos · Clientes · Ventas · Plata) desde la planilla; 📣 Promociones dentro de Ventas; ⚙️ Mi comercio y 🎙️ Voz arriba; un solo 🔄; «Vendiste hoy» en Caja de hoy · V43.55: sin las etiquetitas P2 / P3 en los botones (pedido de Víctor; el plan se ve en Mi plan y planes.html; los permisos los sigue controlando el servidor) · V43.54: botonera por TAREA desde la planilla (Vender, Productos, Consultas, PRO, Complementos, Mi comercio: nombres, íconos, tarjetas y orden salen de BOTONES_VAO / TARJETAS_VAO; el plan de cada botón, de PLANES_VAO) · ✏️ Corregir productos en P1 · «Sin stock» escrito · cantidad en azul · Hoy con gráfico por medio (P2) · en la computadora botones más grandes y sin «Instalar app» ni Cotizar flotante · VV43.53: con la caja vacía, cartel «Cargá tu primer producto» con botón que abre Ingresar (antes solo decía «Sin productos») y aviso para dejar VAO en la pantalla del celular (Android e iPhone) con el código del comercio · V43.52: banderita 🇨🇱/🇦🇷 en la esquina del círculo del comercio, según la dirección (Chile / Argentina) · V43.51: aviso «VAO POS se actualizó a v…» con la versión completa (antes comparaba solo el 43 y no avisaba desde la V43) y cartel «Hay una versión nueva» (vao-version.js) · V43.50: COBRO ÚNICO = el mixto para todos (abre directo en las tarjetas; la deuda sumada va dentro; transferencia con alias y QR); cotización una vez por día; Clientes en P1; sin Cobro mixto / Monedas en la botonera · V43.49: «Revisar cobro» al instante: las cuentas las hace la app (mismas que el servidor); el servidor las vuelve a controlar al confirmar · V43.48: pesos chilenos y dólares abren vacíos (se paga con billetes; el saldo queda como referencia) · V43.47: pago mixto — cada medio arranca con el saldo (en su moneda) y ✕ para borrar · V43.46: los pasos del cobro a la vista (con el tiempo que midió el servidor, Code.gs v045.7) · V43.45: el pago mixto usa siempre la cotización del servidor (al volver de Mis datos, al abrir el mixto y al revisar) · V43.44: celular — paso 1 «Cobrar →» (acción principal), paso 2 «Siguiente →» con borde que late · V43.43: un solo aviso verde al registrar (el cartel de avance; sin el aviso viejo encima) · V43.42: celular — el botón de la barra dice «Siguiente →» y late (borde) mientras hay productos · V43.41: avance real del cobro con segundos y reintento automático sin duplicar; panel técnico con ?diag=1 · V43.40: el botón del ticket muestra «Preparando… calculando la deuda» y se pone verde cuando está listo · V43.39: la lista de clientes se abre hacia arriba si abajo la tapan el teclado o los botones · V43.38: «Revisando si ya debe» recién al elegir el cliente (no mientras se escribe) · V43.37: el Fiado común no deja confirmar mientras revisa si el cliente ya debe · V43.36: el ticket del Fiado común muestra la deuda total del cliente · V43.35: el buscador de clientes funciona desde la primera letra aunque la lista todavía esté llegando · V43.34: el Fiado común busca el cliente mientras escribís (como Copihue) · V43.33: ticket de WhatsApp estilo Copihue (cómo pagó, vuelto a la deuda, estado de la deuda con números del servidor) · V43.32: PAGO MIXTO estilo Copihue · V43.31: COBRO ÚNICO (un medio o combinado en la misma pantalla, cuenta en centavos igual al servidor, resumen con monedas y equivalentes) + siempre arranca en P1 (pedido V43.30, no estaba en este respaldo) · V43.28: botón Stock en P2 (stock.html) + config.pack2_editor_stock   // lo que se ve en el encabezado (para saber qué versión cargó el celular)
 const APP_VERSION = 43; // V43.32 (v045.7): PAGO MIXTO estilo Copihue — dos recuadros (a pagar/pagado · recibido/falta-vuelto), tarjetas por medio con «¿Cuánto recibís?», Enter/AGREGAR y ✕ por ingreso; «Tarjeta / Posnet» unifica débito, crédito y QR; «Cobrar deuda del cliente» aparte del mixto y «Aplicar vuelto a deuda» dentro; una deuda no se paga con otro fiado · V43.18: 🗑 vaciar flotante (celular); 🔄 Actualizar en la botonera P1 (base) con aviso; volver del Cotizador sin recargar todo · V43.17: computadora — catálogo y venta lado a lado (el catálogo usa todo el alto) y herramientas en una franja compacta · V43.8: celular «carrito al tocar» — el catálogo ocupa la pantalla; 🛒 (con cantidad) en la barra de Cobrar abre la venta para corregir; 🔍 y 🔄 flotantes; «✏️ Corregir la venta» en Confirmar · V43.7: «Venta actual · Limpiar» solo aparece con productos en el carrito; 📣 comparte el afiche nuevo (og-vao-pos-2.jpg) · V43.6: celular — mini botones P1 · P2 · P3 · ➕ (tocar abre/cierra sus herramientas; arranca cerrado), Mi plan / Salir / ✨ en el encabezado y barra de Cobrar más baja · V43.5: Mi plan igual que planes.html v5.5 (cada tarjeta con sus herramientas y «Incluye ✔ Todo P1 · ✔ Todo P2») · V43.4: con la prueba vencida o en modo consulta, ↩️ Anular queda bloqueado como Ingresar y Ajustar; «Pagar mi plan» → «Elegir mi plan» (el pago lo confirma VAO) · V43.3: «✨ P3 PRO» abre su propia ventana (precio, las 7 herramientas que suma con su explicación, Pedir por WhatsApp y Comparar planes) · V43.2: botones ocultos por el comercio (P2/P3, Mis datos → ⚙️ Ajustes) y cotización propia con fecha (aviso a los 7 días) · en el celular las tarjetas se pliegan (una abierta, las demás en una línea con sus íconos; se recuerda cuál) · pastilla dorada «✨ P3 PRO» que abre Mi plan para quien no tiene P3 · V43.1: «Mi plan» con tarjetas (P2 abraza a P1, P3 abraza a P2; P2 recomendado; tu plan marcado) · V43 (v044.1): botonera desde la MATRIZ CENTRAL de aplicaciones del servidor (un botón por aplicación y su destino); Clientes abre clientes.html (antes Fiados), Mis datos abre misdatos.html e Inventario abre inventario.html (antes los dos abrían la misma ventana); tarjeta P3 PRO (paquete completo) y tarjeta ➕ Complementos (Cobro mixto, Monedas, Juego); Mi plan con P1/P2/P3 PRO y lo que suma cada uno · V42 (v044): la tarjeta P3 muestra cada complemento contratado (cotización, compras, salidas, finanzas, mis deudas, egresos, juego, voz) y abre su pantalla; P2 suma ↩️ Anular venta; 💳 Mi plan coherente (nombres del servidor, sin «Pagar» si el pago en línea está apagado: se pide a VAO) · V41 (v043): las funciones se muestran en TARJETAS por plan — P1 · Esencial, P2 · Gestión y P3 · Complementos — cada una con título, descripción y sus botones; solo las contratadas (sin tarjetas vacías ni botones bloqueados); en celular se apilan · V40 (v043): la barra se arma por plan — P1 Esencial (Ingresar, Hoy, Fiados) y P2 Gestión (Ajustar, Reportes) en grupos; se ve solo lo contratado y habilitado; 🔀 Mixto solo con el complemento Cobro avanzado; ✔️ Revisar inventario solo con P2; 💳 Mi plan muestra tu plan, complementos y vencimiento y permite pedir cambios por WhatsApp · V39: 🔀 Mixto (solo si VAO prende el cobro avanzado): varios medios, monedas, vuelto, fiar lo que falta o cobrar deuda, con Revisar antes de cobrar y reintento sin duplicar; Hoy muestra la caja del servidor (todos los equipos); Mis datos → ✔️ Revisar inventario (solo lectura) · V38: al fiar avisa si el cliente ya debe (solo lectura, no bloquea) · V37: sin 🏠 en el encabezado (cerraba la sesión); Salir pide confirmación; '¿Perdiste o te robaron el celular?' en la pantalla del PIN · V36: PIN oculto ●●●●●● con 👁️; 📣 Compartir con el afiche (menú del celular: elegís WhatsApp Business); PIN: cierra el teclado y muestra ⏳ Verificando visible arriba; aviso único de versión nueva · V35: 📣 comparte planes.html?v=N (WhatsApp guarda la vista previa vieja de un link ya enviado) · V34: botón 💬 Soporte por WhatsApp a VAO Sistemas (encabezado y pantalla del PIN) · V33: app instalable (manifest + service worker sin copias) y recuerda el último comercio · V32: el Historial se abre SOLO (cierra Mis datos antes; en algunos celulares quedaba tapado) · V31: 🕵️ Historial de cambios (solo lectura, backend v040.4) · V30: búsqueda por TODAS las palabras
 const HOY_KEY    = 'vao_ventas_' + PREFIJO + '_' + new Date().toISOString().slice(0, 10);
 const CARRITO_KEY= 'vao_carrito_' + PREFIJO;
@@ -2091,14 +2091,53 @@ function _pintarRapidoV4318_(token) {
         window.__pintadoRapidoV4318 = true; return true;
     } catch (e) { return false; }
 }
+// V43.58 (C3): lectura del arranque con tiempo límite (20 s) y UN reintento. Solo para getConfig y getProductos (no escriben nada).
+const _LIMITE_LECTURA_V4358_ = 20000;
+async function _leerArranqueV4358_(url) {
+    let ultimo = null;
+    for (let intento = 0; intento < 2; intento++) {
+        if (intento) await new Promise(res => setTimeout(res, 1500));
+        const ctl = window.AbortController ? new AbortController() : null;
+        const t = ctl ? setTimeout(() => ctl.abort(), _LIMITE_LECTURA_V4358_) : null;
+        try {
+            const r = await fetch(url, ctl ? { redirect: 'follow', signal: ctl.signal } : { redirect: 'follow' });
+            const j = await r.json();
+            if (t) clearTimeout(t);
+            return j;
+        } catch (e) { if (t) clearTimeout(t); ultimo = e; }
+    }
+    throw ultimo || new Error('sin conexión');
+}
+// V43.58 (C3): no se pudo conectar → mensaje claro arriba y en la caja, con «Intentar nuevamente». No toca el carrito ni la venta en curso.
+function _sinConexionV4358_(reintentar) {
+    window.__sinConexionV4358 = true; window.__reintentoV4358 = reintentar;
+    let b = document.getElementById('sinConV4358');
+    if (!b) {
+        b = document.createElement('div'); b.id = 'sinConV4358'; b.setAttribute('role', 'alert');
+        b.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:6500;background:#B71C1C;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;box-sizing:border-box;width:min(94vw,480px);font:700 0.95rem/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;';
+        b.innerHTML = '<span style="flex:1 1 auto;min-width:0;">📡 No pudimos conectar con VAO.</span><button type="button" onclick="_reintentarV4358_()" style="border:2px solid #fff;background:#fff;color:#B71C1C;font:800 0.9rem system-ui,sans-serif;padding:7px 12px;border-radius:10px;cursor:pointer;white-space:nowrap;">Intentar nuevamente</button>';
+        document.body.appendChild(b);
+    }
+    b.style.display = 'flex';
+    try { renderVenta(); if (listaTodosAbierta) renderListaTodos(); } catch (e) {}
+}
+function _conexionOkV4358_() {
+    window.__sinConexionV4358 = false;
+    const b = document.getElementById('sinConV4358'); if (b) b.style.display = 'none';
+}
+function _reintentarV4358_() {
+    const f = window.__reintentoV4358; _conexionOkV4358_();
+    try { renderVenta(); if (listaTodosAbierta) renderListaTodos(); } catch (e) {}
+    if (typeof f === 'function') f();
+}
 async function verificarSesionCliente() {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) { mostrarFormularioPin(); return; }
     setTimeout(() => _pintarRapidoV4318_(token), 0);   // V43.18
     try {
         const url = API_URL + '?action=getConfig&prefijo=' + PREFIJO + '&data=' + encodeURIComponent(JSON.stringify({ token: token, modoConsulta: true })); // V25
-        const r = await fetch(url, { redirect: 'follow' });
-        const d = await r.json();
+        const d = await _leerArranqueV4358_(url);   // V43.58 (C3): con tiempo límite y un reintento (antes podía esperar para siempre)
+        _conexionOkV4358_();
         if (d.error) {
             localStorage.removeItem(TOKEN_KEY);
             try { sessionStorage.removeItem('vao_snapcfg_' + PREFIJO); sessionStorage.removeItem('vao_snapprod_' + PREFIJO); } catch (e) {}   // V43.18
@@ -2130,6 +2169,7 @@ async function verificarSesionCliente() {
         // sin conexión: no bloqueamos al cliente por falta de red si ya tenía token
         ocultarOverlayPin();
         cargarDatosVendedor(); // V21: si la red vuelve, igual completa nombre y alias
+        _sinConexionV4358_(verificarSesionCliente);   // V43.58 (C3): antes quedaba «Trayendo tus productos…» para siempre
     }
 }
 
@@ -2344,8 +2384,8 @@ async function cargarProductos(manual) {   // V43.18: manual = lo pidió el come
     const ind = document.getElementById('indicadorCarga');
     ind.classList.remove('ok'); ind.classList.add('cargando'); ind.title = 'Cargando...';
     try {
-        const r = await fetch(API_URL + '?action=getProductos&prefijo=' + PREFIJO + '&data=' + encodeURIComponent(JSON.stringify({ token: _tokenActual() })), { redirect: 'follow' });
-        const data = await r.json();
+        const data = await _leerArranqueV4358_(API_URL + '?action=getProductos&prefijo=' + PREFIJO + '&data=' + encodeURIComponent(JSON.stringify({ token: _tokenActual() })));   // V43.58 (C3): tiempo límite + un reintento
+        _conexionOkV4358_();
         if (data.error) {
             ind.classList.remove('cargando');
             ind.title = 'Error: ' + data.error;
@@ -2367,7 +2407,7 @@ async function cargarProductos(manual) {   // V43.18: manual = lo pidió el come
         ind.classList.remove('cargando');
         ind.title = 'Error de conexión';
         if (btnR) { btnR.textContent = '🔄'; btnR.disabled = false; } finP1();
-        mostrarToast('❌ Error al cargar productos', 'rojo');
+        _sinConexionV4358_(() => cargarProductos(manual));   // V43.58 (C3): mensaje claro + Intentar nuevamente (antes un aviso de 2 segundos)
     }
 }
 
@@ -3568,6 +3608,9 @@ async function confirmarVentaFiado() {
             mostrarToast('❌ Ingresá el nombre del cliente', 'rojo');
             return;
         }
+        // V43.58 (C2): si no es un cliente existente, se avisa y se pregunta antes de crear uno nuevo
+        if (!_fiadoClienteOkV4358_(cliente, telefono, () => confirmarVenta(),
+                (n, t) => { if (n) _fiadoElegir(n, t); else { const c = document.getElementById('fiadoCliente'); c.focus(); c.select(); } })) return;
         // V43.37: antes de fiar se termina de ver si el cliente ya debe. Si debe y el aviso recién apareció, se frena una vez para que se lea.
         const _clv = _claveFiado();
         if (_clv !== _deudaFiadoClave || _deudaFiadoProm) {
@@ -4148,6 +4191,9 @@ function _pmAgregarDesdeCard(idx) {
         if (eq > faltaAntes) { _pmError('⚠️ El fiado no puede superar lo que falta (' + _mxFmt(faltaAntes / 100) + ')'); return; }
         const cli = (document.getElementById('pmFiadoCliente' + idx).value || '').trim();
         if (!cli) { _pmError('⚠️ Ingresá el nombre del cliente para el fiado'); return; }
+        const telPm = (document.getElementById('pmFiadoTelefono' + idx).value || '').trim();   // V43.58 (C2)
+        if (!_fiadoClienteOkV4358_(cli, telPm, () => _pmAgregarDesdeCard(idx),
+                (n, t) => { if (n) _pmElegirFiado(idx, n, t); else { const c = document.getElementById('pmFiadoCliente' + idx); c.focus(); c.select(); } })) return;
         linea.cliente = cli; linea.telefono = (document.getElementById('pmFiadoTelefono' + idx).value || '').trim();
         document.getElementById('pmFiadoCliente' + idx).value = ''; document.getElementById('pmFiadoTelefono' + idx).value = '';
         document.getElementById('pmFiadoDrop' + idx).style.display = 'none';
@@ -4228,11 +4274,11 @@ function _pmBoton(r) {
 }
 
 // ---------- Clientes (autocompletado, misma lista que Clientes/Fiados; si falla, se escribe a mano) ----------
-let _cliCargando = false;
+let _cliCargando = false, _cliFalloV4358 = false;   // V43.58: _cliFalloV4358 = la última vez no llegó la lista de clientes
 function _cliCargar() {   // V43.34: se actualiza cada vez que se abre (un cliente nuevo de recién tiene que aparecer); mientras, sirve la lista anterior
     if (_cliCargando || (_cliCache && Date.now() - _cliCacheTs < 15000)) return;
     _cliCargando = true;
-    _llamarAPI('getClientes', { token: _tokenActual() }).then(r => { if (r && Array.isArray(r.clientes)) { _cliCache = r.clientes.filter(c => c.activo !== false); _cliCacheTs = Date.now(); } }).catch(() => {}).finally(() => {
+    _llamarAPI('getClientes', { token: _tokenActual() }).then(r => { if (r && Array.isArray(r.clientes)) { _cliCache = r.clientes.filter(c => c.activo !== false); _cliCacheTs = Date.now(); _cliFalloV4358 = false; } else _cliFalloV4358 = true; }).catch(() => { _cliFalloV4358 = true; }).finally(() => {
         _cliCargando = false;
         if (!_cliCache) _cliCache = [];   // no llegó (sin conexión o sin permiso): se escribe a mano; se reintenta la próxima vez que se abra
         // V43.35: si el vendedor ya estaba escribiendo cuando llegó la lista, se muestran las coincidencias sin esperar otra tecla
@@ -4264,14 +4310,59 @@ function _cliFiltrar(idInput, idDrop, alElegir) {
         drop.innerHTML = '<div style="color:#888;cursor:default;"><span>⏳ Buscando clientes…</span><span></span></div>'; drop.style.display = 'block'; _cliUbicarLista(idInput, drop); return;
     }
     if (_cliCargando) _cliPend = [idInput, idDrop, alElegir];   // se está actualizando: al llegar se vuelve a filtrar
-    if (!lista.length) { drop.style.display = 'none'; return; }
+    const esFiadoV4358 = /^(fiadoCliente|pmFiadoCliente\d+)$/.test(idInput);   // V43.58 (C2): solo en los campos de FIADO (los de deuda quedan como antes)
+    if (!lista.length) { if (esFiadoV4358) _cliAvisoV4358_(drop, idInput); else drop.style.display = 'none'; return; }
     const ts = _cliNorm(q).split(' ').filter(Boolean), qTel = q.replace(/\D/g, '');
     const m = lista.filter(c => (qTel.length >= 4 && String(c.telefono || '').replace(/\D/g, '').includes(qTel)) || ts.every(t => _cliNorm(c.nombre).includes(t))).slice(0, 8);
-    if (!m.length) { drop.style.display = 'none'; return; }
+    if (!m.length) { if (esFiadoV4358) _cliAvisoV4358_(drop, idInput); else drop.style.display = 'none'; return; }
     drop.innerHTML = '';
     m.forEach(c => { const d = document.createElement('div'); d.innerHTML = '<span></span><span></span>'; d.children[0].textContent = c.nombre; d.children[1].textContent = c.telefono || '—'; d.onclick = () => { drop.style.display = 'none'; alElegir(c.nombre, c.telefono || ''); }; drop.appendChild(d); });
     drop.style.display = 'block';
     _cliUbicarLista(idInput, drop);
+}
+// V43.58 (C2): mientras escribís en Fiado, si no hay coincidencia se dice (antes la lista se escondía sin avisar)
+function _cliAvisoV4358_(drop, idInput) {
+    drop.innerHTML = '<div style="cursor:default;color:#8a4b00;background:#FFF8E1;white-space:normal;"><span>' + (_cliFalloV4358 ? '📡 No pudimos traer tu lista de clientes.' : '🔎 No encontramos ese cliente. Si continuás, se creará como cliente nuevo.') + '</span><span></span></div>';
+    drop.style.display = 'block'; _cliUbicarLista(idInput, drop);
+}
+// V43.58 (C2): ¿el nombre (o teléfono) es un cliente que ya existe? Mismo criterio que el servidor (MotorCobro.resolverCliente):
+// teléfono de 6+ dígitos → ese cliente; si no, nombre exacto sin tildes ni mayúsculas. null = no se sabe (no llegó la lista).
+function _cliExisteV4358_(nombre, tel) {
+    if (!_cliCache || _cliFalloV4358) return null;
+    const n = _cliNorm(nombre), t = String(tel || '').replace(/\D/g, '');
+    if (t.length >= 6 && _cliCache.some(c => String(c.telefono || '').replace(/\D/g, '') === t)) return true;
+    return _cliCache.some(c => _cliNorm(c.nombre) === n);
+}
+function _cliParecidosV4358_(nombre) {
+    const ts = _cliNorm(nombre).split(' ').filter(Boolean);
+    return ts.length ? (_cliCache || []).filter(c => ts.every(t => _cliNorm(c.nombre).includes(t))).slice(0, 4) : [];
+}
+let _fiadoNuevoOkV4358 = '';   // nombre+teléfono que el comerciante ya confirmó crear (para no preguntar dos veces)
+// Devuelve true si se puede seguir. Si no, muestra la ventana «No encontramos ese cliente» y devuelve false.
+function _fiadoClienteOkV4358_(nombre, tel, alCrear, alElegir) {
+    const k = _cliNorm(nombre) + '|' + String(tel || '').replace(/\D/g, '');
+    if (_fiadoNuevoOkV4358 === k) return true;
+    const ex = _cliExisteV4358_(nombre, tel);
+    if (ex === true) return true;
+    const par = ex === null ? [] : _cliParecidosV4358_(nombre);
+    let m = document.getElementById('fiadoNuevoV4358');
+    if (!m) { m = document.createElement('div'); m.id = 'fiadoNuevoV4358'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+        m.style.cssText = 'position:fixed;inset:0;z-index:5600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+        document.body.appendChild(m); }
+    m.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;">' +
+        '<div style="font-size:1.15rem;font-weight:800;margin-bottom:8px;">🔎 No encontramos ese cliente</div>' +
+        '<div style="font-size:1rem;line-height:1.4;margin-bottom:10px;">' + (ex === null
+            ? 'No pudimos traer tu lista de clientes para revisarlo. Si continuás, VAO busca a <b>' + _escH(nombre) + '</b> por nombre exacto y, si no está, se creará como cliente nuevo.'
+            : 'Si continuás, se creará como cliente nuevo: <b>' + _escH(nombre) + '</b>.') + '</div>' +
+        (par.length ? '<div style="font-size:.9rem;color:#555;margin-bottom:6px;">¿Es alguno de estos?</div>' + par.map((c, i) => '<button type="button" data-par="' + i + '" style="display:block;width:100%;text-align:left;margin-bottom:6px;padding:10px 12px;border:1.5px solid #90CAF9;background:#E3F2FD;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;">👤 ' + _escH(c.nombre) + (c.telefono ? ' <span style="font-weight:400;color:#555;">· ' + _escH(c.telefono) + '</span>' : '') + '</button>').join('') : '') +
+        '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" id="fnBuscarV4358" style="flex:1;padding:12px;border:1.5px solid #999;background:#fff;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;">Buscar de nuevo</button>' +
+        '<button type="button" id="fnCrearV4358" style="flex:1;padding:12px;border:none;background:#2E7D32;color:#fff;border-radius:10px;font-size:1rem;font-weight:800;cursor:pointer;">Crear cliente nuevo</button></div></div>';
+    m.style.display = 'flex';
+    const cerrar = () => { m.style.display = 'none'; };
+    m.querySelectorAll('[data-par]').forEach(b => b.onclick = () => { const c = par[+b.dataset.par]; cerrar(); alElegir(c.nombre, c.telefono || ''); });
+    document.getElementById('fnBuscarV4358').onclick = () => { cerrar(); alElegir(null); };
+    document.getElementById('fnCrearV4358').onclick = () => { _fiadoNuevoOkV4358 = k; cerrar(); alCrear(); };
+    return false;
 }
 async function _deudaDe(nombre, tel) {
     let r = null; try { r = await _llamarAPI('getDeudaCliente', { token: _tokenActual(), cliente: nombre, telefono: tel }); } catch (e) { r = null; }
@@ -6222,6 +6313,9 @@ function _puedeIngresarV4353_() {
 function _vacioCatalogoV4353_() {
     const viejo = '<div style="padding:20px;text-align:center;color:var(--gris);">Sin productos</div>';
     if (productos.length) return viejo;                                   // hay productos pero ninguno en este filtro
+    if (window.__sinConexionV4358)                                        // V43.58 (C3)
+        return '<div class="bienv-v4353 suave"><div class="bv-ico">📡</div><div class="bv-tit">No pudimos conectar con VAO.</div>' +
+               '<div class="bv-txt">No se perdió nada.</div><button class="bv-btn" type="button" onclick="_reintentarV4358_()">Intentar nuevamente</button></div>';
     if (_estadoCatV4353 === 'inicio' || _estadoCatV4353 === 'cargando')
         return '<div class="bienv-v4353 suave"><div class="bv-txt">⏳ Trayendo tus productos…</div></div>';
     if (_estadoCatV4353 === 'error')
@@ -6340,6 +6434,7 @@ body.tareas-v4354 .tarjeta-plan .btn-tool .txt { white-space: normal; text-overf
 @media (max-width: 599px) {
     .header-right { gap: 3px; }
     .header-right .hdr-cel { width: 28px; height: 28px; font-size: .82rem; }
+    .header-right .hdr-cel.hdr-salir { width: 32px; height: 32px; font-size: .95rem; background: #D32F2F; box-shadow: 0 0 0 2px #fff; }   /* V43.58 (C5): Salir a 32 px, rojo sólido con borde blanco (en V43.56 había quedado en 28 px)*/
     .header-right > button[onclick^="abrirSoporte"], .header-right > button[onclick^="abrirRecomendar"], .header-right > .lnk-terminos {
         width: 28px; height: 28px; padding: 0 !important; border-radius: 50% !important; display: inline-flex; align-items: center; justify-content: center; font-size: .82rem !important; flex-shrink: 0; }
 }   /* V43.56: en pantallas grandes el 🔄 está al lado del buscador */

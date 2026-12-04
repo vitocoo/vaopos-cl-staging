@@ -129,7 +129,7 @@ async function cargarPremios() {
 }
 function pintarProdP() { $('pProdSel').innerHTML = PROD_P ? 'Producto: <b>' + VAO.esc(PROD_P.name) + '</b> <button class="vao-btn chico" id="qp">Quitar</button>' : ''; if (PROD_P) $('qp').onclick = () => { PROD_P = null; pintarProdP(); }; }
 async function guardarPremio() {
-  const r = await VAO.api('juegoGuardarPremio', { id: EDIT || undefined, premio: $('pNombre').value, cantidad: +$('pCant').value, peso: +$('pPeso').value, activo: $('pActivo').checked, productoId: PROD_P ? PROD_P.id : '' });
+  const r = await VAO.api('juegoGuardarPremio', { id: EDIT || undefined, premio: $('pNombre').value, cantidad: +$('pCant').value, peso: +$('pPeso').value, activo: $('pActivo').checked, productoId: PROD_P ? PROD_P.id : '', productoCodigo: PROD_P ? (PROD_P.codigo || '') : '', productoNombre: PROD_P ? (PROD_P.name || '') : '' });   // v2 (v046.3): identidad
   VAO.msg('msgP', r.success ? r.mensaje : r.error, r.success ? 'ok' : 'error'); if (r.success) { nuevoP(); cargarPremios(); }
 }
 function nuevoP() { EDIT = null; PROD_P = null; $('tituloForm').textContent = 'Agregar premio'; $('pNombre').value = ''; $('pCant').value = 10; $('pPeso').value = 10; $('pActivo').checked = true; pintarProdP(); }
@@ -146,7 +146,7 @@ VAO.iniciar({ modulo: 'extra_raspadita', titulo: 'Raspadita y tragamonedas', ico
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'juego', nombre: 'Juego', version: '1' };
+window.VAO_PAGINA = { id: 'juego', nombre: 'Juego', version: '2' };   // v2 (v046.3): el premio guarda código y nombre del producto
 </script>
 <script src="vao-version.js"></script>
 </body>
