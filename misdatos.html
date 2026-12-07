@@ -259,17 +259,30 @@ async function ajustes() {
            '<span class="ic">' + VAO.esc(a.icono) + '</span>' +
            '<span class="nm">' + VAO.esc(a.nombre) + (a.fija ? '<small>siempre visible</small>' : '') + '</span></label>';
     });
-    $('ajApps').innerHTML = h + '</div>';
-    $('ajApps').querySelectorAll('input[data-app]').forEach(i => i.onchange = () => i.closest('.aj-app').classList.toggle('off', !i.checked));
+    h += '</div>';
+    // 2.4: funciones de la pantalla de cobro (solo las que tu plan permite). Ocultarlas no cambia tu plan ni tu precio.
+    if (Array.isArray(AJ.cobro) && AJ.cobro.length) {
+      h += '<div class="aj-apps"><div class="aj-grupo">💳 En el cobro</div>' + AJ.cobro.map(c =>
+        '<label class="aj-app' + (c.oculta ? ' off' : '') + '"><input type="checkbox" data-cobro="' + VAO.esc(c.id) + '"' + (c.oculta ? '' : ' checked') + '>' +
+        '<span class="ic">' + VAO.esc(c.icono) + '</span><span class="nm">' + VAO.esc(c.nombre) + '</span></label>').join('') + '</div>' +
+        '<p style="margin:6px 0 0;color:var(--suave);font-size:.8rem">Lo que destildás deja de aparecer en la pantalla de cobro. Lo podés volver a mostrar cuando quieras.</p>';
+    }
+    $('ajApps').innerHTML = h;
+    $('ajApps').querySelectorAll('input[data-app], input[data-cobro]').forEach(i => i.onchange = () => i.closest('.aj-app').classList.toggle('off', !i.checked));
     $('btnAjGuardar').classList.remove('oculto');
   }
   monedas();
 }
 
 async function guardarOcultos() {
-  const ocultos = [...$('ajApps').querySelectorAll('input[data-app]')].filter(i => !i.checked && !i.disabled).map(i => i.dataset.app);
+  const ocultos = [...$('ajApps').querySelectorAll('input[data-app]')].filter(i => !i.checked && !i.disabled).map(i => i.dataset.app)
+    .concat([...$('ajApps').querySelectorAll('input[data-cobro]')].filter(i => !i.checked).map(i => i.dataset.cobro));   // 2.4: + funciones de cobro
   $('btnAjGuardar').disabled = true;
-  try { const r = await VAO.api('guardarOcultos', { ocultos }); VAO.msg('msgAj', r.success ? r.mensaje : r.error, r.success ? 'ok' : 'error'); }
+  try {
+    const r = await VAO.api('guardarOcultos', { ocultos, incluyeCobro: true });   // 2.4: el servidor conserva lo que no está en esta pantalla (otro plan)
+    VAO.msg('msgAj', r.success ? r.mensaje : r.error, r.success ? 'ok' : 'error');
+    if (r.success) { try { sessionStorage.removeItem('vao_snapcfg_' + VAO.prefijo); } catch (x) {} }   // 2.4: al volver, el POS lee la preferencia nueva
+  }
   catch (e) { VAO.msg('msgAj', VAO.sinConexion, 'error'); }
   finally { $('btnAjGuardar').disabled = false; }
 }
@@ -333,7 +346,7 @@ VAO.iniciar({ modulo: null, titulo: 'Mis datos', icono: '🏪', grupo: 'P1' }).t
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.3' };
+window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.4' };   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
 </script>
 <script src="vao-version.js"></script>
 </body>

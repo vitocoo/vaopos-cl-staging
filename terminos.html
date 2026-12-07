@@ -70,12 +70,17 @@ a { color: var(--tinta); }
   var p = (new URLSearchParams(location.search).get('p') || '').trim().toUpperCase(), v = document.getElementById('volver');
   if (/^[A-Z0-9]{2,10}$/.test(p)) v.href = 'pos.html?p=' + encodeURIComponent(p);
   else v.href = 'planes.html';
-  v.addEventListener('click', function (e) { if (history.length > 1 && document.referrer && document.referrer.indexOf(location.host) !== -1) { e.preventDefault(); history.back(); } });
+  v.addEventListener('click', function (e) {
+    // V2 (opción A, etapa 3): si el POS dejó la nota de esta pestaña («fui a Términos desde el POS»), «atrás» al mismo POS. Sin cambiar la política de origen.
+    var n = null; try { n = JSON.parse(sessionStorage.getItem('vao_volver_pos_v4362') || 'null'); } catch (x) {}
+    var desdePOS = n && n.p === p && Date.now() - Number(n.t) < 6 * 3600000;
+    if (history.length > 1 && (desdePOS || (document.referrer && document.referrer.indexOf(location.host) !== -1))) { e.preventDefault(); try { sessionStorage.removeItem('vao_volver_pos_v4362'); } catch (x) {} history.back(); }
+  });
 })();
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'terminos', nombre: 'Términos de uso', version: '1' };
+window.VAO_PAGINA = { id: 'terminos', nombre: 'Términos de uso', version: '2' };   // v2 (etapa 3, opción A): «Volver» hace «atrás» al mismo POS
 </script>
 <script src="vao-version.js"></script>
 </body>

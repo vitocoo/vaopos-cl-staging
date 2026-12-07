@@ -226,6 +226,24 @@ body {
 }
 
 /* Secciones */
+.qf-v33 { font-size: .88rem; color: #263238; }
+.seccion.qf-compacta { padding-top: 10px; padding-bottom: 10px; }
+.qf-resumen { cursor: pointer; font-size: .92rem; color: #263238; list-style: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.qf-resumen::-webkit-details-marker { display: none; }
+.qf-chip { display: inline-block; border-radius: 8px; padding: 2px 8px; font-weight: 800; font-size: .82rem; } .qf-chip.off { background: #FFEBEE; color: #B71C1C; } .qf-chip.on { background: #E8F5E9; color: #1B5E20; }
+.qf-ver { margin-left: auto; color: #1565C0; font-weight: 800; font-size: .85rem; } .qf-ver::after { content: ' ▾'; } details[open] .qf-ver::after { content: ' ▴'; }
+.qf-cab-v36 { display: flex; justify-content: flex-end; margin: 10px 0 6px; }
+.qf-estado { display: inline-block; font-weight: 900; border-radius: 10px; padding: 6px 12px; margin-bottom: 8px; }
+.qf-estado.off { background: #FFEBEE; color: #B71C1C; } .qf-estado.on { background: #E8F5E9; color: #1B5E20; }
+.qf-fila { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid #ECEFF1; } .qf-fila span { flex: 0 0 140px; color: #546E7A; } .qf-fila b { font-weight: 700; }
+.qf-pend { background: #FFF8E1; color: #3E2A00; border: 1px solid #F9A825; border-radius: 10px; padding: 8px 12px; margin-top: 10px; } .qf-pend ul { margin: 4px 0 0 18px; padding: 0; }
+.qf-nota { font-size: .78rem; color: #546E7A; margin-top: 8px; } .qf-aviso { background: #FFF8E1; color: #3E2A00; border-radius: 10px; padding: 8px 12px; }
+.ext34-fila { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid #ECEFF1; }
+.ext34-nom { font-weight:700; color:#263238; } .ext34-incl { font-size:.85rem; color:#546E7A; }
+.ext34-sw { display:inline-flex; border:1.5px solid #B0BEC5; border-radius:10px; overflow:hidden; }
+.ext34-sw button { border:0; background:#fff; color:#546E7A; padding:7px 12px; font-weight:800; cursor:pointer; }
+.ext34-sw button.on-on { background:#2E7D32; color:#fff; } .ext34-sw button.on-off { background:#ECEFF1; color:#263238; }
+.ext34-sw button:disabled { opacity:.6; cursor:wait; }
 .seccion {
     background: white;
     border-radius: 16px;
@@ -770,6 +788,15 @@ details.ctr-com[open] > summary { border-bottom:1px solid #EEF2F6; }
             </div>
         </div>
 
+        <!-- V33: estado de integraciones (solo lectura, desde el servidor) -->
+        <div class="seccion qf-compacta" id="secQuitarFondoV33">   <!-- V36: una sola línea; el detalle se abre al tocar -->
+            <details id="qfDetV36">
+                <summary id="qfResumenV36" class="qf-resumen">✂️ Quitar fondo · ⏳ consultando al servidor…</summary>
+                <div class="qf-cab-v36"><button class="btn-primario" style="background:#1565C0;" onclick="cargarQuitarFondoV33()">🔄 Consultar</button></div>
+                <div id="qfCuerpoV33" class="qf-v33"></div>
+            </details>
+        </div>
+
         <!-- Lista clientes -->
         <div class="seccion">
             <div class="seccion-header">
@@ -915,6 +942,7 @@ details.ctr-com[open] > summary { border-bottom:1px solid #EEF2F6; }
         <div id="pcCheckpoint" style="margin-bottom:14px;"></div>
         <label class="form-label">Módulos</label>
         <div id="pcModulos"><div class="ayuda">Cargando…</div></div>
+        <div id="pcExtrasV34" style="margin-top:14px;"></div>   <!-- V34: extras por comercio -->
         <div class="ayuda" style="margin-top:10px;" id="pcModulosAyuda">Un módulo funciona solo si el plan lo incluye <b>y</b> está encendido para este negocio. El servidor lo controla en cada operación.</div>
         <div class="modal-footer">
             <button class="btn-cancelar" onclick="cerrarModalPlanCliente()">Cerrar</button>
@@ -1041,7 +1069,7 @@ function _banderaVAO(alto, sinMargen) {
     if (p === 'AR') return '<svg role="img" aria-label="Argentina" viewBox="0 0 30 20" style="' + s + '"><title>Argentina</title><rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.3" fill="#F6B40E"/></svg>';
     return '';
 }
-const APP_VERSION = 31;   // V31: 🧱 Botonera y planes desde la planilla (servidor v046.1) — en 📋 Planes y contrataciones: estado, vista previa y preparar BOTONES_VAO / TARJETAS_VAO / PLANES_VAO, con los problemas de cada fila · V30: une las dos V29 — 💬 Opiniones de los comercios (servidor v046.0) + banderita 🇨🇱/🇦🇷 · V29 (bandera): banderita 🇨🇱/🇦🇷 en la etiqueta de abajo según la dirección · V28: duplicado con botón «Sí, es otra transferencia distinta» (Renovar y Vigencia), referencias repetidas una vez «(3 pagos)», aviso verde que queda escrito al registrar un pago, Historial y vista previa con el nombre del plan (P3 PRO) // V27: «🔄 Renovar» también en la barra del celular (Seleccionado: …) // V25: formularios de pago blindados — titular solo números, n.º de Mercado Pago solo dígitos, ayuda para no confundir «Mercado Pago» con «Transferencia desde Mercado Pago» · V24 (servidor v045.9): 🔄 Renovar — elegís 1, 2, 3, 6 o 12 meses, el servidor calcula el importe y el nuevo vencimiento, y con la referencia se confirma (lo demás sigue en 💳 Vigencia y pagos) · V23 (servidor v045.4): la etiqueta de abajo distingue App · Servidor (getInfo) · Entorno; tocándola se ve el historial de versiones del servidor · V22.5: el Cotizador figura en P2 Gestión (no como complemento) · V22.4: cobro «como en un cuaderno» (casilla «aceptó los Términos de uso» si no hay contrato) y 🏠 comercio interno de VAO en Vigencia y pagos · V22.3: «Complemento opcional» (antes «Complemento P3»); el candado de pagos explica qué falta en STAGING y en Producción · V22.2 (v044.2): complementos «para P1, P2, P3 PRO» (antes los códigos internos); fila «Precio mensual» (dice «/ lanzamiento» solo si hay alguno); la cotización la carga cada comercio (VAO también puede, como soporte) · V22 (v044.1): planes P1 · P2 · P3 PRO integrados (activación en un paso con vista previa, cambio de plan a P3 con el pago), complementos opcionales aparte, botonera de cada comercio desde la matriz central y aviso de combinaciones contradictorias · V21 (v043): 📋 Planes y contrataciones — P1/P2/P3, prestaciones por comercio (catálogo/contratado/habilitado/suspendido), complementos, precios, historial y elecciones pendientes // V20: 💱 Cobro por comercio (cobro avanzado prender/apagar, cotizaciones USD/CLP, cobros sin terminar) y uso de la planilla · V29 (Opiniones): globito cada minuto, aviso flotante, estados y respuesta
+const APP_VERSION = 36;   // V36: «Quitar fondo» ocupa una sola línea (estado · llave); «Ver detalle ▾» abre el informe completo. Sigue leyendo el estado real del servidor.
 document.addEventListener('DOMContentLoaded', function(){
     var tag = document.createElement('span');
     tag.id = 'version-tag';
@@ -1076,6 +1104,36 @@ function _textoPlanesNoListos() {
 
 function _esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// V33: informe de Quitar fondo. Todo sale del servidor; si el servidor no responde, se dice eso (no se inventa un estado).
+async function cargarQuitarFondoV33() {
+    const c = document.getElementById('qfCuerpoV33'); if (!c) return;
+    c.innerHTML = '⏳ Consultando al servidor…';
+    let r = null;
+    try { r = await _adminApi('estadoQuitarFondoAdmin', {}); } catch (e) { r = null; }
+    if (!r || !r.success) {
+        const rs0 = document.getElementById('qfResumenV36'); if (rs0) rs0.innerHTML = '✂️ <b>Quitar fondo</b> · ⚠️ no se pudo leer el estado <span class="qf-ver">Ver detalle</span>';   // V36
+        c.innerHTML = '<div class="qf-aviso">⚠️ No se pudo leer el estado real' + (r && r.error ? ': ' + _esc(r.error) : ' (sin conexión o servidor anterior a v046.9)') + '. No se muestra ningún estado supuesto.</div>';
+        return;
+    }
+    const activa = r.activa === true;
+    const fila = (k, v) => '<div class="qf-fila"><span>' + k + '</span><b>' + v + '</b></div>';
+    const planes = (r.planes || []).map(p => _esc(p.nombre) + ': ' + (p.quitarFondo ? p.recortesMes.toLocaleString('es-AR') + ' recortes por mes' : 'no')).join(' · ');
+    const rs = document.getElementById('qfResumenV36');   // V36: la línea de arriba
+    if (rs) rs.innerHTML = '✂️ <b>Quitar fondo</b> · <span class="qf-chip ' + (activa ? 'on' : 'off') + '">' + (activa ? '🟢 activa' : '⛔ desactivada') + '</span> · llave ' + (r.llave === 'configurada' ? '✅ configurada' : '⏳ pendiente') + ' <span class="qf-ver">Ver detalle</span>';
+    c.innerHTML =
+        '<div class="qf-estado ' + (activa ? 'on' : 'off') + '">' + (activa ? '🟢 ACTIVA' : '⛔ ' + _esc(r.estado)) + '</div>' +
+        fila('Función', _esc(r.funcion)) +
+        fila('Llave API', r.llave === 'configurada' ? '✅ configurada' : '⏳ pendiente') +
+        (r.motivos && r.motivos.length ? fila('Motivo', r.motivos.map(_esc).join('<br>')) : '') +
+        fila('Planes afectados', (r.afectados || []).map(_esc).join(', ') || '—') +
+        fila('Por plan', planes || '—') +
+        fila('Contadores', activa ? _esc(r.contadores || '') : 'no disponibles mientras esté desactivada') +
+        (r.desactivadaDesde ? fila('Desactivada desde', _esc(r.desactivadaDesde)) : '') +
+        '<div class="qf-pend"><b>Pendiente de decisión comercial</b><ul>' + (r.pendientes || []).map(x => '<li>' + _esc(x) + '</li>').join('') + '</ul></div>' +
+        '<div class="qf-nota">' + _esc(r.independiente || '') + ' Para activarla hace falta cargar la llave en el servidor y una autorización: no hay botón para activarla desde acá.' +
+        ' · Servidor ' + _esc(r.servidor) + ' · consultado ' + _esc(r.consultado) + '</div>';
 }
 
 async function _adminApi(action, payload) {
@@ -1187,6 +1245,7 @@ function mostrarAdmin() {
     actualizarBadgeRegistros(); setInterval(actualizarBadgeRegistros, 60000); // V11: indicador visible y actualizado
     actualizarBadgeOpiniones(); setInterval(actualizarBadgeOpiniones, 60000);   // V29: 💬 opiniones nuevas
     cargarPlanes().then(reabrirAltaPendiente);
+    cargarQuitarFondoV33();   // V33
 }
 
 async function cargarClientes() {
@@ -1749,7 +1808,7 @@ function renderModulosCliente(res) {
         ? 'Plan <b>a medida</b> («Armá tu plan», no se muestra en la página pública): elegí los módulos uno por uno (dentro de lo que permite PLANES_VAO).'
         : 'Los módulos de este plan los define <b>PLANES_VAO</b> y no se cambian uno por uno. Si hay diferencias, usá el checkpoint de arriba. Para elegir módulos sueltos, pasalo a Personalizado.';
     cont.innerHTML = res.modulos.map(m => {
-        const motivo = m.permitidoPorPlan === false ? 'el plan no lo incluye' : (!m.interruptor ? 'apagado para este negocio' : '');
+        const motivo = m.permitidoPorPlan === false ? (m.efectivo ? 'extra de este comercio' : 'el plan no lo incluye') : (!m.interruptor ? 'apagado para este negocio' : '');   // V35
         const bloqueado = !res.editable || (m.permitidoPorPlan === false && !m.interruptor); // V9: solo PERSONALIZADO se edita
         return `<div class="modulo-fila">
             <div><strong>${_esc(m.nombre)}</strong><span class="modulo-estado">${m.efectivo ? '✅ Funciona' : '⛔ No funciona'}${motivo ? ' — ' + motivo : ''}</span></div>
@@ -1761,8 +1820,38 @@ function renderModulosCliente(res) {
 
 async function cargarModulosCliente() {
     cargarCheckpointCliente();
+    cargarExtrasV34();   // V34
     try { renderModulosCliente(await _adminApi('getModulosCliente', { prefijo: pcPrefijo })); }
     catch (e) { document.getElementById('pcModulos').innerHTML = '<div class="ayuda">Error de conexión</div>'; }
+}
+
+// V34: 🧩 Extras de este comercio — un toque prende o apaga un complemento opcional SOLO para este comercio (lo decide el servidor).
+async function cargarExtrasV34() {
+    const cont = document.getElementById('pcExtrasV34'); if (!cont) return;
+    const pref = pcPrefijo;
+    cont.innerHTML = '<div class="ayuda">Cargando extras…</div>';
+    let r = null; try { r = await _adminApi('extrasComercio', { prefijo: pref }); } catch (e) { r = null; }
+    if (pref !== pcPrefijo) return;
+    if (!r || !r.success) { cont.innerHTML = '<div class="ayuda">' + (r && r.error ? '⚠️ ' + _esc(r.error) : '⚠️ No se pudieron leer los extras (hace falta el servidor v047.0).') + '</div>'; return; }
+    cont.innerHTML = '<h4 style="margin:0 0 6px;">🧩 Extras de este comercio</h4><div class="ayuda" style="margin-bottom:8px;">Se prenden o apagan solo para <b>' + _esc(r.prefijo) + '</b>. No cambian el plan ni a otros comercios. Apagar no borra nada.</div>' +
+        r.extras.map(x => '<div class="ext34-fila"><span class="ext34-nom">' + _esc(x.icono) + ' ' + _esc(x.nombre) + (x.vence ? '<br><span class="ayuda">hasta el ' + _esc(x.vence) + '</span>' : '') + '</span>' +
+            (x.incluidoPlan ? '<span class="ext34-incl">incluido en su plan (' + _esc(r.planNombre) + ')</span>'
+             : x.interno ? '<span class="ext34-incl">comercio interno: tiene todo</span>'
+             : '<span class="ext34-sw" role="group" aria-label="' + _esc(x.nombre) + '">' +
+               '<button type="button" class="' + (x.encendido ? '' : 'on-off') + '" onclick="setExtraV34(\'' + _esc(x.clave) + '\',false,this)">Apagado</button>' +
+               '<button type="button" class="' + (x.encendido ? 'on-on' : '') + '" onclick="setExtraV34(\'' + _esc(x.clave) + '\',true,this)">Encendido</button></span>') +
+            '</div>').join('') + '<div id="ext34Msg" class="ayuda" style="margin-top:6px;"></div>';
+}
+async function setExtraV34(clave, encender, btn) {
+    const pref = pcPrefijo; if (!pref) return;
+    const grupo = btn.parentElement; grupo.querySelectorAll('button').forEach(b => b.disabled = true);
+    const msg = document.getElementById('ext34Msg'); if (msg) msg.textContent = '⏳ Guardando…';
+    let r = null; try { r = await _adminApi('setExtraComercio', { prefijo: pref, clave, encender, operador: 'Administrador', motivo: 'Extras del comercio (Admin)' }); } catch (e) { r = null; }
+    if (pref !== pcPrefijo) return;
+    if (!r || !r.success) { grupo.querySelectorAll('button').forEach(b => b.disabled = false); if (msg) { msg.style.color = 'var(--rojo)'; msg.textContent = '❌ ' + ((r && r.error) || 'Sin conexión. No se cambió nada.'); } return; }
+    try { renderModulosCliente(await _adminApi('getModulosCliente', { prefijo: pref })); } catch (e) {}   // la lista de arriba también se actualiza
+    await cargarExtrasV34();
+    const m2 = document.getElementById('ext34Msg'); if (m2) { m2.style.color = 'var(--verde)'; m2.textContent = '✅ ' + r.mensaje; }
 }
 
 async function cambiarModuloCliente(clave, activo, chk) {
@@ -2539,7 +2628,8 @@ function _pc43Lista() {
         d.comercios.map(c => {
             const comps = c.prestaciones.filter(p => p.catalogo === 'COMPLEMENTO' && p.contrato).map(p => _esc(p.nombre.split(' (')[0]) + ' (' + (p.contratado ? 'activo' + (p.contrato.vence ? ' hasta ' + _esc(p.contrato.vence) : '') : (p.contrato.estado === 'BAJA' ? 'de baja' : 'vencido')) + ')');
             const susp = c.prestaciones.filter(p => p.suspendido).length;
-            return '<tr><td><b>' + _esc(c.prefijo) + '</b> ' + _esc(c.nombre) + '</td><td>' + _esc(c.planNombre) + '</td><td>' + _pc43Est(c.estado) + (susp ? '<br><span class="ayuda" style="color:#C62828;">' + susp + ' prestación(es) suspendida(s)</span>' : '') + '</td><td>' + _esc(c.vence || '—') + '</td><td>' + (comps.join('<br>') || '—') +
+            const sp = c.sugerenciaPRO && c.sugerenciaPRO.conviene ? '<br><span class="ayuda" style="color:#8A5A00;font-weight:700;" title="Costo actual $' + Number(c.sugerenciaPRO.costoActual).toLocaleString('es-AR') + ' · con P3 $' + Number(c.sugerenciaPRO.costoConP3).toLocaleString('es-AR') + '">💡 Conviene P3' + (c.sugerenciaPRO.pospuestaHasta ? ' (lo pospuso hasta ' + _esc(c.sugerenciaPRO.pospuestaHasta) + ')' : '') + '</span>' : '';   // V32
+            return '<tr><td><b>' + _esc(c.prefijo) + '</b> ' + _esc(c.nombre) + '</td><td>' + _esc(c.planNombre) + sp + '</td><td>' + _pc43Est(c.estado) + (susp ? '<br><span class="ayuda" style="color:#C62828;">' + susp + ' prestación(es) suspendida(s)</span>' : '') + '</td><td>' + _esc(c.vence || '—') + '</td><td>' + (comps.join('<br>') || '—') +
                 '</td><td><button class="btn-accion" style="background:#E8EAF6;color:#283593;" onclick="PC43.comercio=\'' + _esc(c.prefijo) + '\';pc43Tab(\'comercios\')">Ver</button></td></tr>';
         }).join('') + '</tbody></table>' + (d.comercios.length ? '' : '<div class="ayuda">No hay comercios.</div>');
 }
@@ -2564,6 +2654,7 @@ function _pc43Comercio(pref) {
     return '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;"><div><b>' + _esc(c.prefijo) + '</b> ' + _esc(c.nombre) + ' · ' + _esc(c.planNombre) + ' · ' + _pc43Est(c.estado) + (c.vence ? ' · vence ' + _esc(c.vence) : '') + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn-accion" style="background:#FFF3E0;color:#E65100;" onclick="cerrarPC43();abrirModalVigencia(\'' + _esc(c.prefijo) + '\')">💳 Cambiar de plan P1 · P2 · P3 PRO (se registra con el pago)</button>' +
         '<button class="btn-accion" style="background:#E8EAF6;color:#283593;" onclick="PC43.comercio=\'\';pc43Tab(\'comercios\')">← Todos</button></div></div>' +
+        (c.sugerenciaPRO && c.sugerenciaPRO.conviene ? '<div style="background:#FFF8E1;color:#3E2A00;border:1px solid #D4A017;border-radius:8px;padding:8px 10px;margin-bottom:8px;"><b>💡 Le conviene P3 PRO.</b> Hoy paga $' + Number(c.sugerenciaPRO.costoActual).toLocaleString('es-AR') + ' por mes; con P3 PRO pagaría $' + Number(c.sugerenciaPRO.costoConP3).toLocaleString('es-AR') + (c.sugerenciaPRO.pospuestaHasta ? '. El comercio tocó «Ahora no» (hasta ' + _esc(c.sugerenciaPRO.pospuestaHasta) + ').' : '.') + ' <span class="ayuda">Solo informa: no cambia nada.</span></div>' : '') +   // V32
         ((c.incompatibles || []).length ? '<div style="background:#FFEBEE;color:#B71C1C;border-radius:8px;padding:8px 10px;margin-bottom:8px;"><b>⚠️ Combinaciones contradictorias</b>' + c.incompatibles.map(x => '<div>• ' + _esc(x) + '</div>').join('') + '</div>' : '') +
         _pc43Botonera(c) +
         '<div class="ayuda" style="margin-bottom:6px;">Catálogo = lo que el plan ofrece · Contratado = lo que el comercio tiene · Habilitado = lo que funciona hoy en el POS · Suspendido = apagado temporalmente por Admin (los datos no se borran).</div>' +

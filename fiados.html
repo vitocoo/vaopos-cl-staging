@@ -227,7 +227,7 @@ body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--t
 </div>
 
 <script>
-const APP_VERSION = 8; // V7.1 (v045.2): WhatsApp abre primero WhatsApp Business · V7 (v043): según el plan — P1 Esencial = fiado sencillo (se cobra la deuda completa; sin pagos parciales, ficha ni cobros recientes); P2 Gestión = gestión completa. Lo decide el servidor · V6: ficha del cliente (desactivar, reactivar, eliminar sin historial) y 📜 Cobros recientes con Anular (motivo obligatorio, sin duplicar) · V5: junta en una tarjeta al mismo cliente aunque cambien tildes, mayúsculas o espacios (motor v040.6)
+const APP_VERSION = 9; // V9 (v046.7): «Salir →» vuelve atrás al POS (sin recargarlo) cuando se vino del POS · V7.1 (v045.2): WhatsApp abre primero WhatsApp Business · V7 (v043): según el plan — P1 Esencial = fiado sencillo (se cobra la deuda completa; sin pagos parciales, ficha ni cobros recientes); P2 Gestión = gestión completa. Lo decide el servidor · V6: ficha del cliente (desactivar, reactivar, eliminar sin historial) y 📜 Cobros recientes con Anular (motivo obligatorio, sin duplicar) · V5: junta en una tarjeta al mismo cliente aunque cambien tildes, mayúsculas o espacios (motor v040.6)
 const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
 
 // Mismo esquema seguro que ya usan pos.html y reportes.html — sin sesión
@@ -241,6 +241,16 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('headerSub').textContent = 'Fiados v' + APP_VERSION;
     var btnVolver = document.getElementById('btnVolverPos');
     if (btnVolver) btnVolver.href = 'pos.html?p=' + PREFIJO;
+    // V9 (v046.7): si esta pantalla se abrió desde el POS, «volver» hace «atrás»: el navegador muestra el POS tal como estaba
+    // (carrito incluido) y el POS solo confirma con el servidor. Si se llegó de otro lado, el enlace funciona como siempre.
+    if (btnVolver) btnVolver.addEventListener('click', function (e) {
+        try {
+            if (!document.referrer || history.length < 2) return;
+            var r = new URL(document.referrer);
+            if (r.origin !== location.origin || !/\/pos\.html$/.test(r.pathname) || (r.searchParams.get('p') || '').toUpperCase() !== PREFIJO) return;
+            e.preventDefault(); history.back();
+        } catch (x) {}
+    });
 });
 
 async function _api(action, data) {
