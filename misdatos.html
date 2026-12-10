@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Mis datos · VAO POS</title>
 <style>
-/* misdatos.html v2.0 (2026-11-14): carga diferida por pestaña, cards, pantallas amigables de vacío.
+/* misdatos.html v2.5 (2026-12-10, servidor v047.1): 🔒 Cambiar mi PIN (el comercio elige su PIN de 6 números).
+   v2.0 (2026-11-14): carga diferida por pestaña, cards, pantallas amigables de vacío.
    v1.1 (v044.2): ⚙️ Ajustes — botones que usás (P2/P3) y cotización de monedas.
    v1 (v044.1): base en todos los planes. */
 
@@ -44,6 +45,13 @@
 /* ── v2: skeleton de carga ── */
 .md-cargando { color: var(--suave); padding: 20px 0; text-align: center; font-size: .9rem; }
 .md-cargando::before { content: '⏳ '; }
+
+/* ── v2.5: Cambiar mi PIN ── */
+.pin-ayuda { margin: 0 0 10px; color: var(--suave); font-size: .86rem; }
+.pin-campo input { font-size: 1.35rem; letter-spacing: 6px; text-align: center; min-height: 48px; }
+.pin-ver { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; font-size: .9rem; min-height: 44px; cursor: pointer; }
+.pin-ver input { width: 22px; height: 22px; accent-color: #1E88E5; }
+#btnPin { min-height: 48px; }
 </style>
 </head>
 <body>
@@ -67,6 +75,16 @@
       <div id="campos" class="vao-fila"><span class="md-cargando">Cargando datos…</span></div>
       <div id="msgDatos" class="oculto"></div>
       <button class="vao-btn primario vao-escribe" id="btnGuardar">Guardar cambios</button>
+    </div>
+    <div class="vao-tarjeta" id="tarjetaPin">
+      <h2>🔒 Cambiar mi PIN</h2>
+      <p class="pin-ayuda">Elegí 6 números que te acuerdes. No uses números repetidos ni seguidos (111111, 123456). Al cambiarlo, en los otros equipos del comercio hay que poner el PIN nuevo.</p>
+      <div class="vao-campo pin-campo"><label for="pinActual">PIN actual</label><input id="pinActual" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password"></div>
+      <div class="vao-campo pin-campo"><label for="pinNuevo">PIN nuevo (6 números)</label><input id="pinNuevo" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></div>
+      <div class="vao-campo pin-campo"><label for="pinRepetir">Repetí el PIN nuevo</label><input id="pinRepetir" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password"></div>
+      <label class="pin-ver"><input type="checkbox" id="pinVer"> Mostrar los números</label>
+      <div id="msgPin" class="oculto"></div>
+      <button class="vao-btn primario vao-escribe" id="btnPin">🔒 Cambiar PIN</button>
     </div>
   </section>
 
@@ -314,6 +332,29 @@ function monedas() {
   });
 }
 
+/* ═══ v2.5: Cambiar mi PIN ═══ */
+const PIN_IDS = ['pinActual', 'pinNuevo', 'pinRepetir'];
+function pinFacil(p) {
+  return /^(\d)\1{5}$/.test(p) || '01234567890'.includes(p) || '09876543210'.includes(p) || /^(\d\d)\1\1$/.test(p) || /^(\d\d\d)\1$/.test(p);
+}
+async function cambiarPin() {
+  const a = $('pinActual').value.trim(), n = $('pinNuevo').value.trim(), r2 = $('pinRepetir').value.trim();
+  if (!a) return VAO.msg('msgPin', 'Escribí tu PIN actual.', 'error');
+  if (!/^\d{6}$/.test(n)) return VAO.msg('msgPin', 'El PIN nuevo tiene que tener 6 números.', 'error');
+  if (n !== r2) return VAO.msg('msgPin', 'El PIN nuevo y el repetido no son iguales.', 'error');
+  if (pinFacil(n)) return VAO.msg('msgPin', 'Ese PIN es muy fácil de adivinar. Elegí otro.', 'error');
+  if (n === a) return VAO.msg('msgPin', 'El PIN nuevo es igual al actual.', 'error');
+  const b = $('btnPin'), txt = b.textContent;
+  b.disabled = true; b.textContent = '⏳ Cambiando PIN…';                 // recibido + procesando
+  VAO.msg('msgPin', '⏳ Cambiando tu PIN…', 'info');
+  try {
+    const r = await VAO.api('cambiarMiPin', { pinActual: a, pinNuevo: n });
+    VAO.msg('msgPin', r.success ? r.mensaje : (r.error || 'No se pudo cambiar el PIN. No se cambió nada.'), r.success ? 'ok' : 'error');
+    if (r.success) PIN_IDS.forEach(id => $(id).value = '');
+  } catch (e) { VAO.msg('msgPin', VAO.sinConexion + ' No se cambió nada.', 'error'); }
+  finally { b.disabled = false; b.textContent = txt; }
+}
+
 /* ═══ Arranque ═══ */
 VAO.iniciar({ modulo: null, titulo: 'Mis datos', icono: '🏪', grupo: 'P1' }).then(ok => {
   if (!ok) return;
@@ -340,13 +381,17 @@ VAO.iniciar({ modulo: null, titulo: 'Mis datos', icono: '🏪', grupo: 'P1' }).t
   alCambiarPestana(hashInicial);
 
   $('btnGuardar').onclick = guardar;
+  $('btnPin').onclick = cambiarPin;                                       // v2.5
+  $('pinVer').onchange = () => PIN_IDS.forEach(id => $(id).type = $('pinVer').checked ? 'text' : 'password');
+  PIN_IDS.forEach(id => $(id).oninput = () => { $(id).value = $(id).value.replace(/\D/g, '').slice(0, 6); });
+  if (VAO.soloLectura) PIN_IDS.concat(['btnPin']).forEach(id => $(id).disabled = true);
   $('btnAjGuardar').onclick = guardarOcultos;
   $('filtro').oninput = pintarCambios;
 });
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.4' };   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
+window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.5' };   // 2.5 (servidor v047.1): 🔒 Cambiar mi PIN · 2.4   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
 </script>
 <script src="vao-version.js"></script>
 </body>
