@@ -1789,7 +1789,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.77';   // V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.78';   // V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -4996,7 +4996,9 @@ function _cbPasosFin(rs, msTotal, yaExistia) {
             if (k === 'VENTAS' && rs.total) n += ' · ' + _mxFmt(rs.total);
             if (k === 'FIADO') n += ' · ' + _mxFmt(rs.fiado);
             if (k === 'ABONOS') n += ' · ' + _mxFmt(rs.deuda) + ((rs.abonos || []).length ? ' a ' + rs.abonos.length + ((rs.abonos.length === 1) ? ' fiado' : ' fiados') : '');
-            if (k === 'PAGOS' && (rs.ingresos || []).length) n += ' · ' + rs.ingresos.map(i => (TK_MEDIO[String(i.medio).split(' ')[0]] || i.medio) + (String(i.medio).split(' ')[1] ? ' ' + String(i.medio).split(' ')[1] : '') + ' ' + _mxFmt(i.importe)).join(' · ');
+            if (k === 'PAGOS' && (rs.ingresos || []).length) n += ' · ' + rs.ingresos.map(i => { const p = String(i.medio).split(' '), nom = TK_MEDIO[p[0]] || p[0], mon = p[1] || '';
+                // V43.78: moneda extranjera = lo recibido en esa moneda y su equivalente («Efectivo · CLP 5.000 = $7.500»). Pesos: igual que antes.
+                return ((mon === 'USD' || mon === 'CLP') && Number(i.monto) > 0) ? nom + ' · ' + _fmtMonV4367_(mon, i.monto) + ' = ' + _mxFmt(i.importe) : nom + (mon ? ' ' + mon : '') + ' ' + _mxFmt(i.importe); }).join(' · ');
             l.push([n, _cbSeg(ag[k])]);
         });
         if (rs.msServidor && msTotal > rs.msServidor) l.push(['Google (arranque y red)', _cbSeg(msTotal - rs.msServidor)]);
