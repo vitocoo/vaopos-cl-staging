@@ -101,17 +101,27 @@ function pintar() {
   $('pie').textContent = l.length > 400 ? 'Mostrando 400 de ' + l.length + '. Usá el buscador para encontrar el resto.' : l.length + ' producto(s).';
 }
 async function cargar() {
-  $('tabla').innerHTML = '<tr><td colspan="5">Cargando…</td></tr>';
+  // v3 (10/12/2026): si el POS ya bajó los productos hace menos de 10 minutos, se muestran al instante
+  // («copia del POS») y se piden igual al servidor de fondo; al llegar, la tabla se actualiza con lo del servidor.
+  const sp = VAO._snap('vao_snapprod_', 10), hayCopia = !!(sp && sp.completo === true && Array.isArray(sp.productos) && sp.productos.length);
+  if (hayCopia) { mostrarProds(sp.productos); $('pie').textContent += ' · copia del POS, confirmando con el servidor…'; }
+  else $('tabla').innerHTML = '<tr><td colspan="5">Cargando…</td></tr>';
   try {
-    const r = await VAO.api('getProductos', {});
-    if (!r || r.error) { $('tabla').innerHTML = '<tr><td colspan="5">' + VAO.vacio('⚠️', (r && r.error) || 'No se pudo cargar.') + '</td></tr>'; return; }
-    PRODS = (r.productos || []).map(p => Object.assign({}, p, { stock: Number(p.stock) || 0, costo: Number(p.costo) || 0 }));
+    const r = await VAO.api('getProductos', {}, hayCopia);
+    if (!r || r.error) { if (!hayCopia) $('tabla').innerHTML = '<tr><td colspan="5">' + VAO.vacio('⚠️', (r && r.error) || 'No se pudo cargar.') + '</td></tr>'; else VAO.toast('⚠️ ' + ((r && r.error) || 'No se pudo confirmar con el servidor.'), 'error'); return; }
+    if (Array.isArray(r.productos)) VAO._guardarSnap('vao_snapprod_', { productos: r.productos, completo: true, huella: r.huella || '' });
+    mostrarProds(r.productos || []);
+  } catch (e) { if (!hayCopia) $('tabla').innerHTML = '<tr><td colspan="5">' + VAO.vacio('📡', VAO.sinConexion) + '</td></tr>'; else VAO.toast('📡 Sin conexión: se ve la copia del POS.', 'error'); }
+}
+function mostrarProds(lista) {
+  {
+    PRODS = (lista || []).map(p => Object.assign({}, p, { stock: Number(p.stock) || 0, costo: Number(p.costo) || 0 }));
     const ag = PRODS.filter(p => p.stock <= 0).length, ba = PRODS.filter(p => p.stock > 0 && p.stock <= UMBRAL).length, val = PRODS.reduce((s, p) => s + Math.max(0, p.stock) * (p.costo || 0), 0);
     $('kpis').innerHTML = '<div class="vao-kpi"><small>Productos</small><b>' + PRODS.length + '</b></div><div class="vao-kpi"><small>Agotados</small><b style="color:' + (ag ? 'var(--rojo)' : 'inherit') + '">' + ag + '</b></div>' +
       '<div class="vao-kpi"><small>Poco stock</small><b>' + ba + '</b></div><div class="vao-kpi"><small>Stock valorizado (al costo)</small><b>' + VAO.pesos(Math.round(val)) + '</b></div>';
     graficos();   // v2
     pintar();
-  } catch (e) { $('tabla').innerHTML = '<tr><td colspan="5">' + VAO.vacio('📡', VAO.sinConexion) + '</td></tr>'; }
+  }
 }
 async function revisar() {
   const d = $('revision'); d.className = 'revision vao-msg info'; d.textContent = 'Revisando…';
@@ -131,7 +141,7 @@ VAO.iniciar({ modulo: 'pack2_editor_stock', titulo: 'Inventario', icono: '🗂�
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'inventario', nombre: 'Inventario', version: '2' };   // v2: 🥧 valor de la mercadería por categoría y estado del stock en colores
+window.VAO_PAGINA = { id: 'inventario', nombre: 'Inventario', version: '3' };   // v3 (10/12/2026): abre al instante con la copia de productos del POS y la confirma de fondo ·   // v2: 🥧 valor de la mercadería por categoría y estado del stock en colores
 </script>
 <script src="vao-version.js"></script>
 </body>

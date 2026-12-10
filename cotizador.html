@@ -161,7 +161,12 @@ async function cargarHistorial() {
 VAO.iniciar({ modulo: 'extra_cotizador', titulo: 'Cotización de productos', icono: '📝', grupo: 'P2' }).then(async ok => {
   if (!ok) return;
   VAO.pestanas('tabs', t => { if (t === 'historial') cargarHistorial(); });
-  try { const r = await VAO.api('getProductos', {}); PRODUCTOS = (r.productos || []); } catch (e) { VAO.msg('msgNuevo', VAO.sinConexion, 'error'); }
+  // v2 (10/12/2026): con copia del POS (menos de 10 min) el buscador funciona ya; el servidor confirma de fondo y reemplaza la lista.
+  const sp = VAO._snap('vao_snapprod_', 10), hayCopia = !!(sp && sp.completo === true && Array.isArray(sp.productos) && sp.productos.length);
+  if (hayCopia) PRODUCTOS = sp.productos;
+  const pedirProd = VAO.api('getProductos', {}, hayCopia).then(r => { if (r && Array.isArray(r.productos)) { PRODUCTOS = r.productos; VAO._guardarSnap('vao_snapprod_', { productos: r.productos, completo: true, huella: r.huella || '' }); } else if (!hayCopia) VAO.msg('msgNuevo', (r && r.error) || 'No se pudieron cargar los productos.', 'error'); },
+                                                            () => { if (!hayCopia) VAO.msg('msgNuevo', VAO.sinConexion, 'error'); });
+  if (!hayCopia) await pedirProd;
   $('buscar').addEventListener('input', buscar);
   ['descTipo', 'descValor'].forEach(id => $(id).addEventListener('input', pintarLineas));
   $('btnGuardar').addEventListener('click', guardar);
@@ -173,7 +178,7 @@ VAO.iniciar({ modulo: 'extra_cotizador', titulo: 'Cotización de productos', ico
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'cotizador', nombre: 'Cotizador', version: '1' };
+window.VAO_PAGINA = { id: 'cotizador', nombre: 'Cotizador', version: '2' };   // v2 (10/12/2026): usa la copia de productos del POS y la confirma de fondo
 </script>
 <script src="vao-version.js"></script>
 </body>

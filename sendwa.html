@@ -799,7 +799,9 @@ VAO.iniciar({ modulo: 'pack2_editor_stock', titulo: 'SendWA', icono: '📲', gru
   // ── Cargar productos ──
   let data;
   try {
-    data = await VAO.api('getProductos', {});
+    // v3 (10/12/2026): si el POS bajó los productos hace menos de 10 minutos se usa esa copia (misma regla que el buscador de los módulos).
+    const sp = VAO._snap('vao_snapprod_', 10);
+    data = (sp && sp.completo === true && Array.isArray(sp.productos) && sp.productos.length) ? { productos: sp.productos } : await VAO.api('getProductos', {});
   } catch (e) {
     $('sw-loader').innerHTML = '<div class="sw-vacio"><div class="sw-vacio-ico">❌</div><p>No se pudo conectar con el catálogo.<br>Revisá tu conexión e intentá de nuevo.</p></div>';
     return;
@@ -922,7 +924,7 @@ VAO.iniciar({ modulo: 'pack2_editor_stock', titulo: 'SendWA', icono: '📲', gru
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'sendwa', nombre: 'SendWA', version: '2' };   // v2: lee los productos como los manda el servidor (name / price): antes decía «No hay productos con stock»
+window.VAO_PAGINA = { id: 'sendwa', nombre: 'SendWA', version: '3' };   // v3 (10/12/2026): usa la copia de productos del POS (menos de 10 min) ·   // v2: lee los productos como los manda el servidor (name / price): antes decía «No hay productos con stock»
 </script>
 <script src="vao-version.js"></script>
 </body>
