@@ -488,6 +488,7 @@ body.carrito-on .fab-cot { display: none !important; }
  body.inicio-on-v4374 .inicio-v4374 { display:block; padding:10px 12px 24px; }
  body.inicio-on-v4374 #planesPos, body.inicio-on-v4374 .cuerpo-v4317, body.inicio-on-v4374 .total-bar { display:none !important; }
  .ini-curso { width:100%; display:flex; align-items:center; gap:10px; background:#FFF8E1; border:2px solid #FFE082; border-radius:16px; padding:10px 12px; margin-bottom:10px; text-align:left; font:inherit; cursor:pointer; }
+ .ini-pend-v4380 { background:#E3F2FD; border-color:#90CAF9; } .ini-pend-v4380 .go { background:#1E88E5 !important; color:#fff !important; }   /* V43.80 */
  .ini-curso .ic { font-size:1.7rem; } .ini-curso .tx { flex:1; } .ini-curso b { display:block; font-size:1.05rem; color:#263238; } .ini-curso small { font-size:.88rem; color:#455A64; font-weight:700; } .ini-curso .go { background:#FFD54F; color:#263238; font-weight:900; border-radius:12px; padding:8px 10px; white-space:nowrap; }
  .ini-vender { width:100%; display:flex; align-items:center; gap:12px; background:#2E7D32; color:#fff; border:none; border-radius:18px; padding:18px 16px; font:inherit; font-size:1.45rem; font-weight:900; box-shadow:0 4px 12px rgba(27,94,32,.30); cursor:pointer; }
  .ini-vender .ic { font-size:2rem; } .ini-vender .fl { margin-left:auto; font-size:1.8rem; }
@@ -1789,7 +1790,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.79';   // V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.80';   // V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -1831,7 +1832,7 @@ async function _llamarAPI(action, payload) {
 function _borradorKey(form) { return 'vao_borrador_' + form + '_' + PREFIJO; }
 function _guardarBorrador(form, datos) { try { localStorage.setItem(_borradorKey(form), JSON.stringify(Object.assign({ _t: Date.now() }, datos))); } catch (e) {} }
 function _leerBorrador(form) { try { return JSON.parse(localStorage.getItem(_borradorKey(form)) || 'null'); } catch (e) { return null; } }
-function _borrarBorrador(form) { try { localStorage.removeItem(_borradorKey(form)); } catch (e) {} }
+function _borrarBorrador(form) { try { localStorage.removeItem(_borradorKey(form)); } catch (e) {} try { if (document.body.classList.contains('inicio-on-v4374')) _inicioRenderV4374_(); } catch (e) {} }   // V43.80: redibuja el aviso del Inicio
 
 // ========== SESIÓN CLIENTE (PIN) ==========
 const TOKEN_KEY = 'vao_token_' + PREFIJO;
@@ -3231,7 +3232,9 @@ function _iniGrillaV4374_(items) { return '<div class="ini-grid">' + items.map((
 function _inicioRenderV4374_() {
     const el = document.getElementById('inicioV4374'); if (!el || !document.body.classList.contains('inicio-on-v4374')) return;
     const n = (typeof ventaActual !== 'undefined' && ventaActual) ? ventaActual.length : 0, tot = (document.getElementById('totalMonto') || {}).textContent || '';
-    const franja = n ? '<button type="button" class="ini-curso" onclick="_inicioVenderV4374_(false)"><span class="ic">🛒</span><span class="tx"><b>Venta en curso</b><small>' + n + (n === 1 ? ' producto' : ' productos') + ' · Total: ' + _escH(tot) + '</small></span><span class="go">Continuar »</span></button>' : '';
+    const franjaVta = n ? '<button type="button" class="ini-curso" onclick="_inicioVenderV4374_(false)"><span class="ic">🛒</span><span class="tx"><b>Venta en curso</b><small>' + n + (n === 1 ? ' producto' : ' productos') + ' · Total: ' + _escH(tot) + '</small></span><span class="go">Continuar »</span></button>' : '';
+    const pend = (typeof _pendienteV4380_ === 'function') ? _pendienteV4380_() : null;   // V43.80
+    const franja = franjaVta + (pend ? '<button type="button" class="ini-curso ini-pend-v4380" onclick="_continuarPendienteV4380_()"><span class="ic">📝</span><span class="tx"><b>' + _escH(pend.tit) + '</b><small>' + (pend.det ? _escH(pend.det) : 'Lo que escribiste quedó guardado') + '</small></span><span class="go">Continuar »</span></button>' : '');
     const ramas = _iniRamasV4374_();
     if (_inicioRamaV4374) {
         const r = ramas.find(x => x.key === _inicioRamaV4374);
@@ -6146,16 +6149,30 @@ async function verificarPendientesAlIniciar() {
         const estado = await verificarIngresoPendiente(ing);
         if (estado === 'registrado') { mostrarToast('📦 El ingreso que había quedado pendiente ya estaba registrado.', 'verde'); cargarProductos(); }
     }
-    // V22 (A1): si quedó un formulario a medio escribir, se vuelve a abrir solo.
+    // V43.80: lo que quedó a medio escribir YA NO se abre solo (se abría en cada vuelta al POS).
+    // Se avisa en el Inicio con «Continuar»; el borrador sigue guardado igual. (Antes, V22 A1: abrirIngreso()/abrirAjuste() automáticos.)
+    try { if (document.body.classList.contains('inicio-on-v4374')) _inicioRenderV4374_(); else { const p = _pendienteV4380_(); if (p && _dosColV4317_()) mostrarToast('📝 ' + p.tit + ': tocá «' + p.boton + '» para seguir.', 'naranja'); } } catch (e) {}
+}
+// V43.80: ¿hay algo a medio escribir? (mismas condiciones que antes usaba para abrirlo solo)
+function _pendienteV4380_() {
+    if (MODO_CONSULTA) return null;
     const visible = id => { const b = document.getElementById(id); return b && b.style.display !== 'none'; };
-    if (!document.querySelector('.modal-bg.open') && !MODO_CONSULTA) { // V25
-        if (_leerBorrador('ingreso') && visible('btnIngreso') && !localStorage.getItem(_ingresoEnCursoKey())) abrirIngreso();
-        else if (_leerBorrador('ajuste') && visible('btnAjuste')) abrirAjuste();
-    }
+    const ing = _leerBorrador('ingreso');
+    if (ing && visible('btnIngreso') && !localStorage.getItem(_ingresoEnCursoKey()))
+        return { form: 'ingreso', tit: 'Carga de mercadería sin terminar', det: String(ing.producto || '').trim(), boton: 'Cargar mercadería' };
+    const aj = _leerBorrador('ajuste');
+    if (aj && visible('btnAjuste'))
+        return { form: 'ajuste', tit: 'Ajuste de producto sin terminar', det: String(aj.nombreOriginal || '').trim(), boton: 'Ajuste rápido' };
+    return null;
+}
+function _continuarPendienteV4380_() {
+    const p = _pendienteV4380_(); if (!p) { _inicioRenderV4374_(); return; }
+    if (p.form === 'ingreso') abrirIngreso(); else abrirAjuste();
 }
 
 // ========== V22 (A1): guardar borradores mientras se escribe ==========
 document.getElementById('modalIngreso').addEventListener('input', guardarBorradorIngreso);
+['modalIngreso', 'modalAjuste'].forEach(function (id) { const m = document.getElementById(id); if (m && window.MutationObserver) new MutationObserver(function () { if (!m.classList.contains('open') && document.body.classList.contains('inicio-on-v4374')) _inicioRenderV4374_(); }).observe(m, { attributes: true, attributeFilter: ['class'] }); });   // V43.80
 document.getElementById('modalAjuste').addEventListener('input', function (ev) { if (ev.target.id !== 'ajusteQ') guardarBorradorAjuste(); });
 // ========== V38: aviso "este cliente ya debe" al fiar ==========
 // Solo LEE (getFiadosCliente, motor v040.x). Nunca bloquea Confirmar.

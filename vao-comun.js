@@ -1,4 +1,4 @@
-/* vao-comun.js — v047.5 (10/12/2026): ESTILO UNIFICADO — encabezado igual a las ramas del POS: arriba el comercio (avatar y nombre), debajo 🏠 Inicio + barra del color de la rama con el nombre del botón del POS (sale de la matriz del servidor: apps[].destino/nombre/icono/tarjeta). Sin «← POS» ni sello P1/P2/PRO en la cabecera. 🏠 Inicio vuelve al POS igual que antes (atrás si se vino del POS). Los colores de las tarjetas y botones siguen a la rama. v046.6: cada pedido declara pantalla, versión de pantalla, versión de esta base y dispositivo (cli, para la bitácora del servidor); VAO.version = 046.6 (versiones.json «comun» avisa si hay una nueva); mensaje de sin conexión honesto (puede haberse guardado). v046.3: las pantallas abren al instante con la copia que ya guardó el POS en esta pestaña (configuración hasta 30 min, productos hasta 10 min) y la confirman con el servidor enseguida, sin esperar; el servidor sigue validando cada operación. v045.6: VAO.iniciar tolera pantallas sin contenedores estándar. v045.5: indicador de conexión, «Conectando…» al abrir (nunca pantalla en blanco), buscador sin tildes que avisa mientras carga y no se queda vacío si falla. v045.3: «← POS» vuelve atrás (el POS aparece al instante, sin recargar todo) cuando se llegó desde el POS. v045.2: WhatsApp con número internacional (54 9 …) y primero WhatsApp Business (regla de oro, 13/11/2026). v044.1 (STAGING AR). v044.1: aplicaciones base (sin prestación), menú para cambiar de aplicación con la misma sesión, P3 PRO.
+/* vao-comun.js — v047.6 (10/12/2026): «⏳ Conectando con el servidor…» aparece ABAJO al centro (antes tapaba el nombre del comercio); 🏠 Inicio muestra ⏳ apenas se toca y un segundo toque no hace nada (antes podía volver dos pantallas atrás). v047.5 (10/12/2026): ESTILO UNIFICADO — encabezado igual a las ramas del POS: arriba el comercio (avatar y nombre), debajo 🏠 Inicio + barra del color de la rama con el nombre del botón del POS (sale de la matriz del servidor: apps[].destino/nombre/icono/tarjeta). Sin «← POS» ni sello P1/P2/PRO en la cabecera. 🏠 Inicio vuelve al POS igual que antes (atrás si se vino del POS). Los colores de las tarjetas y botones siguen a la rama. v046.6: cada pedido declara pantalla, versión de pantalla, versión de esta base y dispositivo (cli, para la bitácora del servidor); VAO.version = 046.6 (versiones.json «comun» avisa si hay una nueva); mensaje de sin conexión honesto (puede haberse guardado). v046.3: las pantallas abren al instante con la copia que ya guardó el POS en esta pestaña (configuración hasta 30 min, productos hasta 10 min) y la confirman con el servidor enseguida, sin esperar; el servidor sigue validando cada operación. v045.6: VAO.iniciar tolera pantallas sin contenedores estándar. v045.5: indicador de conexión, «Conectando…» al abrir (nunca pantalla en blanco), buscador sin tildes que avisa mientras carga y no se queda vacío si falla. v045.3: «← POS» vuelve atrás (el POS aparece al instante, sin recargar todo) cuando se llegó desde el POS. v045.2: WhatsApp con número internacional (54 9 …) y primero WhatsApp Business (regla de oro, 13/11/2026). v044.1 (STAGING AR). v044.1: aplicaciones base (sin prestación), menú para cambiar de aplicación con la misma sesión, P3 PRO.
    v044: Base compartida de los módulos de VAO POS.
    Un solo lugar para: dirección del servidor, sesión del comercio (el mismo PIN/token del POS), permisos por plan,
    navegación de vuelta al POS, mensajes y formato. Cada módulo es un HTML independiente que usa esta base.
@@ -9,7 +9,7 @@
   var qs = new URLSearchParams(location.search);
   var PREFIJO = String(qs.get('p') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   var TOKEN_KEY = 'vao_token_' + PREFIJO;
-  var VAO = window.VAO = { prefijo: PREFIJO, config: null, prestaciones: null, soloLectura: false, version: '047.5' };
+  var VAO = window.VAO = { prefijo: PREFIJO, config: null, prestaciones: null, soloLectura: false, version: '047.6' };
 
   // v046.3: copia que guarda el POS en esta pestaña (sessionStorage, mismas claves que el POS V43.18). Vencida = no se usa.
   VAO._snap = function (k, min) { try { var o = JSON.parse(sessionStorage.getItem(k + PREFIJO) || 'null'); return o && o.t && (Date.now() - o.t) < min * 60000 ? o : null; } catch (e) { return null; } };
@@ -44,7 +44,7 @@
     VAO._pend = Math.max(0, VAO._pend + d);
     var p = document.getElementById('vaoRed');
     if (!p && document.body) { p = document.createElement('div'); p.id = 'vaoRed'; p.setAttribute('role', 'status'); p.setAttribute('aria-live', 'polite');
-      p.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:100000;padding:5px 12px;border-radius:14px;font:700 12px/1.3 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);display:none;pointer-events:none;';
+      p.style.cssText = 'position:fixed;bottom:calc(14px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%);z-index:100000;padding:5px 12px;border-radius:14px;font:700 12px/1.3 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);display:none;pointer-events:none;';
       document.body.appendChild(p); }
     if (!p) return;
     clearTimeout(VAO._redT);
@@ -315,8 +315,15 @@ document.addEventListener('click', function (e) {
   }
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a || a.target === '_blank') return;
+    if (a.classList.contains('vao-casa-v0475')) {   // v047.6: 🏠 Inicio — ⏳ al tocar, y un segundo toque no hace nada
+      if (a.getAttribute('data-yendo') === '1') { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      a.setAttribute('data-yendo', '1'); a.innerHTML = '⏳<small>Inicio</small>';
+    }
     var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
     if (u.origin !== location.origin || !/\/pos\.html$/.test(u.pathname) || !vinoDelPos_()) return;
     e.preventDefault(); history.back();
   }, true);
+  window.addEventListener('pageshow', function () {   // v047.6: si se vuelve a esta pantalla (atrás), 🏠 Inicio queda normal otra vez
+    var a = document.querySelector('.vao-casa-v0475'); if (a && a.getAttribute('data-yendo') === '1') { a.removeAttribute('data-yendo'); a.innerHTML = '🏠<small>Inicio</small>'; }
+  });
 })();
