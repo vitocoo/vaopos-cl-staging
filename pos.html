@@ -1789,7 +1789,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.78';   // V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.79';   // V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -3630,7 +3630,7 @@ function abrirConfirm() {
     } else if (metodoPagoActual === 'mixto' && _mxLineas.length) _met432 = 'mixto';
     else if (_dcMonto() > 0) _met432 = metodoPagoActual === 'fiado' ? 'efectivo' : metodoPagoActual;
     else cbReset();
-    { const _b = document.getElementById('btnOkConfirm'); if (_b && !enCurso) { _b.disabled = false; _b.textContent = '✅ Confirmar'; } const _p = document.getElementById('mxPrevia'); if (_p && !enCurso) { _p.className = 'mx-previa'; _p.textContent = ''; } } 
+    { const _b = document.getElementById('btnOkConfirm'); if (_b) _b.classList.remove('nueva-venta-v4379'); if (_b && !enCurso) { _b.disabled = false; _b.textContent = '✅ Confirmar'; }   /* V43.79: una venta nueva nunca hereda «Nueva venta →» */ const _p = document.getElementById('mxPrevia'); if (_p && !enCurso) { _p.className = 'mx-previa'; _p.textContent = ''; } } 
     // V43.50: cobro único — siempre el mixto (salvo un cobro viejo «simple» enviado sin confirmar, que se termina como se envió)
     const _unico = _cbUnico() && !(enCurso && (enCurso.simple || enCurso.metodoPago !== 'mixto'));   // un cobro viejo «simple» o una venta común enviada sin confirmar se terminan como se enviaron
     document.getElementById('modalConfirm').classList.toggle('cb-unico', _unico);
@@ -3664,7 +3664,7 @@ function cerrarConfirm() {
     const btnTicket = document.getElementById('btnTicketWA');
     if (btnTicket) btnTicket.style.display = 'none';
     const btnOk = document.getElementById('btnOkConfirm');
-    if (btnOk) { btnOk.textContent = '✅ Confirmar'; btnOk.disabled = false; }
+    if (btnOk) { btnOk.textContent = '✅ Confirmar'; btnOk.disabled = false; btnOk.classList.remove('nueva-venta-v4379'); }   // V43.79
     document.getElementById('panelQR').style.display = 'none';
     document.getElementById('panelQRMP').style.display = 'none';
     document.getElementById('panelQRTransf').style.display = 'none';
@@ -3821,8 +3821,16 @@ function _avisoFiadoPendienteV12() {
 }
 _avisoFiadoPendienteV12();
 
+// V43.79: terminado el cobro, el botón dice «✅ Confirmado · Nueva venta →» y, 1 segundo después, se puede tocar:
+// cierra la ventana (igual que «⬅️ Seguir eligiendo») y queda la lista para la próxima venta. Conserva la palabra «Confirmado».
+function _nuevaVentaV4379_(btn) {
+    if (!btn) return;
+    btn.textContent = '✅ Confirmado · Nueva venta →'; btn.disabled = true; btn.classList.add('nueva-venta-v4379');
+    setTimeout(function () { if (btn.classList.contains('nueva-venta-v4379')) btn.disabled = false; }, 1000);
+}
 async function confirmarVenta() {
     const btn = document.getElementById('btnOkConfirm');
+    if (btn && btn.classList.contains('nueva-venta-v4379')) { cerrarConfirm(); return; }   // V43.79
     let enCurso = _leerVentaEnCurso();
 
     // V13: un fiado en curso se reintenta por su propio camino.
@@ -3957,7 +3965,7 @@ async function confirmarVenta() {
     renderVenta();
     if (listaTodosAbierta) renderListaTodos();
     document.getElementById('btnTicketWA').style.display = 'block'; _tkBoton();
-    btn.textContent = '✅ Confirmado';
+    _nuevaVentaV4379_(btn);   // V43.79 (antes: btn.textContent = '✅ Confirmado')
     if (parcial) {
         alert(
             '⚠️ VENTA PARCIAL\n\n' +
@@ -4071,7 +4079,7 @@ async function confirmarVentaFiado() {
         renderVenta();
         if (listaTodosAbierta) renderListaTodos();
         document.getElementById('btnTicketWA').style.display = 'block'; _tkBoton();
-        btn.textContent = '✅ Confirmado';
+        _nuevaVentaV4379_(btn);   // V43.79 (antes: btn.textContent = '✅ Confirmado')
         // V43.43: el «✅ Fiado registrado» ya lo muestra el cartel de avance de arriba (no se duplica)
         return;
     }
@@ -5521,7 +5529,7 @@ async function confirmarVentaMixto() {
         _mxLineas = []; _mxRevisado = null; _vd = null; _dc = null; _vdResetUI(); _dcResetUI();   // la próxima venta empieza limpia
         _cbPasosFin(rs, Date.now() - tIni, resp.yaExistia);   // V43.46: cada paso tildado, con el tiempo medido por el servidor
         if (items.length) { document.getElementById('btnTicketWA').style.display = 'block'; _tkBoton(); }
-        btn.textContent = '✅ Confirmado';
+        _nuevaVentaV4379_(btn);   // V43.79 (antes: btn.textContent = '✅ Confirmado')
         // V43.43: el resultado (registrado / ya estaba, abono, fiado y vuelto) ya lo muestra el cartel de avance de arriba (no se duplica)
         return;
     }
