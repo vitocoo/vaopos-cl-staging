@@ -1,4 +1,4 @@
-/* vao-comun.js — v046.6: cada pedido declara pantalla, versión de pantalla, versión de esta base y dispositivo (cli, para la bitácora del servidor); VAO.version = 046.6 (versiones.json «comun» avisa si hay una nueva); mensaje de sin conexión honesto (puede haberse guardado). v046.3: las pantallas abren al instante con la copia que ya guardó el POS en esta pestaña (configuración hasta 30 min, productos hasta 10 min) y la confirman con el servidor enseguida, sin esperar; el servidor sigue validando cada operación. v045.6: VAO.iniciar tolera pantallas sin contenedores estándar. v045.5: indicador de conexión, «Conectando…» al abrir (nunca pantalla en blanco), buscador sin tildes que avisa mientras carga y no se queda vacío si falla. v045.3: «← POS» vuelve atrás (el POS aparece al instante, sin recargar todo) cuando se llegó desde el POS. v045.2: WhatsApp con número internacional (54 9 …) y primero WhatsApp Business (regla de oro, 13/11/2026). v044.1 (STAGING AR). v044.1: aplicaciones base (sin prestación), menú para cambiar de aplicación con la misma sesión, P3 PRO.
+/* vao-comun.js — v047.5 (10/12/2026): ESTILO UNIFICADO — encabezado igual a las ramas del POS: arriba el comercio (avatar y nombre), debajo 🏠 Inicio + barra del color de la rama con el nombre del botón del POS (sale de la matriz del servidor: apps[].destino/nombre/icono/tarjeta). Sin «← POS» ni sello P1/P2/PRO en la cabecera. 🏠 Inicio vuelve al POS igual que antes (atrás si se vino del POS). Los colores de las tarjetas y botones siguen a la rama. v046.6: cada pedido declara pantalla, versión de pantalla, versión de esta base y dispositivo (cli, para la bitácora del servidor); VAO.version = 046.6 (versiones.json «comun» avisa si hay una nueva); mensaje de sin conexión honesto (puede haberse guardado). v046.3: las pantallas abren al instante con la copia que ya guardó el POS en esta pestaña (configuración hasta 30 min, productos hasta 10 min) y la confirman con el servidor enseguida, sin esperar; el servidor sigue validando cada operación. v045.6: VAO.iniciar tolera pantallas sin contenedores estándar. v045.5: indicador de conexión, «Conectando…» al abrir (nunca pantalla en blanco), buscador sin tildes que avisa mientras carga y no se queda vacío si falla. v045.3: «← POS» vuelve atrás (el POS aparece al instante, sin recargar todo) cuando se llegó desde el POS. v045.2: WhatsApp con número internacional (54 9 …) y primero WhatsApp Business (regla de oro, 13/11/2026). v044.1 (STAGING AR). v044.1: aplicaciones base (sin prestación), menú para cambiar de aplicación con la misma sesión, P3 PRO.
    v044: Base compartida de los módulos de VAO POS.
    Un solo lugar para: dirección del servidor, sesión del comercio (el mismo PIN/token del POS), permisos por plan,
    navegación de vuelta al POS, mensajes y formato. Cada módulo es un HTML independiente que usa esta base.
@@ -9,7 +9,7 @@
   var qs = new URLSearchParams(location.search);
   var PREFIJO = String(qs.get('p') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   var TOKEN_KEY = 'vao_token_' + PREFIJO;
-  var VAO = window.VAO = { prefijo: PREFIJO, config: null, prestaciones: null, soloLectura: false, version: '046.6' };
+  var VAO = window.VAO = { prefijo: PREFIJO, config: null, prestaciones: null, soloLectura: false, version: '047.5' };
 
   // v046.3: copia que guarda el POS en esta pestaña (sessionStorage, mismas claves que el POS V43.18). Vencida = no se usa.
   VAO._snap = function (k, min) { try { var o = JSON.parse(sessionStorage.getItem(k + PREFIJO) || 'null'); return o && o.t && (Date.now() - o.t) < min * 60000 ? o : null; } catch (e) { return null; } };
@@ -77,7 +77,8 @@
   VAO.iniciar = function (opts) {
     document.documentElement.setAttribute('data-grupo', opts.grupo || 'P3');
     var cab = document.getElementById('vaoCabecera');
-    if (cab) cab.innerHTML = '<a class="vao-volver" href="' + VAO.urlPos() + '" aria-label="Volver al POS">← POS</a>' +
+    if (cab) { VAO._cabeceraV0475_(cab, opts); }   // v047.5: encabezado igual a las ramas del POS
+    if (false) cab.innerHTML = '<a class="vao-volver" href="' + VAO.urlPos() + '" aria-label="Volver al POS">← POS</a>' +   // v047.5: cabecera anterior (queda por referencia, no se usa)
       '<div class="vao-tit"><span class="vao-sello" title="' + VAO.esc({ P1: 'P1 Esencial', P2: 'P2 Gestión', P3: 'P3 PRO', C: 'Complemento opcional' }[opts.grupo] || '') + '">' + VAO.esc({ P1: 'P1', P2: 'P2', P3: 'PRO', C: '➕' }[opts.grupo] || 'P1') + '</span><h1>' + VAO.esc((opts.icono ? opts.icono + ' ' : '') + opts.titulo) + '</h1></div>' +
       '<div class="vao-comercio" id="vaoComercio">' + VAO.esc(PREFIJO) + '</div><button class="vao-apps-btn oculto" id="vaoAppsBtn" aria-label="Otras aplicaciones" title="Otras aplicaciones">☰</button>';
     document.title = '[STAGING] ' + opts.titulo + ' · VAO POS';
@@ -92,6 +93,7 @@
       if (!r || r.error) { VAO.sesionVencida(r && r.error); return null; }
       VAO.config = r.config || {}; VAO.prestaciones = r.prestaciones || null; VAO.soloLectura = !!(VAO.config.modoConsulta);
       var nom = VAO.config.nombre_empresa || VAO.config.title || PREFIJO; var cc = document.getElementById('vaoComercio'); if (cc) cc.textContent = nom;
+      try { VAO._ramaV0475_(opts); } catch (e) {}   // v047.5: rama y nombre del botón, desde la matriz del servidor
       var hab = !opts.modulo ? true : (VAO.prestaciones && VAO.prestaciones.modulos ? VAO.prestaciones.modulos[opts.modulo] === true : false);   // v044.1: sin prestación = base (todos los planes)
       VAO._menuApps(opts);
       if (!hab) {
@@ -119,6 +121,44 @@
     return pedido.then(aplicar).catch(function () { mostrar('<div class="vao-tarjeta vao-centro"><div class="vao-grande">📡</div><h2>Sin conexión</h2><p>No se pudo verificar tu sesión. Revisá internet y recargá la página.</p><button class="vao-btn primario" onclick="location.reload()">Reintentar</button></div>'); return null; });
   };
 
+
+  // ── v047.5: ENCABEZADO IGUAL A LAS RAMAS DEL POS ──
+  // Colores y nombres de las ramas: los mismos del Inicio del POS (_INI_COLOR_V4374_). Si el servidor todavía no respondió,
+  // se usa esta tabla (los mismos nombres de los botones del POS); cuando responde, manda la matriz del servidor.
+  VAO.RAMAS_V0475 = { PRODUCTOS: { t: 'Productos', c: '#0D47A1' }, CLIENTES: { t: 'Clientes', c: '#1E88E5' }, VENTAS: { t: 'Ventas', c: '#EF6C00' },
+                      PLATA: { t: 'Plata', c: '#2E7D32' }, ENCABEZADO: { t: 'Mi comercio', c: '#455A64' } };
+  VAO.PAGINAS_V0475 = { 'inventario.html': ['PRODUCTOS', 'Cuánto tengo', '📋'], 'stock.html': ['PRODUCTOS', 'Se está acabando', '⚠️'], 'salidas.html': ['PRODUCTOS', 'Bajas', '📤'],
+    'compras.html': ['PRODUCTOS', 'Qué comprar', '🛍️'], 'recetas.html': ['PRODUCTOS', 'Recetas', '🧁'], 'clientes.html': ['CLIENTES', 'Mis clientes', '👥'],
+    'fiados.html': ['CLIENTES', 'Fiados', '🧾'], 'anular.html': ['VENTAS', 'Anular venta', '🚫'], 'cotizador.html': ['VENTAS', 'Presupuesto', '📝'],
+    'sendwa.html': ['VENTAS', 'Promociones', '📣'], 'juego.html': ['VENTAS', 'Raspadita', '🎁'], 'reportes.html': ['VENTAS', 'Lo vendido', '📊'],
+    'egresos.html': ['PLATA', 'Gastos', '🧾'], 'deudas.html': ['PLATA', 'Lo que debo', '🏢'], 'finanzas.html': ['PLATA', 'Cómo me fue', '📈'],
+    'misdatos.html': ['ENCABEZADO', 'Mi comercio', '⚙️'], 'voz.html': ['ENCABEZADO', 'Voz', '🎙️'] };
+  VAO._paginaV0475_ = function () { return (location.pathname.split('/').pop() || '').toLowerCase(); };
+  VAO._cabeceraV0475_ = function (cab, opts) {
+    var p = VAO.PAGINAS_V0475[VAO._paginaV0475_()] || [null, opts.titulo, opts.icono || ''];
+    cab.classList.add('vao-cab-v0475');
+    cab.innerHTML = '<div class="vao-top-v0475"><span class="vao-av-v0475" id="vaoAvatar">' + VAO.esc(PREFIJO.slice(0, 3)) + '</span>' +
+      '<div class="vao-quien-v0475"><b class="vao-comercio" id="vaoComercio">' + VAO.esc(PREFIJO) + '</b><small>VAO POS</small></div>' +
+      '<button class="vao-apps-btn oculto" id="vaoAppsBtn" aria-label="Otras aplicaciones" title="Otras aplicaciones">☰</button></div>' +
+      '<div class="vao-ramacab-v0475"><a class="vao-volver vao-casa-v0475" href="' + VAO.urlPos() + '" aria-label="Volver al inicio del POS">🏠<small>Inicio</small></a>' +
+      '<div class="vao-rama-v0475" id="vaoRama"><span class="ic" id="vaoRamaIc"></span><span class="tx"><span class="r" id="vaoRamaNom"></span><span class="n" id="vaoRamaTit"></span></span></div></div>';
+    VAO._pintarRamaV0475_(p[0], p[1], p[2]);
+  };
+  VAO._pintarRamaV0475_ = function (clave, titulo, icono) {
+    var r = VAO.RAMAS_V0475[clave] || { t: '', c: '#0D47A1' }, el = document.getElementById('vaoRama'); if (!el) return;
+    el.style.background = r.c; document.documentElement.setAttribute('data-rama', clave || '');
+    document.getElementById('vaoRamaIc').textContent = icono || ''; document.getElementById('vaoRamaNom').textContent = (r.t || '').toUpperCase();
+    document.getElementById('vaoRamaTit').textContent = titulo || ''; document.title = '[STAGING] ' + (titulo || '') + ' · VAO POS';
+  };
+  VAO._ramaV0475_ = function (opts) {
+    var pag = VAO._paginaV0475_(), apps = (VAO.prestaciones && VAO.prestaciones.apps) || [], tarj = (VAO.prestaciones && VAO.prestaciones.tarjetas) || [];
+    var a = apps.filter(function (x) { return String(x.destino || '').split('#')[0].toLowerCase() === pag; })[0], fijo = VAO.PAGINAS_V0475[pag];
+    var clave = a && a.tarjeta ? a.tarjeta : (fijo ? fijo[0] : null);
+    var t = tarj.filter(function (x) { return x.clave === clave; })[0]; if (t && t.dentro) clave = t.dentro;   // p. ej. PROMOCIONES va dentro de VENTAS
+    if (!VAO.RAMAS_V0475[clave] && fijo) clave = fijo[0];
+    VAO._pintarRamaV0475_(clave, a ? a.nombre : (fijo ? fijo[1] : opts.titulo), a ? a.icono : (fijo ? fijo[2] : opts.icono));
+    var av = document.getElementById('vaoAvatar'); if (av && VAO.config && VAO.config.color_primario) av.style.background = String(VAO.config.color_primario);   // regla 23: color del comercio
+  };
 
   // v044.1: menú de aplicaciones (solo las páginas que habilita el plan; la lista viene de la matriz central del servidor)
   VAO._menuApps = function (opts) {

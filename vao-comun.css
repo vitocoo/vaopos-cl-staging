@@ -97,3 +97,33 @@ html.vao-solo-lectura .vao-escribe { display: none !important; }
 
 /* v045.5: animación del indicador de carga */
 @keyframes vaoGira { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ── v047.5: ESTILO UNIFICADO · encabezado igual a las ramas del POS (Inicio 43.74) ── */
+#vaoCabecera.vao-cab-v0475 { display: block; padding: 0; background: var(--fondo); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.vao-top-v0475 { display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: #fff; background: linear-gradient(90deg, #0D47A1, #1E88E5); }
+.vao-av-v0475 { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%; background: #B07D12; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: .8rem; border: 2px solid rgba(255,255,255,.6); }
+.vao-quien-v0475 { flex: 1; min-width: 0; }
+.vao-quien-v0475 b { display: block; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; opacity: 1; }
+.vao-quien-v0475 small { font-size: .74rem; opacity: .85; }
+.vao-cab-v0475 .vao-apps-btn { flex: 0 0 auto; }
+.vao-ramacab-v0475 { display: flex; gap: 10px; align-items: stretch; padding: 10px 12px; max-width: 980px; margin: 0 auto; }
+.vao-casa-v0475 { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 66px; min-height: 58px;
+  background: #fff; border: 2px solid #0D47A1; color: #0D47A1; border-radius: 14px; font-size: 1.45rem; font-weight: 900; text-decoration: none; padding: 2px 8px; }
+.vao-casa-v0475 small { font-size: .74rem; font-weight: 900; }
+.vao-rama-v0475 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; color: #fff; border-radius: 14px; padding: 8px 14px; background: #0D47A1; }
+.vao-rama-v0475 .ic { font-size: 1.7rem; line-height: 1; }
+.vao-rama-v0475 .tx { min-width: 0; }
+.vao-rama-v0475 .r { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .6px; opacity: .92; }
+.vao-rama-v0475 .n { display: block; font-size: 1.25rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* tarjetas y botones con el color de la rama (como el POS), en vez del color del plan */
+html[data-rama="PRODUCTOS"] { --grupo: #0D47A1; --grupo-fondo: #E3F2FD; --grupo-tinta: #0D47A1; }
+html[data-rama="CLIENTES"]  { --grupo: #1E88E5; --grupo-fondo: #E3F2FD; --grupo-tinta: #0D47A1; }
+html[data-rama="VENTAS"]    { --grupo: #EF6C00; --grupo-fondo: #FFF3E0; --grupo-tinta: #8A3B00; }
+html[data-rama="PLATA"]     { --grupo: #2E7D32; --grupo-fondo: #E8F5E9; --grupo-tinta: #1B5E20; }
+html[data-rama="ENCABEZADO"]{ --grupo: #455A64; --grupo-fondo: #ECEFF1; --grupo-tinta: #263238; }
+@media (prefers-color-scheme: dark) {
+  html[data-rama="PRODUCTOS"], html[data-rama="CLIENTES"] { --grupo-fondo: #13283F; --grupo-tinta: #90CAF9; }
+  html[data-rama="VENTAS"] { --grupo-fondo: #3A2410; --grupo-tinta: #FFCC80; }
+  html[data-rama="PLATA"] { --grupo-fondo: #16301F; --grupo-tinta: #A5D6A7; }
+  html[data-rama="ENCABEZADO"] { --grupo-fondo: #222B33; --grupo-tinta: #CFD8DC; }
+}
