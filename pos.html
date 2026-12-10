@@ -793,6 +793,17 @@ body.vender-v4372 .chips-cat { padding-top:5px; padding-bottom:5px; }
     color: var(--lavanda-dark);
 }
 
+/* ===== V43.81: ventanas de tercer nivel con el estilo de su rama (no toca la de cobro) ===== */
+.modal-bg:not(#modalConfirm) .modal-handle { display: none; }
+.modal-bg:not(#modalConfirm) .modal-header { background: var(--hoja-v4381, #455A64); border-bottom: 0; border-radius: 24px 24px 0 0; padding: 12px 12px 12px 18px; gap: 10px; }
+.modal-bg:not(#modalConfirm) .modal-titulo { font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.22rem; font-weight: 900; color: #fff; line-height: 1.2; }
+.modal-bg:not(#modalConfirm) .modal-titulo * { color: inherit; }
+.modal-bg:not(#modalConfirm) .modal-cerrar { flex: 0 0 auto; background: rgba(255,255,255,.22); color: #fff; width: 44px; height: 44px; font-size: 1.15rem; font-weight: 900; }
+@media (max-width: 767px) {   /* en el celular: maximizadas */
+    .modal-bg:not(#modalConfirm) .modal-sheet { height: 100%; max-height: 100%; max-width: none; border-radius: 0; }
+    .modal-bg:not(#modalConfirm) .modal-header { border-radius: 0; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+}
+
 /* ===== CONFIRM ===== */
 .confirm-items {
     padding: 12px 20px;
@@ -1790,7 +1801,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.80';   // V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.81';   // V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -6169,6 +6180,18 @@ function _continuarPendienteV4380_() {
     const p = _pendienteV4380_(); if (!p) { _inicioRenderV4374_(); return; }
     if (p.form === 'ingreso') abrirIngreso(); else abrirAjuste();
 }
+
+// ========== V43.81: color de rama para cada ventana que se abre ==========
+const _HOJA_RAMA_V4381_ = { modalIngreso: 'PRODUCTOS', modalAjuste: 'PRODUCTOS', modalFoto: 'PRODUCTOS', modalMisFotos: 'PRODUCTOS', modalFicha: 'PRODUCTOS', modalResumen: 'VENTAS', modalStats: 'VENTAS' };
+function _colorHojaV4381_(m) {
+    if (m.id === 'modalP3') return '#8D6E00';
+    let k = (document.body.classList.contains('inicio-on-v4374') && _inicioRamaV4374) ? _inicioRamaV4374 : (_HOJA_RAMA_V4381_[m.id] || '');
+    if (!k && m.id.indexOf('modalSub_') === 0) { const b = document.getElementById('btnSub_' + m.id.slice(9)), s = b && b.closest('section.tarjeta-plan'); if (s) k = s.id.replace('tarjeta_', ''); }
+    return _INI_COLOR_V4374_[k] || '#455A64';
+}
+if (window.MutationObserver) new MutationObserver(function (lista) {
+    lista.forEach(function (r) { const m = r.target; if (m.classList && m.classList.contains('modal-bg') && m.id !== 'modalConfirm' && m.classList.contains('open')) { try { m.style.setProperty('--hoja-v4381', _colorHojaV4381_(m)); } catch (e) {} } });
+}).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
 
 // ========== V22 (A1): guardar borradores mientras se escribe ==========
 document.getElementById('modalIngreso').addEventListener('input', guardarBorradorIngreso);
