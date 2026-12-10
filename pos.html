@@ -1789,7 +1789,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.76';   // V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.77';   // V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -3195,6 +3195,7 @@ window.addEventListener('resize', () => { try { _btnSiguienteV4342_(); } catch (
 function toggleCarritoV438(abrir) {
     const on = abrir === undefined ? !document.body.classList.contains('carrito-on') : !!abrir;
     if (on && !ventaActual.length) { mostrarToast('🛒 Todavía no hay productos en la venta', 'naranja'); return; }
+    if (on) { try { _medirTotalV438_(); } catch (e) {} }   // V43.77: la hoja se apoya justo encima de «Siguiente →»
     document.body.classList.toggle('carrito-on', on);
     _btnSiguienteV4342_();   // V43.42 (antes: «Elegir pago →» / «Cobrar →»)
 }
@@ -3253,7 +3254,7 @@ function _inicioAbrirV4374_(rama) {
     try { sessionStorage.setItem('vaoVenderV4372', ''); } catch (e) {}
     _inicioRenderV4374_(); try { window.scrollTo(0, 0); } catch (e) {}
 }
-function _inicioCerrarV4374_() { document.body.classList.remove('inicio-on-v4374'); }
+function _inicioCerrarV4374_() { document.body.classList.remove('inicio-on-v4374'); try { _medirTotalV438_(); } catch (e) {} }   // V43.77: al salir del Inicio se vuelve a medir la barra de Cobrar
 function _inicioVenderV4374_(buscar) {
     _inicioCerrarV4374_(); document.body.classList.add('vender-v4372');
     try { sessionStorage.setItem('vaoVenderV4372', '1'); } catch (e) {}
@@ -3330,7 +3331,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const mc = document.getElementById('modalConfirm'); if (mc) mo.observe(mc, { attributes: true, attributeFilter: ['class'] });
     } catch (e) {}
 });   // desde «Confirmar venta»: volver a la venta para corregir
-function _medirTotalV438_() { const t = document.querySelector('.total-bar'); if (t) document.documentElement.style.setProperty('--tb', t.offsetHeight + 'px'); }
+function _medirTotalV438_() { const t = document.querySelector('.total-bar'); if (t && t.offsetHeight > 0) document.documentElement.style.setProperty('--tb', t.offsetHeight + 'px'); }   // V43.77: con la barra oculta (Inicio) no se guarda 0: se conserva la última medida (antes el carrito tapaba «Siguiente →»)
 window.addEventListener('resize', _medirTotalV438_);
 document.addEventListener('DOMContentLoaded', () => { _medirTotalV438_(); if ((_celuV438_() || _dosColV4317_()) && !listaTodosAbierta) toggleListaTodos(); });   // V43.17: en la computadora el catálogo también arranca abierto
 function agregarDesdeLista(id) {
