@@ -481,6 +481,28 @@ body.carrito-on .fab-cot { display: none !important; }
 .mp-chip { display: inline-block; background: #EEF4FB; color: #0A2472; border-radius: 8px; padding: 3px 8px; font-size: 0.8rem; margin: 0 4px 4px 0; }
 .mp-chip.off { background: #FFEBEE; color: #B71C1C; }
 /* V22 (P3): filtro por categoría en la lista ☰ */
+/* V43.72: modo VENDER */
+/* V43.74: INICIO tipo posnet (solo celular) */
+.inicio-v4374 { display:none; }
+@media (max-width: 899px) {
+ body.inicio-on-v4374 .inicio-v4374 { display:block; padding:10px 12px 24px; }
+ body.inicio-on-v4374 #planesPos, body.inicio-on-v4374 .cuerpo-v4317, body.inicio-on-v4374 .total-bar { display:none !important; }
+ .ini-curso { width:100%; display:flex; align-items:center; gap:10px; background:#FFF8E1; border:2px solid #FFE082; border-radius:16px; padding:10px 12px; margin-bottom:10px; text-align:left; font:inherit; cursor:pointer; }
+ .ini-curso .ic { font-size:1.7rem; } .ini-curso .tx { flex:1; } .ini-curso b { display:block; font-size:1.05rem; color:#263238; } .ini-curso small { font-size:.88rem; color:#455A64; font-weight:700; } .ini-curso .go { background:#FFD54F; color:#263238; font-weight:900; border-radius:12px; padding:8px 10px; white-space:nowrap; }
+ .ini-vender { width:100%; display:flex; align-items:center; gap:12px; background:#2E7D32; color:#fff; border:none; border-radius:18px; padding:18px 16px; font:inherit; font-size:1.45rem; font-weight:900; box-shadow:0 4px 12px rgba(27,94,32,.30); cursor:pointer; }
+ .ini-vender .ic { font-size:2rem; } .ini-vender .fl { margin-left:auto; font-size:1.8rem; }
+ .ini-buscar { width:100%; margin:8px 0 12px; background:#fff; border:2px solid #90A4AE; border-radius:14px; padding:11px 14px; font:inherit; font-size:1.05rem; font-weight:800; color:#37474F; text-align:left; cursor:pointer; }
+ .ini-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+ .ini-caja { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:118px; border:none; border-radius:18px; color:#fff; font:inherit; font-size:1.25rem; font-weight:900; box-shadow:0 3px 10px rgba(0,0,0,.18); cursor:pointer; padding:10px 8px; text-align:center; }
+ .ini-caja .ic { font-size:2.3rem; line-height:1; } .ini-caja.ancha { grid-column:1 / -1; flex-direction:row; min-height:86px; gap:12px; }
+ .ini-caja.chica { min-height:96px; background:#fff; color:#263238; border:2px solid #CFD8DC; box-shadow:0 2px 6px rgba(0,0,0,.08); font-size:1.08rem; } .ini-caja.chica .ic { font-size:2rem; } .ini-caja.chica.ancha { min-height:72px; }
+ .ini-cab { display:flex; gap:10px; align-items:stretch; margin-bottom:10px; } .ini-casa { background:#fff; border:2px solid #0D47A1; color:#0D47A1; border-radius:14px; font:inherit; font-size:1.5rem; font-weight:900; padding:4px 10px; display:flex; flex-direction:column; align-items:center; cursor:pointer; } .ini-casa small { font-size:.72rem; }
+ .ini-tit { flex:1; display:flex; align-items:center; gap:10px; color:#fff; border-radius:14px; padding:10px 14px; font-size:1.4rem; font-weight:900; } .ini-tit span { font-size:1.7rem; }
+}
+.chips-cat .chip-cat.chip-menu-v4372 { display:none; } body.vender-v4372 .chips-cat .chip-cat.chip-menu-v4372 { display:inline-flex; } body.vender-v4372 .chips-cat .chip-cat.chip-vender-v4372 { display:none; }
+.chip-cat.chip-vender-v4372 { background:#2E7D32; border-color:#2E7D32; color:#fff; font-weight:900; } .chip-cat.chip-menu-v4372 { background:#fff; border-color:#37474F; color:#37474F; font-weight:900; }
+body.vender-v4372 > .header, body.vender-v4372 #planesPos { display:none !important; }
+body.vender-v4372 .chips-cat { padding-top:5px; padding-bottom:5px; }
 .chips-cat { display:flex; gap:6px; overflow-x:auto; padding:8px 10px; border-bottom:1px solid #f0ecf7; position:sticky; top:0; background:white; z-index:1; }
 .chip-cat { flex:0 0 auto; padding:6px 12px; border-radius:16px; border:1.5px solid var(--lavanda-light); background:white; font-size:0.75rem; font-weight:700; color:var(--lavanda-dark); cursor:pointer; white-space:nowrap; }
 .chip-cat.activo { background:var(--lavanda-dark); border-color:var(--lavanda-dark); color:white; }
@@ -1002,10 +1024,16 @@ body.carrito-on .fab-cot { display: none !important; }
 /* V43.32 (v045.7): PAGO MIXTO estilo Copihue — mismas clases, colores y tamaños que seba21 v568 */
 .pm-medio-card { border:1.5px solid #ddd; border-radius:12px; background:#fafafa; overflow:hidden; }
 /* V43.67: cobro claro */
+.cbr-mon { text-align:center; margin:10px 0 2px; } .cbr-mon-t { font-size:1.05rem; font-weight:700; color:#37474F; } .cbr-mon-t b { font-size:1.45rem; font-weight:900; color:#1565C0; } .cbr-mon-c { font-size:.8rem; font-weight:700; color:#78909C; margin-top:2px; }   /* V43.68 */
+.cbr-bil.mon button { position:relative; } .cbr-bil.mon button .cbr-cnt { display:none; } .cbr-bil.mon button.con { background:#BBDEFB; border-color:#1565C0; } .cbr-bil.mon button.con .cbr-cnt { display:flex; position:absolute; top:-9px; right:-6px; min-width:24px; height:24px; padding:0 5px; border-radius:12px; background:#1565C0; color:#fff; font-size:.85rem; font-weight:900; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.25); }   /* V43.68: contador de billetes */
+.cbc-r { display:flex; justify-content:space-between; gap:10px; font-size:1.05rem; color:#37474F; padding:3px 4px; } .cbc-r b { font-size:1.2rem; font-weight:900; color:#1565C0; }   /* V43.68 */
 #modalConfirm .modal-sheet { position: relative; }
 .cbc { position:absolute; inset:0; z-index:30; background:rgba(15,23,42,.55); display:flex; align-items:flex-start; justify-content:center; padding:64px 16px 16px; border-radius:inherit; }
 .cbc-card { width:100%; max-width:420px; background:#fff; border-radius:18px; border-top:10px solid #2E7D32; padding:18px 18px 14px; box-shadow:0 12px 32px rgba(0,0,0,.3); text-align:center; }
 .cbc-tit { font-size:1.3rem; font-weight:900; color:#1a1a1a; line-height:1.3; margin-bottom:8px; }
+.cbc3 { text-align:left; } .cbc3-f { padding:6px 2px; } .cbc3-f small { display:block; font-size:.95rem; font-weight:700; color:#546E7A; } .cbc3-f b { font-size:1.9rem; font-weight:900; color:#263238; line-height:1.15; } .cbc3-f b.rec { color:#1B5E20; }
+.cbc3-v { display:flex; justify-content:space-between; align-items:center; border-top:1px solid #CFD8DC; margin-top:6px; padding:10px 2px 4px; } .cbc3-v span { font-size:1.15rem; font-weight:800; color:#263238; } .cbc3-v b { font-size:2.1rem; font-weight:900; color:#1B5E20; }
+.cbc3-t { display:inline-block; margin-top:6px; background:#E8F5E9; color:#2E7D32; font-size:.8rem; font-weight:800; border-radius:12px; padding:3px 10px; }   /* V43.73 */
 .cbc-det { font-size:1rem; color:#37474F; } .cbc-l { padding:3px 0; font-weight:700; } .cbc-v { padding:4px 0; font-weight:800; color:#1B5E20; }
 .cbc-av { margin-top:8px; background:#FFF8E1; color:#5D4037; border:1px solid #F9A825; border-radius:10px; padding:8px 10px; font-size:.9rem; font-weight:700; text-align:left; }
 .cbc-si { display:block; width:100%; margin-top:14px; min-height:54px; border:0; border-radius:14px; color:#fff; font-size:1.1rem; font-weight:900; cursor:pointer; }
@@ -1031,6 +1059,21 @@ body.carrito-on .fab-cot { display: none !important; }
 .cbr-b { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:74px; padding:10px 6px; border:2px solid #CFD8DC; border-radius:14px; background:#fff; color:#263238; cursor:pointer; font-family:inherit; }
 .cbr-b .cbr-i { font-size:1.45rem; line-height:1; } .cbr-b .cbr-n { font-size:0.95rem; font-weight:800; } .cbr-b .cbr-m { font-size:1rem; font-weight:900; color:#1565C0; }
 .cbr-b.on { border-color:#2E7D32; background:#E8F5E9; color:#1B5E20; } .cbr-b.on .cbr-m { color:#1B5E20; }
+/* V43.70 · REGLA DE ORO: estado activo con realce (no solo color): más grande, borde grueso, sombra, fondo fuerte, ✓ y transición */
+.cbr-b, .cbr-bil button { position:relative; transition:transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease; }
+.cbr-b.on { transform:scale(1.06); border-width:3px; border-color:#1B5E20; background:#C8E6C9; box-shadow:0 6px 16px rgba(27,94,32,.30); z-index:1; }
+.cbr-b.on::after, .cbr-bil button.on::after, .cbr-bil.mon button.con::before { content:'✓'; position:absolute; top:-10px; left:-8px; width:26px; height:26px; border-radius:50%; background:#2E7D32; color:#fff; font-size:.95rem; font-weight:900; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+.cbr-bil button.on, .cbr-bil.mon button.con { transform:scale(1.10); border-width:3px; border-color:#0D47A1; background:#1565C0; color:#fff; box-shadow:0 6px 14px rgba(13,71,161,.35); z-index:1; }
+.cbr-rec { margin:10px 0 6px; border-radius:16px; overflow:hidden; border:2px solid #90CAF9; } .cbr-rec-t { background:#E3F2FD; text-align:center; padding:8px 6px 10px; } .cbr-rec-k { font-size:.95rem; font-weight:900; color:#0D47A1; letter-spacing:.06em; } .cbr-rec-n { font-size:2.3rem; font-weight:900; color:#0D47A1; line-height:1.1; }
+.cbr-rec-f { display:flex; } .cbr-rec-f > div { flex:1; text-align:center; padding:8px 4px; } .cbr-rec-f > div + div { background:#E8F5E9; border-left:1px solid #C8E6C9; } .cbr-rec-f small { display:block; font-size:.8rem; font-weight:700; color:#546E7A; } .cbr-rec-f b { font-size:1.25rem; font-weight:900; color:#0D47A1; } .cbr-rec-f .vu b { color:#1B5E20; font-size:1.45rem; }
+.cbr-sep-v4375 { height:6px; } #cbrExtraV4366 .cbr-sub { margin-top:4px; margin-bottom:10px; } #cbrLineaV4366 .cbr-cta { margin-top:16px; }   /* V43.75: más aire donde estaba el bloque */
+.cbr-mon-ars { font-weight:900; color:#1B5E20; } .cbr-mon-t b { color:#1B5E20 !important; } .cbr-mon { background:#E8F5E9; border:2px solid #A5D6A7; border-radius:14px; padding:8px 6px; }   /* V43.71: «La venta es $7.000 → CLP 4.667» en verde */
+.cbr-cta { margin:10px 0 6px; border:2px solid #90CAF9; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; } .cbr-cta-a { background:#E3F2FD; text-align:center; padding:10px 8px; } .cbr-op { font-size:1rem; font-weight:700; color:#37474F; margin-top:4px; } .cbr-op b { color:#0D47A1; }
+.cbr-cta-b { padding:8px 12px 12px; } .cbr-fila { display:flex; justify-content:space-between; gap:10px; font-size:1rem; color:#37474F; padding:4px 2px; border-bottom:1px dashed #CFD8DC; } .cbr-fila b { font-weight:900; color:#263238; }
+.cbr-vu, .cbr-falta { margin-top:10px; border-radius:14px; padding:10px 8px; text-align:center; } .cbr-vu { background:#2E7D32; color:#fff; } .cbr-falta { background:#FFEBEE; color:#B71C1C; border:2px solid #E57373; }
+.cbr-vu small, .cbr-falta small { display:block; font-size:.85rem; font-weight:800; letter-spacing:.03em; } .cbr-vu b, .cbr-falta b { display:block; font-size:2rem; font-weight:900; line-height:1.15; }
+@media (min-width: 900px) { #modalConfirm .modal-sheet { max-width: 760px; } .cbr-cta { flex-direction:row; } .cbr-cta-a { flex:1; display:flex; flex-direction:column; justify-content:center; } .cbr-cta-b { flex:1; } }   /* V43.71: en la PC, más ancho y en dos columnas */
+.cbr-rec.tar { border-color:#CE93D8; } .cbr-rec.tar .cbr-rec-t { background:#F3E5F5; } .cbr-rec.tar .cbr-rec-k, .cbr-rec.tar .cbr-rec-n { color:#4A148C; }   /* V43.70 */
 .cbr-b.off { filter:grayscale(1); opacity:0.45; }
 .cbr-sub { font-size:0.88rem; font-weight:700; color:#37474F; margin:12px 0 6px; }
 .cbr-bil { display:flex; gap:6px; flex-wrap:wrap; } .cbr-bil button { flex:1 1 70px; padding:10px 6px; border:1.5px solid #90CAF9; border-radius:10px; background:#E3F2FD; color:#0D47A1; font-weight:800; font-size:0.9rem; cursor:pointer; }
@@ -1284,6 +1327,7 @@ body::before { content: 'SISTEMA DE PRUEBAS · STAGING'; flex: none; order: -1; 
 </div>
 
 <!-- V43.17: en la computadora, catálogo (izquierda) y venta actual (derecha) lado a lado; en el celular estos contenedores no existen para el diseño (display: contents) -->
+<div id="inicioV4374" class="inicio-v4374" aria-live="polite"></div>
 <div class="cuerpo-v4317"><div class="col-cat-v4317">
 <!-- BUSCADOR -->
 <div class="buscador-wrap" style="position:relative;display:flex;gap:8px;align-items:center;">
@@ -1745,7 +1789,16 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.67';   // V43.67: cobro claro. (1) sin «Corregir la venta»: se vuelve con el navegador, que ahora también se ve en la PC (en la PC «2 Revisar» resalta la venta de la derecha); (2) «Cancelar» → «⬅️ Seguir eligiendo»; (3) pesos chilenos y dólares por billete: «paga con US$ 5 · son 4,61», un toque lo carga y muestra el vuelto en pesos; los billetes se suman; «CLP» y «US$» en vez de banderas; (4) CONFIRMACIÓN que se lee antes de registrar: «¿Cobrás $7.000 en 💵 EFECTIVO?» con el color del medio, «✅ Sí, en efectivo» arriba (se habilita a los 0,6 s) y «↩️ No, cambiar». Registro, servidor y reglas: sin cambios.
+const APP_VERSION_TXT = '43.76';   // V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+// V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
+// V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
+// V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
+// V43.72 (anterior):   // V43.72: modo VENDER (pedido de Victor 07/12): chip «🛒 VENDER» en la fila de categorías oculta la cabecera del comercio y las pestañas/botonera para que la lista use casi toda la pantalla; «↩️ Menú» vuelve. Pasos 1-2-3, total, Cobrar, carrito y cobro iguales; no pide datos al servidor ni recarga.
+// V43.71 (anterior):   // V43.71: la cuenta del vuelto a la vista (pedido de Victor 07/12): «La venta es $7.000 → CLP 4.667» en verde; cuadro RECIBÍS CLP 5.000 · «CLP 5.000 × $1,50 = $7.500 ARS» · Equivalencia recibida · Total de la venta −$7.000 · VUELTO QUE ENTREGÁS en bloque verde (o FALTA en rojo, nunca vuelto negativo); en la PC la ventana es más ancha y el cuadro va en dos columnas. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
+// V43.70 (anterior):   // V43.70: REGLA DE ORO «estado activo con realce» en la ventana de cobro (pedido de Victor 07/12): la tarjeta de pago y el billete elegidos crecen, borde grueso, sombra, fondo fuerte y ✓ verde, con transición; «RECIBÍS CLP 5.000» grande con «La venta equivale a» y «Vuelto»; tarjeta/transferencia: «Entregás · Vuelto $0». Solo estilos y textos: cálculo, cotización, registro, flujo y servidor sin cambios.
+// V43.69 (anterior):   // V43.69: al tocar «Pesos chilenos» o «Dólares» la pantalla baja sola hasta «La venta es …» (pedido de Victor 07/12, probando 43.68 en STAGING). Nada más cambia.
+// V43.68 (anterior):   // V43.68: pesos chilenos y dólares más claros (opción B de Victor, 07/12): la tarjeta ya no muestra números («Elegir»); al elegirla dice «La venta es CLP 1.875» y la cotización; el resumen y el cartel dicen «Recibís CLP 2.000 · La venta es CLP 1.875 · Vuelto $200 (pesos argentinos)»; «CLP 2.000» como «US$ 20». Cada billete muestra cuántas veces se tocó (círculo azul con el número, como el carrito; «Borrar» los vuelve a cero). Cálculo, cotización, billetes, registro y servidor: sin cambios.
+//   // V43.67: cobro claro. (1) sin «Corregir la venta»: se vuelve con el navegador, que ahora también se ve en la PC (en la PC «2 Revisar» resalta la venta de la derecha); (2) «Cancelar» → «⬅️ Seguir eligiendo»; (3) pesos chilenos y dólares por billete: «paga con US$ 5 · son 4,61», un toque lo carga y muestra el vuelto en pesos; los billetes se suman; «CLP» y «US$» en vez de banderas; (4) CONFIRMACIÓN que se lee antes de registrar: «¿Cobrás $7.000 en 💵 EFECTIVO?» con el color del medio, «✅ Sí, en efectivo» arriba (se habilita a los 0,6 s) y «↩️ No, cambiar». Registro, servidor y reglas: sin cambios.
 const APP_VERSION = 43; // V43.32 (v045.7): PAGO MIXTO estilo Copihue — dos recuadros (a pagar/pagado · recibido/falta-vuelto), tarjetas por medio con «¿Cuánto recibís?», Enter/AGREGAR y ✕ por ingreso; «Tarjeta / Posnet» unifica débito, crédito y QR; «Cobrar deuda del cliente» aparte del mixto y «Aplicar vuelto a deuda» dentro; una deuda no se paga con otro fiado · V43.18: 🗑 vaciar flotante (celular); 🔄 Actualizar en la botonera P1 (base) con aviso; volver del Cotizador sin recargar todo · V43.17: computadora — catálogo y venta lado a lado (el catálogo usa todo el alto) y herramientas en una franja compacta · V43.8: celular «carrito al tocar» — el catálogo ocupa la pantalla; 🛒 (con cantidad) en la barra de Cobrar abre la venta para corregir; 🔍 y 🔄 flotantes; «✏️ Corregir la venta» en Confirmar · V43.7: «Venta actual · Limpiar» solo aparece con productos en el carrito; 📣 comparte el afiche nuevo (og-vao-pos-2.jpg) · V43.6: celular — mini botones P1 · P2 · P3 · ➕ (tocar abre/cierra sus herramientas; arranca cerrado), Mi plan / Salir / ✨ en el encabezado y barra de Cobrar más baja · V43.5: Mi plan igual que planes.html v5.5 (cada tarjeta con sus herramientas y «Incluye ✔ Todo P1 · ✔ Todo P2») · V43.4: con la prueba vencida o en modo consulta, ↩️ Anular queda bloqueado como Ingresar y Ajustar; «Pagar mi plan» → «Elegir mi plan» (el pago lo confirma VAO) · V43.3: «✨ P3 PRO» abre su propia ventana (precio, las 7 herramientas que suma con su explicación, Pedir por WhatsApp y Comparar planes) · V43.2: botones ocultos por el comercio (P2/P3, Mis datos → ⚙️ Ajustes) y cotización propia con fecha (aviso a los 7 días) · en el celular las tarjetas se pliegan (una abierta, las demás en una línea con sus íconos; se recuerda cuál) · pastilla dorada «✨ P3 PRO» que abre Mi plan para quien no tiene P3 · V43.1: «Mi plan» con tarjetas (P2 abraza a P1, P3 abraza a P2; P2 recomendado; tu plan marcado) · V43 (v044.1): botonera desde la MATRIZ CENTRAL de aplicaciones del servidor (un botón por aplicación y su destino); Clientes abre clientes.html (antes Fiados), Mis datos abre misdatos.html e Inventario abre inventario.html (antes los dos abrían la misma ventana); tarjeta P3 PRO (paquete completo) y tarjeta ➕ Complementos (Cobro mixto, Monedas, Juego); Mi plan con P1/P2/P3 PRO y lo que suma cada uno · V42 (v044): la tarjeta P3 muestra cada complemento contratado (cotización, compras, salidas, finanzas, mis deudas, egresos, juego, voz) y abre su pantalla; P2 suma ↩️ Anular venta; 💳 Mi plan coherente (nombres del servidor, sin «Pagar» si el pago en línea está apagado: se pide a VAO) · V41 (v043): las funciones se muestran en TARJETAS por plan — P1 · Esencial, P2 · Gestión y P3 · Complementos — cada una con título, descripción y sus botones; solo las contratadas (sin tarjetas vacías ni botones bloqueados); en celular se apilan · V40 (v043): la barra se arma por plan — P1 Esencial (Ingresar, Hoy, Fiados) y P2 Gestión (Ajustar, Reportes) en grupos; se ve solo lo contratado y habilitado; 🔀 Mixto solo con el complemento Cobro avanzado; ✔️ Revisar inventario solo con P2; 💳 Mi plan muestra tu plan, complementos y vencimiento y permite pedir cambios por WhatsApp · V39: 🔀 Mixto (solo si VAO prende el cobro avanzado): varios medios, monedas, vuelto, fiar lo que falta o cobrar deuda, con Revisar antes de cobrar y reintento sin duplicar; Hoy muestra la caja del servidor (todos los equipos); Mis datos → ✔️ Revisar inventario (solo lectura) · V38: al fiar avisa si el cliente ya debe (solo lectura, no bloquea) · V37: sin 🏠 en el encabezado (cerraba la sesión); Salir pide confirmación; '¿Perdiste o te robaron el celular?' en la pantalla del PIN · V36: PIN oculto ●●●●●● con 👁️; 📣 Compartir con el afiche (menú del celular: elegís WhatsApp Business); PIN: cierra el teclado y muestra ⏳ Verificando visible arriba; aviso único de versión nueva · V35: 📣 comparte planes.html?v=N (WhatsApp guarda la vista previa vieja de un link ya enviado) · V34: botón 💬 Soporte por WhatsApp a VAO Sistemas (encabezado y pantalla del PIN) · V33: app instalable (manifest + service worker sin copias) y recuerda el último comercio · V32: el Historial se abre SOLO (cierra Mis datos antes; en algunos celulares quedaba tapado) · V31: 🕵️ Historial de cambios (solo lectura, backend v040.4) · V30: búsqueda por TODAS las palabras
 const HOY_KEY    = 'vao_ventas_' + PREFIJO + '_' + new Date().toISOString().slice(0, 10);
 const CARRITO_KEY= 'vao_carrito_' + PREFIJO;
@@ -2398,6 +2451,7 @@ function irAlInicio() {
 document.getElementById('headerTitulo').textContent = PREFIJO;
 document.getElementById('lnkTerminos').href = 'contrato.html?p=' + encodeURIComponent(PREFIJO); // V28: contrato digital del comercio conectado
 // V43.52 · Admin V29: banderita del país según la dirección de la página (vaopos.vercel.app = Chile; vaopos-ar… = Argentina). Dibujada en SVG: en Windows, Chrome no dibuja las banderas emoji.
+// V43.76: Chile también en STAGING (vaopos-cl…)
 function _paisVAO() { var h = String(location.hostname || ''); return (h === 'vaopos.vercel.app' || h.indexOf('vaopos-cl') === 0) ? 'CL' : (h.indexOf('vaopos-ar') === 0 ? 'AR' : ''); }
 function _banderaVAO(alto, sinMargen) {
     var p = _paisVAO(), a = alto || 12, w = Math.round(a * 1.5), s = 'width:' + w + 'px;height:' + a + 'px;vertical-align:-2px;margin-right:' + (sinMargen ? 0 : 5) + 'px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.25);';
@@ -2597,7 +2651,7 @@ async function generarQRMP(total) {
     try {
         const descripcion = 'Venta ' + vendedorActual.nombre + ' - ' + new Date().toLocaleDateString('es-AR');
         const payload = {
-            items: [{ title: descripcion, quantity: 1, unit_price: total, currency_id: 'ARS' }],
+            items: [{ title: descripcion, quantity: 1, unit_price: total, currency_id: _locCodV4376_() }],   // V43.76
             payment_methods: { excluded_payment_types: [] },
             back_urls: { success: window.location.href },
             auto_return: 'approved'
@@ -2656,7 +2710,9 @@ function renderListaTodos(conservarVista) {
     }
     const todasCats = [...new Set(productos.map(p => p.category || 'GENERAL'))].sort();
     if (categoriaLista && !todasCats.includes(categoriaLista)) categoriaLista = '';
-    const chipBuscar = '<button type="button" class="chip-cat chip-buscar-v4362" onclick="toggleBuscarV438()" aria-label="Buscar producto"><span aria-hidden="true">🔍</span> Buscar</button>';   // V43.62: antes botón flotante
+    const chipBuscar = '<button type="button" class="chip-cat chip-buscar-v4362" onclick="toggleBuscarV438()" aria-label="Buscar producto"><span aria-hidden="true">🔍</span> Buscar</button>' +   // V43.62: antes botón flotante
+        '<button type="button" class="chip-cat chip-vender-v4372" onclick="modoVenderV4372(true)" aria-label="Modo vender: más lugar para los productos">🛒 VENDER</button>' +   // V43.72
+        '<button type="button" class="chip-cat chip-menu-v4372" onclick="modoVenderV4372(false)" aria-label="Volver al inicio">' + (_dosColV4317_() ? '↩️ Menú' : '🏠 Inicio') + '</button>';   // V43.74
     const chips = todasCats.length > 1
         ? '<div class="chips-cat">' + chipBuscar + '<button class="chip-cat' + (categoriaLista ? '' : ' activo') + '" data-cat="" onclick="elegirCategoriaLista(this.dataset.cat)">Todas</button>' +
           todasCats.map(c => '<button class="chip-cat' + (c === categoriaLista ? ' activo' : '') + '" data-cat="' + _escHTML(c) + '" onclick="elegirCategoriaLista(this.dataset.cat)">' + _escHTML(c) + '</button>').join('') + '</div>'
@@ -3154,6 +3210,71 @@ function toggleBuscarV438() {
     if (on) setTimeout(() => { const i = document.getElementById('buscadorInput'); if (i) i.focus(); }, 50);
 }
 function corregirVentaV438() { cerrarConfirm(); toggleCarritoV438(true); }
+// ── V43.72: modo VENDER · más lugar para la lista. Solo oculta la cabecera del comercio y las pestañas/botonera (clase en <body>).
+// Usa los productos que ya están en memoria y el mismo carrito: no pide nada al servidor, no recarga la página, no toca pasos, total ni cobro.
+function modoVenderV4372(on) {
+    document.body.classList.toggle('vender-v4372', !!on);
+    if (!_dosColV4317_()) { if (on) _inicioCerrarV4374_(); else _inicioAbrirV4374_(''); }   // V43.74: en el celular, salir de VENDER = ir al Inicio
+    try { sessionStorage.setItem('vaoVenderV4372', on ? '1' : ''); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+}
+try { if (sessionStorage.getItem('vaoVenderV4372') === '1') document.body.classList.add('vender-v4372'); } catch (e) {}
+// ── V43.74: INICIO tipo posnet (solo celular, < 900 px). Pantalla de cajas grandes: «🛒 Vender y Cobrar» + una caja por rama (Productos, Clientes, Ventas, Plata y extras).
+// Al entrar a una rama, las MISMAS cajas en 2 columnas (1 → ancho; impar → la última ancha). Cada caja toca el botón original de la botonera
+// (mismo destino, mismos permisos: si el plan no lo tiene, no existe y no aparece). Productos y carrito: los de memoria; no pide nada al servidor.
+let _inicioRamaV4374 = '';
+const _INI_COLOR_V4374_ = { PRODUCTOS: '#0D47A1', CLIENTES: '#1E88E5', VENTAS: '#EF6C00', PLATA: '#2E7D32' };
+function _iniBotonesV4374_(sec) { return [...sec.querySelectorAll('.tp-botones > button')].filter(b => getComputedStyle(b).display !== 'none' && !b.hidden && !b.disabled); }
+function _iniRamasV4374_() { return [...document.querySelectorAll('#planesPos section.tarjeta-plan')].map(sec => ({ sec, key: sec.id.replace('tarjeta_', ''), ico: ((sec.querySelector('.tp-sello') || {}).textContent || '').trim(), tit: ((sec.querySelector('.tp-titulo') || {}).textContent || '').trim(), bot: _iniBotonesV4374_(sec) })).filter(r => r.bot.length); }
+function _iniGrillaV4374_(items) { return '<div class="ini-grid">' + items.map((h, i) => h.replace('class="ini-caja', 'class="ini-caja' + (items.length % 2 && i === items.length - 1 ? ' ancha' : ''))).join('') + '</div>'; }
+function _inicioRenderV4374_() {
+    const el = document.getElementById('inicioV4374'); if (!el || !document.body.classList.contains('inicio-on-v4374')) return;
+    const n = (typeof ventaActual !== 'undefined' && ventaActual) ? ventaActual.length : 0, tot = (document.getElementById('totalMonto') || {}).textContent || '';
+    const franja = n ? '<button type="button" class="ini-curso" onclick="_inicioVenderV4374_(false)"><span class="ic">🛒</span><span class="tx"><b>Venta en curso</b><small>' + n + (n === 1 ? ' producto' : ' productos') + ' · Total: ' + _escH(tot) + '</small></span><span class="go">Continuar »</span></button>' : '';
+    const ramas = _iniRamasV4374_();
+    if (_inicioRamaV4374) {
+        const r = ramas.find(x => x.key === _inicioRamaV4374);
+        if (r) {
+            el.innerHTML = '<div class="ini-cab"><button type="button" class="ini-casa" onclick="_inicioAbrirV4374_(\'\')" aria-label="Volver al inicio">🏠<small>Inicio</small></button><div class="ini-tit" style="background:' + (_INI_COLOR_V4374_[r.key] || '#6A1B9A') + '"><span>' + _escH(r.ico) + '</span>' + _escH(r.tit) + '</div></div>' + franja +
+                _iniGrillaV4374_(r.bot.map((b, i) => '<button type="button" class="ini-caja chica" onclick="_inicioTocarV4374_(\'' + r.key + '\',' + i + ')"><span class="ic">' + _escH(((b.querySelector('.ico') || {}).textContent || '').trim()) + '</span><span class="tx">' + _escH(((b.querySelector('.txt') || {}).textContent || b.textContent || '').trim()) + '</span></button>'));
+            return;
+        }
+        _inicioRamaV4374 = '';
+    }
+    el.innerHTML = franja +
+        '<button type="button" class="ini-vender" onclick="_inicioVenderV4374_(false)"><span class="ic">🛒</span>Vender y Cobrar<span class="fl">›</span></button>' +
+        '<button type="button" class="ini-buscar" onclick="_inicioVenderV4374_(true)">🔍 Buscar producto</button>' +
+        _iniGrillaV4374_(ramas.map(r => '<button type="button" class="ini-caja" style="background:' + (_INI_COLOR_V4374_[r.key] || '#6A1B9A') + '" onclick="_inicioAbrirV4374_(\'' + r.key + '\')"><span class="ic">' + _escH(r.ico) + '</span><span class="tx">' + _escH(r.tit) + '</span></button>'));
+}
+function _inicioAbrirV4374_(rama) {
+    if (_dosColV4317_()) return;
+    _inicioRamaV4374 = rama || '';
+    document.body.classList.remove('vender-v4372'); document.body.classList.add('inicio-on-v4374');
+    try { sessionStorage.setItem('vaoVenderV4372', ''); } catch (e) {}
+    _inicioRenderV4374_(); try { window.scrollTo(0, 0); } catch (e) {}
+}
+function _inicioCerrarV4374_() { document.body.classList.remove('inicio-on-v4374'); }
+function _inicioVenderV4374_(buscar) {
+    _inicioCerrarV4374_(); document.body.classList.add('vender-v4372');
+    try { sessionStorage.setItem('vaoVenderV4372', '1'); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (buscar) setTimeout(function () { try { toggleBuscarV438(); } catch (e) {} }, 80);
+}
+function _inicioTocarV4374_(key, i) {
+    const r = _iniRamasV4374_().find(x => x.key === key); const b = r && r.bot[i]; if (!b) { _inicioRenderV4374_(); return; }
+    b.click();   // el botón original de siempre: abre su ventana o su página
+}
+(function () {   // al abrir: Inicio, salvo venta a medias (entonces directo a VENDER). En la PC nada cambia.
+    const ini = function () {
+        if (_dosColV4317_()) return;
+        if (typeof ventaActual !== 'undefined' && ventaActual && ventaActual.length) _inicioVenderV4374_(false); else _inicioAbrirV4374_('');
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(ini, 0); }); else setTimeout(ini, 0);
+    const pp = document.getElementById('planesPos'), tm = document.getElementById('totalMonto');
+    const re = function () { if (document.body.classList.contains('inicio-on-v4374')) _inicioRenderV4374_(); };
+    if (pp) new MutationObserver(re).observe(pp, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    if (tm) new MutationObserver(re).observe(tm, { childList: true, characterData: true, subtree: true });
+})();
 // ── V43.64: navegador de etapas «1 Elegir · 2 Revisar · 3 Cobrar» ──
 // No es otro sistema: decide la etapa por lo que está abierto (catálogo / panel de la venta / ventana de cobro) y cambia de etapa con las
 // mismas funciones de siempre. Valida con el carrito real (ventaActual). No registra ventas ni cobros, no cambia cantidades, precios ni medios.
@@ -4303,7 +4424,7 @@ function _pmRenderMedios() {
     const cot = _pmCot();
     cont.innerHTML = PM_MEDIOS_DEF.map((m, i) => {
         const ext = m.moneda !== 'ARS', fiado = m.medio === 'FIADO';
-        const oculto = ext && (!(Number(cot[m.moneda]) > 0) || _cobroOcultoV4363_('cobro_monedas')) && !_mxLineas.some(l => _pmIdx(l) === i);   // sin cotización cargada (o V43.63: monedas ocultas en Ajustes): no se muestra
+        const oculto = (ext && (!(Number(cot[m.moneda]) > 0) || _cobroOcultoV4363_('cobro_monedas')) && !_mxLineas.some(l => _pmIdx(l) === i)) || (m.moneda === 'CLP' && _paisVAO() === 'CL');   // V43.76: en Chile el peso chileno es la moneda local   // sin cotización cargada (o V43.63: monedas ocultas en Ajustes): no se muestra
         return '<div class="pm-medio-card" id="pmCard' + i + '"' + (oculto ? ' style="display:none;"' : '') + '>' +
             '<div class="pm-medio-header" onclick="_pmToggleMedioCard(' + i + ')">' +
                 '<span class="pm-medio-nombre"><span class="pm-medio-icono">' + _iconoMedioV4367_(m) + '</span><span>' + m.nombre + (m.sub ? '<span class="pm-medio-sub">' + m.sub + '</span>' : '') + '</span></span>' +
@@ -4411,7 +4532,7 @@ function _pmPreview(idx) {
     if (!(k > 0)) { el.textContent = '⚠️ No hay cotización de ' + def.moneda + ' cargada'; el.style.display = 'block'; return; }
     const monto = Number(document.getElementById('pmInput' + idx).value) || 0;
     const eq = _cbEqCts({ medio: 'EFECTIVO', moneda: def.moneda, monto: monto }, _pmCot());
-    el.textContent = monto.toLocaleString('es-AR') + ' ' + def.moneda + ' × ' + _mxFmt(k) + ' = ' + _mxFmt(eq / 100) + ' ARS';
+    el.textContent = monto.toLocaleString('es-AR') + ' ' + def.moneda + ' × ' + _mxFmt(k) + ' = ' + _mxFmt(eq / 100) + ' ' + _locCodV4376_();   // V43.76
     el.style.display = 'block';
     _pmResetBoton(idx);
 }
@@ -5082,9 +5203,22 @@ function _cbSugeridoV4367_(moneda, ex) {   // el billete más chico que alcanza;
     const paso = moneda === 'USD' ? 1 : 1000; return Math.ceil(ex / paso) * paso;
 }
 function _numMonV4367_(moneda, v) { return Number(v).toLocaleString('es-AR', { maximumFractionDigits: moneda === 'USD' ? 2 : 0 }); }
-function _fmtMonV4367_(moneda, v) { return moneda === 'USD' ? 'US$ ' + _numMonV4367_(moneda, v) : _numMonV4367_(moneda, v) + ' CLP'; }
+function _fmtMonV4367_(moneda, v) { return (moneda === 'USD' ? 'US$ ' : 'CLP ') + _numMonV4367_(moneda, v); }   // V43.68: «CLP 2.000», igual que «US$ 20»
+function _cotTxtV4368_(moneda) { const k = Number(_pmCot()[moneda]); return k > 0 ? '1 ' + (moneda === 'USD' ? 'US$' : 'CLP') + ' = $' + k.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''; }
+function _locCodV4376_() { return _paisVAO() === 'CL' ? 'CLP' : 'ARS'; }   // V43.76: código de la moneda del comercio para mostrar (por dentro sigue siendo la moneda base)
+function _localTxtV4368_() { return _paisVAO() === 'CL' ? 'pesos chilenos' : 'pesos argentinos'; }   // el vuelto siempre en la moneda del comercio
+// V43.68: cuántos billetes de cada valor se tocaron (solo informa, como la cantidad del carrito). Si el monto cambió por otro camino, se rehace.
+let _cbBilV4368 = { mon: '', n: {} };
+function _cbBilCuentaV4368_(l) {
+    if (!l || l.medio !== 'EFECTIVO' || !l.moneda || l.moneda === 'ARS') return {};
+    const st = _cbBilV4368; if (st.mon !== l.moneda) { st.mon = l.moneda; st.n = {}; }
+    const suma = Object.keys(st.n).reduce((a, k) => a + Number(k) * st.n[k], 0), m = Number(l.monto || 0);
+    if (Math.round(suma * 100) !== Math.round(m * 100)) { st.n = {}; if (m > 0 && (BILLETES_V4367[l.moneda] || []).indexOf(m) !== -1) st.n[m] = 1; }
+    return st.n;
+}
 function _cbBilleteV4367_(v) {
     const l = _mxLineas[0]; if (!l || l.medio !== 'EFECTIVO' || l.moneda === 'ARS' || _pmCongelado()) return;
+    const cn = _cbBilCuentaV4368_(l); if (v > 0) cn[v] = (cn[v] || 0) + 1; else _cbBilV4368.n = {};   // V43.68
     l.monto = v > 0 ? Math.round((Number(l.monto || 0) + v) * 100) / 100 : 0;
     mxCambio();
 }
@@ -5104,12 +5238,23 @@ function _cbConfMostrarV4367_(r) {
     const k = uno ? uno.medio + '|' + (uno.moneda || 'ARS') : '', en = CBC_EN_V4367[k];
     let tit, si;
     if (uno && uno.medio === 'FIADO') { tit = '¿Anotás ' + _mxFmt(tot) + ' en 🧾 FIADO a ' + _escH(uno.cliente || '') + '?'; si = '✅ Sí, anotar fiado'; }
+    else if (uno && en && uno.moneda && uno.moneda !== 'ARS') { tit = '¿Confirmás el cobro en ' + en[0].toLowerCase() + '?'; si = '✅ Sí, confirmar cobro'; }   // V43.73
     else if (uno && en) { tit = '¿Cobrás ' + _mxFmt(tot) + ' en ' + en[0] + '?'; si = '✅ Sí, ' + en[1]; }
     else { tit = '¿Cobrás ' + _mxFmt(tot) + ' así?'; si = '✅ Sí, cobrar'; }
     let det = '';
-    if (!uno || (uno.moneda && uno.moneda !== 'ARS')) det += ls.map(l => '<div class="cbc-l">' + _cbcLineaTxtV4367_(l) + '</div>').join('');
-    if (Number(e.deuda) > 0) det += '<div class="cbc-l">Incluye ' + _mxFmt(e.deuda) + ' de deuda' + (_dc && _dc.cliente ? ' de ' + _escH(_dc.cliente) : '') + '</div>';
+    const monV4368 = !!(uno && en && uno.medio === 'EFECTIVO' && uno.moneda && uno.moneda !== 'ARS' && !(_vd && _vd.monto > 0) && !(Number(e.fiado) > 0) && !(Number(e.deuda) > 0));
+    if (monV4368) {   // V43.68: tres líneas, cada una en su moneda
+        // V43.73: solo tres números, todos en la moneda del comercio (los mismos de siempre: _cbCalcular y el vuelto del servidor). Sin CLP ni desglose.
+        const vuV4373 = Number(e.vuelto) > 0 ? Number(e.vuelto) : 0;
+        det += '<div class="cbc3"><div class="cbc3-f"><small>Recibís (equivalente ' + (_paisVAO() === 'CL' ? 'chileno' : 'argentino') + ')</small><b class="rec">' + _mxFmt(c.pagadoCts / 100) + '</b></div>' +
+               '<div class="cbc3-f"><small>Total de la venta</small><b>' + _mxFmt(tot) + '</b></div>' +
+               '<div class="cbc3-v"><span>Vuelto</span><b>' + _mxFmt(vuV4373) + '</b></div>' +
+               '<div class="cbc3-t">Valores expresados en ' + _localTxtV4368_() + '</div></div>';
+    }
+    else if (!uno || (uno.moneda && uno.moneda !== 'ARS')) det += ls.map(l => '<div class="cbc-l">' + _cbcLineaTxtV4367_(l) + '</div>').join('');
+    if (!monV4368 && Number(e.deuda) > 0) det += '<div class="cbc-l">Incluye ' + _mxFmt(e.deuda) + ' de deuda' + (_dc && _dc.cliente ? ' de ' + _escH(_dc.cliente) : '') + '</div>';
     if (_vd && _vd.monto > 0) det += '<div class="cbc-l">El vuelto (' + _mxFmt(_vd.monto) + ') va a la deuda de ' + _escH(_vd.cliente || '') + '</div>';
+    else if (monV4368) {}
     else if (Number(e.vuelto) > 0) det += '<div class="cbc-v">Recibís ' + _mxFmt(c.pagadoCts / 100) + ' · Vuelto ' + _mxFmt(e.vuelto) + '</div>';
     else if (!(uno && uno.medio === 'FIADO') && !(Number(e.fiado) > 0)) det += '<div class="cbc-v">Paga justo, sin vuelto</div>';
     if (Number(e.fiado) > 0 && !(uno && uno.medio === 'FIADO')) det += '<div class="cbc-l">Queda fiado: ' + _mxFmt(e.fiado) + '</div>';
@@ -5167,8 +5312,7 @@ function _cbRapidoRenderV4366_(r) {
         _cbRapidoClaveV4366 = clave;
         const montoEn = d => {
             if (d.moneda === 'ARS') return _mxFmt(tot / 100);
-            const ex = _cbExactoMonV4367_(d.moneda, tot); if (!(ex > 0)) return '';
-            return 'paga con ' + _fmtMonV4367_(d.moneda, _cbSugeridoV4367_(d.moneda, ex)) + '</span><span class="cbr-s">son ' + _numMonV4367_(d.moneda, ex);   // V43.67: el billete que alcanza; la conversión, chica
+            return _cbExactoMonV4367_(d.moneda, tot) > 0 ? 'Elegir' : '';   // V43.68 (opción B): sin números; el cambio aparece al elegirla
         };
         let h = '<div class="cbr-titulo">¿Cómo paga el cliente?</div><div class="cbr-grid">';
         PM_MEDIOS_DEF.forEach((d, i) => {
@@ -5189,8 +5333,10 @@ function _cbRapidoRenderV4366_(r) {
                 rap.map((v, k) => '<button type="button" data-v="' + v + '" onclick="_cbPagaConV4366_(' + v + ')">' + (k === 0 ? 'Justo ' : '') + _mxFmt(v) + '</button>').join('') +
                 '<input type="number" inputmode="decimal" min="0" placeholder="Otro" id="cbrOtroV4366" oninput="_cbPagaConV4366_(Number(this.value) || 0, true)"></div>';
         } else if (mon) {   // V43.67: billetes de la moneda: se suman
-            ex.innerHTML = '<div class="cbr-sub">¿Paga con otros billetes? Tocá «🧹 Borrar» y después los billetes que te da (se suman)</div><div class="cbr-bil mon">' +
-                BILLETES_V4367[linea.moneda].map(v => '<button type="button" onclick="_cbBilleteV4367_(' + v + ')">+ ' + _fmtMonV4367_(linea.moneda, v) + '</button>').join('') +
+            const exm = _cbExactoMonV4367_(linea.moneda, tot);
+            ex.innerHTML = '<div class="cbr-sep-v4375"></div>' +   // V43.75: sin el bloque verde «La venta es … → CLP … · Cotización» (repetía lo que ya dice RECIBÍS)
+                '<div class="cbr-sub">¿Paga con otros billetes? Tocá «🧹 Borrar» y después los billetes que te da (se suman)</div><div class="cbr-bil mon">' +
+                BILLETES_V4367[linea.moneda].map(v => '<button type="button" data-b="' + v + '" onclick="_cbBilleteV4367_(' + v + ')">+ ' + _fmtMonV4367_(linea.moneda, v) + '<span class="cbr-cnt"></span></button>').join('') +   // V43.68: contador
                 '<button type="button" class="borrar" onclick="_cbBilleteV4367_(0)">🧹 Borrar</button></div>';
         } else if (linea && linea.medio === 'TRANSFERENCIA') {
             const al = (vendedorActual && vendedorActual.aliasPago) || '';
@@ -5200,12 +5346,36 @@ function _cbRapidoRenderV4366_(r) {
     }
     // línea de resumen (siempre al día)
     const ln = document.getElementById('cbrLineaV4366'); if (ln) {
+        const l0V4370 = _mxLineas.length === 1 ? _mxLineas[0] : null, totV4370 = tot, pagV4370 = c.pagadoCts;   // V43.70: un solo medio, ya alcanza → cuadro grande
+        const extV4371 = !!(l0V4370 && l0V4370.medio === 'EFECTIVO' && l0V4370.moneda && l0V4370.moneda !== 'ARS' && Number(l0V4370.monto) > 0 && totV4370 > 0);
+        if (extV4371) {   // V43.71: la cuenta a la vista: billete × cotización = equivalencia − venta = vuelto (o lo que falta). Mismos números de siempre (_cbCalcular).
+            const loc = _paisVAO() === 'CL' ? 'CLP' : 'ARS', f = v => _mxFmt(v / 100) + ' ' + loc, dif = pagV4370 - totV4370, k = Number(_pmCot()[l0V4370.moneda]) || 0;
+            ln.className = 'cbr-linea';
+            ln.innerHTML = '<div class="cbr-cta"><div class="cbr-cta-a"><div class="cbr-rec-k">RECIBÍS</div><div class="cbr-rec-n">' + _fmtMonV4367_(l0V4370.moneda, l0V4370.monto) + '</div>' +
+                '<div class="cbr-op">' + _fmtMonV4367_(l0V4370.moneda, l0V4370.monto) + ' × ' + _mxFmt(k).replace(/,(\d)$/, ',$10') + ' = <b>' + f(pagV4370) + '</b></div></div>' +
+                '<div class="cbr-cta-b"><div class="cbr-fila"><span>Equivalencia recibida</span><b>' + f(pagV4370) + '</b></div>' +
+                '<div class="cbr-fila"><span>Total de la venta</span><b>−' + f(totV4370) + '</b></div>' +
+                (dif >= 0 ? '<div class="cbr-vu"><small>VUELTO QUE ENTREGÁS</small><b>' + f(dif) + '</b><small>(' + _localTxtV4368_() + ')</small></div>'
+                          : '<div class="cbr-falta"><small>FALTA</small><b>' + f(-dif) + '</b><small>son ' + _fmtMonV4367_(l0V4370.moneda, _cbExactoMonV4367_(l0V4370.moneda, -dif)) + ' más · o tocá «➕ Paga con dos medios»</small></div>') +
+                '</div></div>';
+        } else if (l0V4370 && pagV4370 >= totV4370 && totV4370 > 0 && /^(DEBITO|QR_POSNET|TRANSFERENCIA)$/.test(l0V4370.medio)) {
+            const ext = l0V4370.medio === 'EFECTIVO', vuV4370 = Math.max(0, pagV4370 - totV4370);
+            ln.className = 'cbr-linea';
+            ln.innerHTML = ext
+                ? '<div class="cbr-rec"><div class="cbr-rec-t"><div class="cbr-rec-k">RECIBÍS</div><div class="cbr-rec-n">' + _fmtMonV4367_(l0V4370.moneda, l0V4370.monto) + '</div></div>' +
+                  '<div class="cbr-rec-f"><div><small>La venta equivale a</small><b>' + _fmtMonV4367_(l0V4370.moneda, _cbExactoMonV4367_(l0V4370.moneda, totV4370)) + '</b></div><div class="vu"><small>Vuelto</small><b>' + _mxFmt(vuV4370 / 100) + '</b><small>(' + _localTxtV4368_() + ')</small></div></div></div>'
+                : '<div class="cbr-rec tar"><div class="cbr-rec-t"><div class="cbr-rec-k">' + (l0V4370.medio === 'TRANSFERENCIA' ? '📱 TRANSFERENCIA' : '💳 TARJETA / POSNET') + '</div></div>' +
+                  '<div class="cbr-rec-f"><div><small>Entregás</small><b>' + _mxFmt(pagV4370 / 100) + '</b></div><div class="vu"><small>Vuelto</small><b>' + _mxFmt(vuV4370 / 100) + '</b></div></div></div>';
+        } else {
         const pag = c.pagadoCts, falta = Math.max(0, tot - pag), vu = Math.max(0, pag - tot);
         ln.className = 'cbr-linea' + (falta > 0 && _mxLineas.length ? ' falta' : '');
         ln.innerHTML = !_mxLineas.length ? '' : falta > 0 ? '❌ Falta ' + _mxFmt(falta / 100) + ' · para completar con otro medio tocá «➕ Paga con dos medios»'
-            : vu > 0 ? 'Recibís ' + (_mxLineas[0] && _mxLineas[0].moneda && _mxLineas[0].moneda !== 'ARS' ? _fmtMonV4367_(_mxLineas[0].moneda, _mxLineas[0].monto) + ' (' + _mxFmt(pag / 100) + ')' : _mxFmt(pag / 100)) + ' · <b>Vuelto ' + _mxFmt(vu / 100) + '</b>' : '✅ Paga justo, sin vuelto';
+            : vu > 0 ? (_mxLineas[0] && _mxLineas[0].moneda && _mxLineas[0].moneda !== 'ARS' ? 'Recibís ' + _fmtMonV4367_(_mxLineas[0].moneda, _mxLineas[0].monto) + ' · <b>Vuelto ' + _mxFmt(vu / 100) + '</b> (' + _localTxtV4368_() + ')' : 'Recibís ' + _mxFmt(pag / 100) + ' · <b>Vuelto ' + _mxFmt(vu / 100) + '</b>') : '✅ Paga justo, sin vuelto';   // V43.68: lo que recibís en su moneda; el vuelto en la del comercio
+        }   // V43.70
     }
     document.querySelectorAll('#cbrExtraV4366 .cbr-bil button').forEach(b => b.classList.toggle('on', !!linea && Math.round(Number(b.dataset.v) * 100) === Math.round(Number(linea.monto) * 100)));
+    const cnV4368 = _cbBilCuentaV4368_(linea);   // V43.68: cuántos de cada billete
+    document.querySelectorAll('#cbrExtraV4366 button[data-b]').forEach(b => { const q = cnV4368[Number(b.dataset.b)] || 0, sp = b.querySelector('.cbr-cnt'); if (sp) sp.textContent = q ? String(q) : ''; b.classList.toggle('con', q > 0); });
 }
 function _cbRapidoTocarV4366_(i) {
     if (_pmCongelado()) return;
@@ -5215,7 +5385,7 @@ function _cbRapidoTocarV4366_(i) {
     document.querySelectorAll('.pm-medio-card').forEach(c => c.classList.remove('pm-abierto'));
     if (d.medio === 'EFECTIVO' && d.moneda !== 'ARS') {   // V43.67: billete sugerido de esa moneda; el vuelto sale en pesos
         const ex = _cbExactoMonV4367_(d.moneda, _cbCalcular().totalCts);
-        if (ex > 0) { _mxLineas = [{ _id: _pmSeq++, medio: 'EFECTIVO', moneda: d.moneda, monto: _cbSugeridoV4367_(d.moneda, ex) }]; mxRender(false); return; }
+        if (ex > 0) { _mxLineas = [{ _id: _pmSeq++, medio: 'EFECTIVO', moneda: d.moneda, monto: _cbSugeridoV4367_(d.moneda, ex) }]; mxRender(false); _cbIrDetalleV4369_(); return; }
     }
     if (d.moneda !== 'ARS' || d.medio === 'FIADO') {   // sin cotización o nombre del cliente: la tarjeta de siempre
         _cbDetalleV4366 = true; mxRender(false); _pmToggleMedioCard(i); return;
@@ -5224,6 +5394,10 @@ function _cbRapidoTocarV4366_(i) {
     const inp = document.getElementById('pmInput' + i);
     if (!inp || !(Number(inp.value) > 0)) { document.querySelectorAll('.pm-medio-card').forEach(c => c.classList.remove('pm-abierto')); mxRender(false); return; }
     _pmAgregarDesdeCard(i);   // mismas validaciones de siempre
+}
+// V43.69: al elegir pesos chilenos o dólares, la pantalla baja sola hasta «La venta es …» (billetes y vuelto a la vista, sin buscar)
+function _cbIrDetalleV4369_() {
+    setTimeout(function () { try { const el = document.getElementById('cbrExtraV4366'); if (el && el.firstElementChild) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {} }, 60);
 }
 function _cbPagaConV4366_(v, otro) {
     const l = _mxLineas[0]; if (!l || l.medio !== 'EFECTIVO' || _pmCongelado()) return;
@@ -6140,6 +6314,15 @@ function _telWaVAO_(t) {
     var d = String(t || '').replace(/\D/g, '');
     if (!d) return '';
     if (d.indexOf('00') === 0) d = d.slice(2);
+    if (_paisVAO() === 'CL') {   // V43.76: Chile = 56 + 9 + 8 dígitos (sin 0). Ej.: «9 8765 4321» → 56987654321
+        if (d.indexOf('569') === 0 && d.length === 11) return d;
+        if (d.indexOf('56') === 0 && d.length === 10) return '569' + d.slice(2);
+        if (d.charAt(0) === '0') d = d.slice(1);
+        if (d.length === 9 && d.charAt(0) === '9') return '56' + d;
+        if (d.length === 8) return '569' + d;
+        if (d.indexOf('54') === 0 || d.indexOf('56') === 0) return d;   // número de otro país ya completo
+        return d;
+    }
     if (d.indexOf('549') === 0 && d.length === 13) return d;
     if (d.indexOf('54') === 0 && d.length === 12) return '549' + d.slice(2);   // celular argentino sin el 9
     if (d.charAt(0) === '0') d = d.slice(1);
