@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Lo vendido · VAO POS</title>
 <style>
-/* reportes.html V14 (11/12/2026): mismo encabezado que las demás pantallas (🏠 Inicio + barra «Lo vendido»), un solo panel
+/* reportes.html V15: solo días con ventas en el detalle, promedio por día con ventas, contraste en modo oscuro.
+   reportes.html V14 (11/12/2026): mismo encabezado que las demás pantallas (🏠 Inicio + barra «Lo vendido»), un solo panel
    «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas, meses del año, método) y resultados con jerarquía (lo importante
    arriba y grande; el resto plegado ▼), al estilo de Copihue Reportes. Las cuentas son las mismas funciones de la V13. */
 .rp-panel { background: var(--papel); border-radius: var(--radio); box-shadow: var(--sombra); margin-bottom: 12px; overflow: hidden; border: 2px solid var(--grupo-fondo); }
@@ -54,7 +55,7 @@
 .rp-fiado { margin-top: 10px; background: #FFF8E1; border: 2px solid #F9A825; border-radius: 12px; padding: 9px 11px; font-size: .9rem; color: #5D4037; }
 .rp-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .rp-kpi { border-radius: var(--radio); padding: 13px 14px; box-shadow: var(--sombra); background: var(--papel); }
-.rp-kpi.fuerte { grid-column: 1 / -1; background: linear-gradient(135deg, var(--grupo-tinta), var(--grupo)); color: #fff; }
+.rp-kpi.fuerte { grid-column: 1 / -1; background: linear-gradient(135deg, #A33F00, #EF6C00); color: #fff; }   /* V15: colores fijos (con --grupo-tinta quedaba pálido en modo oscuro) */
 .rp-kpi.fuerte .rp-et { color: rgba(255,255,255,.85); }
 .rp-kpi .v { font-size: 1.75rem; font-weight: 900; line-height: 1.15; }
 .rp-kpi .d { font-size: .86rem; opacity: .85; }
@@ -113,6 +114,11 @@
 .tk-sub { font-weight:800; white-space:nowrap; }
 .tk-total { display:flex; justify-content:space-between; margin-top:10px; font-weight:900; font-size:1.1rem; color:var(--grupo-tinta); }
 .empty { text-align:center; padding:20px; opacity: .6; }
+@media (prefers-color-scheme: dark) {   /* V15: contraste con el celular en modo oscuro */
+  .rp-grande { color: #81C784; }
+  .rp-dinero { border-color: #66BB6A; }
+  .rp-kpi .v[style] { color: #FFB74D !important; }
+}
 </style>
 </head>
 <body>
@@ -125,7 +131,7 @@
 <div class="staging-badge">STAGING</div>
 <script src="vao-comun.js"></script>
 <script>
-const APP_VERSION = 14; // V14 (11/12/2026): encabezado común (🏠 Inicio + «Lo vendido»), panel único «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas S1–S5, meses del año para sumar, método) y resultados con jerarquía como Copihue Reportes; mismas cuentas que la V13 · V13: «← Volver» vuelve atrás al POS · V12: torta, barras y ranking · V9: medio real de cada pago · V8: caja del día del servidor
+const APP_VERSION = 15; // V15 (11/12/2026): el detalle lista solo los días con ventas (con «Todo el año» mostraba 365 días en $0); «Promedio por día» = por día con ventas; colores que se leen también con el celular en modo oscuro · V14 (11/12/2026): encabezado común (🏠 Inicio + «Lo vendido»), panel único «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas S1–S5, meses del año para sumar, método) y resultados con jerarquía como Copihue Reportes; mismas cuentas que la V13 · V13: «← Volver» vuelve atrás al POS · V12: torta, barras y ranking · V9: medio real de cada pago · V8: caja del día del servidor
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MESES_C = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const DIAS_SEM = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
@@ -329,6 +335,7 @@ function renderApp() {
 
     // --- resultados ---
     const nDias = diasSeleccionados.size, nOps = _contarOperaciones(ventasSel);
+    const diasConVenta = Array.from(new Set(ventasSel.map(v => v.fecha))).filter(ds => diasSeleccionados.has(ds)).sort();   // V15
     const g = { efectivo: 0, tarjeta: 0, transferencia: 0, otros: 0, fiado: 0 };
     Object.keys(totSel.metodos).forEach(m => { g[_grupoMedio(m)] += totSel.metodos[m]; });
     const cobrado = g.efectivo + g.tarjeta + g.transferencia + g.otros;
@@ -338,9 +345,9 @@ function renderApp() {
         '<div class="rp-linea"><span>🏦 Transferencia</span><b>' + fmt(g.transferencia) + '</b></div>' +
         (g.otros ? '<div class="rp-linea"><span>➕ Otros medios</span><b>' + fmt(g.otros) + '</b></div>' : '') +
         '<div class="rp-fiado">📒 <b>Fiado del período ' + fmt(g.fiado) + '</b> · no entra a caja hasta que lo pagan</div></div>';
-    const kpis = '<div class="rp-kpis"><div class="rp-kpi fuerte"><div class="rp-et">Ventas del período</div><div class="v">' + fmt(totSel.total) + '</div><div class="d">' + nOps + (nOps === 1 ? ' ticket' : ' tickets') + ' · ' + nDias + (nDias === 1 ? ' día' : ' días') + '</div></div>' +
+    const kpis = '<div class="rp-kpis"><div class="rp-kpi fuerte"><div class="rp-et">Ventas del período</div><div class="v">' + fmt(totSel.total) + '</div><div class="d">' + nOps + (nOps === 1 ? ' ticket' : ' tickets') + ' · ' + (nDias === 1 ? '1 día' : diasConVenta.length + (diasConVenta.length === 1 ? ' día' : ' días') + ' con ventas (de ' + nDias + ')') + '</div></div>' +
         '<div class="rp-kpi"><div class="rp-et">Ticket promedio</div><div class="v" style="color:var(--grupo-tinta)">' + fmt(nOps ? totSel.total / nOps : 0) + '</div></div>' +
-        '<div class="rp-kpi"><div class="rp-et">Promedio por día</div><div class="v" style="color:var(--grupo-tinta)">' + fmt(nDias ? totSel.total / nDias : 0) + '</div></div></div>';
+        '<div class="rp-kpi"><div class="rp-et">Promedio por día con ventas</div><div class="v" style="color:var(--grupo-tinta)">' + fmt(diasConVenta.length ? totSel.total / diasConVenta.length : 0) + '</div></div></div>';
     const caja = nDias === 1 ? '<div class="vao-tarjeta" id="cajaDiaV8"><div class="rp-et">🏦 Caja del día (servidor)</div><div class="empty" style="padding:8px;">Consultando…</div></div>' : '';
 
     const metodosOrd = Object.entries(totSel.metodos).sort((a, b) => b[1] - a[1]);
@@ -351,9 +358,10 @@ function renderApp() {
         return '<div class="prod-row"><div class="prod-header"><span class="prod-nombre">' + medal + ' ' + _esc(p.nombre.substring(0, 32)) + '</span><span class="prod-detalle">' + Math.round(p.qty) + ' u · ' + fmt(p.total) + '</span></div><div class="barra-bg"><div class="barra-fill" style="width:' + pct + '%"></div></div></div>'; }).join('') : '<div class="rp-vacio">Sin ventas en la selección</div>';
     _ticketsV3 = [];
     const diasOrd = Array.from(diasSeleccionados).sort();
-    const detalle = diasOrd.map(ds => {
+    const diasLista = diasOrd.length === 1 ? diasOrd : diasConVenta;   // V15: con varios días, solo los que tuvieron ventas
+    const detalle = diasLista.map(ds => {
         const vDia = filtrarVentas(todasVentas.filter(v => v.fecha === ds)), totDia = vDia.reduce((s, v) => s + (parseFloat(v.total) || 0), 0), [a, m, d] = ds.split('-');
-        return '<div class="dia-detalle"><div class="dia-det-header" onclick="toggleDetalle(this)"><span class="dia-det-fecha">📅 ' + parseInt(d) + ' de ' + MESES[parseInt(m) - 1] + (ds === hoyStr ? ' <small style="background:var(--grupo);color:#fff;border-radius:8px;padding:1px 6px;font-size:.7rem">HOY</small>' : '') + '</span><span class="dia-det-total">' + fmt(totDia) + '</span></div><div class="dia-det-body' + (diasOrd.length === 1 ? ' open' : '') + '">' +
+        return '<div class="dia-detalle"><div class="dia-det-header" onclick="toggleDetalle(this)"><span class="dia-det-fecha">📅 ' + parseInt(d) + ' de ' + MESES[parseInt(m) - 1] + (ds === hoyStr ? ' <small style="background:var(--grupo);color:#fff;border-radius:8px;padding:1px 6px;font-size:.7rem">HOY</small>' : '') + '</span><span class="dia-det-total">' + fmt(totDia) + '</span></div><div class="dia-det-body' + (diasLista.length === 1 ? ' open' : '') + '">' +
             (vDia.length ? _detalleItemsHTML(vDia) : '<div style="font-size:0.85rem;opacity:.6;padding:6px 0;">Sin ventas este día</div>') + '</div></div>';
     }).join('');
 
@@ -361,7 +369,7 @@ function renderApp() {
         _plegable('metodo', '💳 Por método de pago', '', Object.keys(totSel.metodos).length ? _tortaV12(metodosOrd, fmt(totSel.total), 'total') + metodosRows : '<div class="rp-vacio">Sin ventas en la selección</div>') +
         _plegable('barras', '📊 Ventas por día · ' + MESES[mesActual], '', _barrasDiasV12(porDia, diasEnMes) || '<div class="rp-vacio">Todavía no hay ventas este mes</div>') +
         _plegable('top', '🏆 Top productos', topSel.length ? topSel.length : '', tops) +
-        (diasOrd.length ? '<div class="rp-sub" style="margin-top:6px">📋 Ventas del período — ' + nDias + (nDias === 1 ? ' día' : ' días') + '</div>' + detalle : '') +
+        (diasOrd.length ? '<div class="rp-sub" style="margin-top:6px">📋 ' + (diasOrd.length === 1 ? 'Ventas del día' : 'Días con ventas — ' + diasConVenta.length + ' de ' + nDias) + '</div>' + (detalle || '<div class="rp-vacio">No hubo ventas en los días elegidos</div>') : '') +
         '<div style="height:30px"></div>';
     if (nDias === 1) cargarCajaDiaV8(diasOrd[0]);
 }
