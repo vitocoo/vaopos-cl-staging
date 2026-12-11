@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Lo vendido · VAO POS</title>
 <style>
+/* reportes.html V16: azul suave de «información» para el contenido (pedido de Victor: semáforo de tránsito, azul = información, «no tan fuerte»).
+   La barra de la rama (arriba) sigue naranja: indica que estás en Ventas. Solo esta página. */
+html[data-rama] { --grupo: #5C7FA3; --grupo-fondo: #EAF0F6; --grupo-tinta: #2F4B66; }
+@media (prefers-color-scheme: dark) { html[data-rama] { --grupo-fondo: #1E2A36; --grupo-tinta: #B3CDE6; } }
 /* reportes.html V15: solo días con ventas en el detalle, promedio por día con ventas, contraste en modo oscuro.
    reportes.html V14 (11/12/2026): mismo encabezado que las demás pantallas (🏠 Inicio + barra «Lo vendido»), un solo panel
    «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas, meses del año, método) y resultados con jerarquía (lo importante
@@ -55,7 +59,7 @@
 .rp-fiado { margin-top: 10px; background: #FFF8E1; border: 2px solid #F9A825; border-radius: 12px; padding: 9px 11px; font-size: .9rem; color: #5D4037; }
 .rp-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .rp-kpi { border-radius: var(--radio); padding: 13px 14px; box-shadow: var(--sombra); background: var(--papel); }
-.rp-kpi.fuerte { grid-column: 1 / -1; background: linear-gradient(135deg, #A33F00, #EF6C00); color: #fff; }   /* V15: colores fijos (con --grupo-tinta quedaba pálido en modo oscuro) */
+.rp-kpi.fuerte { grid-column: 1 / -1; background: linear-gradient(135deg, #3E5F80, #5C7FA3); color: #fff; }   /* V16: azul suave (V15: naranja fijo) */   /* V15: colores fijos (con --grupo-tinta quedaba pálido en modo oscuro) */
 .rp-kpi.fuerte .rp-et { color: rgba(255,255,255,.85); }
 .rp-kpi .v { font-size: 1.75rem; font-weight: 900; line-height: 1.15; }
 .rp-kpi .d { font-size: .86rem; opacity: .85; }
@@ -117,7 +121,7 @@
 @media (prefers-color-scheme: dark) {   /* V15: contraste con el celular en modo oscuro */
   .rp-grande { color: #81C784; }
   .rp-dinero { border-color: #66BB6A; }
-  .rp-kpi .v[style] { color: #FFB74D !important; }
+  .rp-kpi .v[style] { color: #B3CDE6 !important; }
 }
 </style>
 </head>
@@ -131,7 +135,7 @@
 <div class="staging-badge">STAGING</div>
 <script src="vao-comun.js"></script>
 <script>
-const APP_VERSION = 15; // V15 (11/12/2026): el detalle lista solo los días con ventas (con «Todo el año» mostraba 365 días en $0); «Promedio por día» = por día con ventas; colores que se leen también con el celular en modo oscuro · V14 (11/12/2026): encabezado común (🏠 Inicio + «Lo vendido»), panel único «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas S1–S5, meses del año para sumar, método) y resultados con jerarquía como Copihue Reportes; mismas cuentas que la V13 · V13: «← Volver» vuelve atrás al POS · V12: torta, barras y ranking · V9: medio real de cada pago · V8: caja del día del servidor
+const APP_VERSION = 16; // V16 (11/12/2026): contenido en azul suave de «información» (como las señales informativas de tránsito); la barra de arriba sigue naranja de Ventas · V15 (11/12/2026): el detalle lista solo los días con ventas (con «Todo el año» mostraba 365 días en $0); «Promedio por día» = por día con ventas; colores que se leen también con el celular en modo oscuro · V14 (11/12/2026): encabezado común (🏠 Inicio + «Lo vendido»), panel único «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas S1–S5, meses del año para sumar, método) y resultados con jerarquía como Copihue Reportes; mismas cuentas que la V13 · V13: «← Volver» vuelve atrás al POS · V12: torta, barras y ranking · V9: medio real de cada pago · V8: caja del día del servidor
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MESES_C = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const DIAS_SEM = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
