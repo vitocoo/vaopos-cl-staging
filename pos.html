@@ -1407,7 +1407,7 @@ body::before { content: 'SISTEMA DE PRUEBAS · STAGING'; flex: none; order: -1; 
 <div class="venta-wrap">
     <div class="venta-header">
         <span class="venta-titulo">🛒 Venta actual</span>
-        <button class="btn-limpiar" onclick="limpiarVenta()">🗑 Limpiar</button>
+        <button class="btn-limpiar" onclick="limpiarVenta()">↺ Comenzar de nuevo</button>
         <button type="button" class="btn-cerrar-carrito" onclick="toggleCarritoV438(false)" aria-label="Cerrar la venta actual">✕</button>
     </div>
     <nav class="pasos-v439 pasos-panel" aria-label="Etapas de la venta"><button type="button" data-paso="1" onclick="irPasoV4364(1)"><span class="n">1</span>Elegir</button><button type="button" data-paso="2" onclick="irPasoV4364(2)"><span class="n">2</span>Revisar</button><button type="button" data-paso="3" onclick="irPasoV4364(3)"><span class="n">3</span>Cobrar</button></nav>   <!-- V43.64: navegador (antes, texto fijo V43.9) -->
@@ -1827,7 +1827,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.82';   // V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.83';   // V43.83 · «↺ Comenzar de nuevo» (antes «🗑 Limpiar») a la vista: en el cartel «Venta en curso» del Inicio, en la franja «🛒 En la venta» y dentro del carrito; carrito de la barra verde con productos y gris vacío (pedido de Victor 11/12) · V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -2761,7 +2761,7 @@ function renderListaTodos(conservarVista) {
     _ordenClaveV4310 = enVenta.map(p => p.id).join(',');
     let html = '';
     if (enVenta.length) {
-        html += '<div class="cat-v4310 venta">🛒 En la venta · ' + enVenta.length + '</div>';
+        html += '<div class="cat-v4310 venta venta-v4383"><span>🛒 En la venta · ' + enVenta.length + '</span><button type="button" class="comenzar-v4383" onclick="event.stopPropagation();limpiarVenta()">↺ Comenzar de nuevo</button></div>';   // V43.83
         enVenta.forEach(p => { html += _filaProdV4310_(p, true); });
     }
     // Agrupar por categoría
@@ -3269,7 +3269,7 @@ function _iniGrillaV4374_(items) { return '<div class="ini-grid">' + items.map((
 function _inicioRenderV4374_() {
     const el = document.getElementById('inicioV4374'); if (!el || !document.body.classList.contains('inicio-on-v4374')) return;
     const n = (typeof ventaActual !== 'undefined' && ventaActual) ? ventaActual.length : 0, tot = (document.getElementById('totalMonto') || {}).textContent || '';
-    const franjaVta = n ? '<button type="button" class="ini-curso" onclick="_inicioVenderV4374_(false)"><span class="ic">🛒</span><span class="tx"><b>Venta en curso</b><small>' + n + (n === 1 ? ' producto' : ' productos') + ' · Total: ' + _escH(tot) + '</small></span><span class="go">Continuar »</span></button>' : '';
+    const franjaVta = n ? '<div role="button" tabindex="0" class="ini-curso" onclick="_inicioVenderV4374_(false)"><span class="ic">🛒</span><span class="tx"><b>Venta en curso</b><small>' + n + (n === 1 ? ' producto' : ' productos') + ' · Total: ' + _escH(tot) + '</small><button type="button" class="reini-v4383" onclick="event.stopPropagation();limpiarVenta()">↺ Comenzar de nuevo</button></span><span class="go">Continuar »</span></div>' : '';   // V43.83
     const pend = (typeof _pendienteV4380_ === 'function') ? _pendienteV4380_() : null;   // V43.80
     const franja = franjaVta + (pend ? '<button type="button" class="ini-curso ini-pend-v4380" onclick="_continuarPendienteV4380_()"><span class="ic">📝</span><span class="tx"><b>' + _escH(pend.tit) + '</b><small>' + (pend.det ? _escH(pend.det) : 'Lo que escribiste quedó guardado') + '</small></span><span class="go">Continuar »</span></button>' : '');
     const ramas = _iniRamasV4374_();
@@ -3639,7 +3639,7 @@ function limpiarVenta() {
         mostrarToast('🗑 Venta en curso descartada', 'rojo');
         return;
     }
-    if (ventaActual.length && !confirm('¿Limpiar la venta actual?')) return;
+    if (ventaActual.length && !confirm('¿Comenzar de nuevo?\n\nSe ' + (ventaActual.length === 1 ? 'quita el producto' : 'quitan los ' + ventaActual.length + ' productos') + ' de esta venta (no se cobró nada).')) return;   // V43.83 (antes «¿Limpiar la venta actual?»)
     ventaActual = [];
     _borrarBorrador('fiado'); // V22: limpiar también descarta el cliente del fiado escrito
     cbReset();   // V43.32: también lo cargado en el pago mixto y la deuda sumada
@@ -7502,6 +7502,14 @@ body.menu-abierto-v4362 .header .header-right > .hdr-menu-v4362 { background: #f
     body .total-bar .pasos-barra { flex: 0 0 calc(100% + 24px); order: -1; margin: -3px -12px 4px; padding: 5px 10px 6px; border-bottom: 1px solid #E0E0E0; }
     body .venta-wrap .pasos-panel { display: none; }   /* en Revisar se usa la de abajo: el navegador queda siempre en el mismo lugar */
 }
+/* ===== V43.83: «Comenzar de nuevo» + carrito verde/gris ===== */
+.venta-v4383 { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.comenzar-v4383 { border:1.5px solid #2E7D32; background:#fff; color:#1B5E20; border-radius:999px; padding:5px 12px; font:inherit; font-size:.8rem; font-weight:800; letter-spacing:0; text-transform:none; cursor:pointer; white-space:nowrap; }
+.reini-v4383 { display:inline-block; margin-top:6px; border:0; background:none; padding:4px 0; font:inherit; font-size:.88rem; font-weight:800; color:#37474F; text-decoration:underline; cursor:pointer; }
+body:not(.hay-venta) .btn-carrito { background:rgba(255,255,255,.12) !important; opacity:.7; }
+body:not(.hay-venta) .btn-carrito b { display:none; }
+body.hay-venta .btn-carrito { background:#2E7D32 !important; box-shadow:0 0 0 2px rgba(255,255,255,.55); opacity:1; }
+body.hay-venta .btn-carrito b { background:#fff !important; color:#1B5E20 !important; }
 </style>
 
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
