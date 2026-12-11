@@ -6,7 +6,8 @@
 <title>Stock · VAO POS</title>
 <link rel="stylesheet" href="vao-comun.css">
 <style>
-/* stock.html v1.6 (11/12/2026): buscador ancho con 🔍 en su propia línea, filtros en una fila, los tres recuadros filtran al tocarlos.
+/* stock.html v1.7 (11/12/2026): el recuadro «Críticos» cuenta también los amarillos (4 a 7 días); así Sin stock + Críticos + En orden = total.
+   stock.html v1.6 (11/12/2026): buscador ancho con 🔍 en su propia línea, filtros en una fila, los tres recuadros filtran al tocarlos.
    Colores del semáforo como antes: rojo sin stock · amarillo crítico · verde en orden. Misma lógica. */
 .stock-toolbar .st-buscar { position: relative; flex: 1 1 100%; }
 .stock-toolbar .st-buscar input { width: 100%; min-height: 50px; font-size: 1.05rem; padding-left: 40px; border-radius: 14px; }
@@ -316,7 +317,7 @@ function _render_() {
 
 function _renderResumen_() {
   const sinStock  = _productos.filter(p => p.stock === 0).length;
-  const criticos  = _productos.filter(p => _clasificar_(p) === 'rojo' && p.stock > 0).length;
+  const criticos  = _productos.filter(p => _clasificar_(p) !== 'verde' && p.stock > 0).length;   // v1.7: rojos Y amarillos con stock (lo mismo que muestra el filtro «Críticos»; antes no contaba los amarillos)
   const ok        = _productos.filter(p => _clasificar_(p) === 'verde').length;
   document.getElementById('cntSinStock').textContent  = sinStock;
   document.getElementById('cntCriticos').textContent  = criticos;
@@ -407,7 +408,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 </main>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'stock', nombre: 'Stock', version: '2' };
+window.VAO_PAGINA = { id: 'stock', nombre: 'Stock', version: '3' };
 </script>
 <script src="vao-version.js"></script>
 </body>
