@@ -1,236 +1,161 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-AR">
 <head>
-<link rel="icon" type="image/png" href="favicon-48.png"><!-- logo nuevo VAO -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>[STAGING] SmartPOS · VAO Sistemas · Reportes</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EF6C00">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vao-comun.css">
+<title>[STAGING] Lo vendido · VAO POS</title>
 <style>
-:root {
-    --oliva:       #1E88E5;
-    --oliva-dark:  #0D47A1;
-    --oliva-deep:  #0A2472;
-    --oliva-light: #E3F2FD;
-    --naranja:     #FF8C00;
-    --naranja-dark:#E65100;
-    --arena:       #F5F7FA;
-    --arena-dark:  #E8ECF0;
-    --blanco:      #FFFFFF;
-    --gris:        #607080;
-    --texto:       #111827;
-    --rojo:        #D32F2F;
-}
-* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
-body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--texto); min-height:100dvh; }
-
-.header {
-    background:linear-gradient(135deg,var(--oliva-deep),var(--oliva-dark),var(--oliva));
-    padding:12px 16px; display:flex; align-items:center; gap:12px;
-    box-shadow:0 2px 12px rgba(13,71,161,0.35); position:sticky; top:0; z-index:100;
-}
-.header-logo { width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.3); background:var(--arena); }
-.header-titulo { font-family:'Playfair Display',serif; color:white; font-size:1rem; font-weight:900; line-height:1.1; }
-.header-sub { color:rgba(255,255,255,0.7); font-size:0.65rem; letter-spacing:2px; text-transform:uppercase; }
-.btn-volver { margin-left:auto; background:rgba(255,255,255,0.15); border:none; color:white; border-radius:20px; padding:6px 14px; font-size:0.78rem; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; display:inline-flex; align-items:center; }
-
-.loading { text-align:center; padding:60px 20px; color:var(--gris); }
-.spinner { width:36px; height:36px; border:3px solid var(--oliva-light); border-top-color:var(--oliva); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 12px; }
-@keyframes spin { to { transform:rotate(360deg); } }
-
-.seccion { padding:14px 14px 0; }
-.seccion-titulo { font-size:0.72rem; font-weight:700; color:var(--gris); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:10px; }
-
-.mes-nav { display:flex; align-items:center; justify-content:space-between; background:white; border-radius:14px; padding:10px 14px; border:1px solid var(--arena-dark); margin-bottom:14px; }
-.mes-nombre { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:var(--oliva-dark); }
-.btn-mes { width:32px; height:32px; border:none; border-radius:50%; background:var(--oliva-light); color:var(--oliva-dark); font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:900; }
-
-.filtros-metodo { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
-.chip-metodo { padding:5px 12px; border:2px solid var(--arena-dark); border-radius:20px; background:white; font-size:0.75rem; font-weight:700; cursor:pointer; color:var(--gris); font-family:inherit; transition:all 0.15s; white-space:nowrap; }
-.chip-metodo.activo { background:var(--oliva-dark); border-color:var(--oliva-dark); color:white; }
-
-.calendario { background:white; border-radius:16px; border:1px solid var(--arena-dark); overflow:hidden; margin-bottom:14px; }
-.cal-semanas { display:grid; grid-template-columns:repeat(7,1fr); border-bottom:1px solid var(--arena-dark); }
-.cal-dia-nombre { text-align:center; padding:6px 2px; font-size:0.65rem; font-weight:700; color:var(--gris); text-transform:uppercase; }
-.cal-dias { display:grid; grid-template-columns:repeat(7,1fr); }
-.cal-dia { border:1px solid transparent; border-radius:10px; margin:3px; padding:5px 2px; text-align:center; cursor:pointer; transition:all 0.15s; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:1px; }
-.cal-dia.vacio { cursor:default; }
-.cal-dia.seleccionado { background:var(--oliva-dark) !important; border-color:var(--oliva-deep) !important; }
-.cal-dia.seleccionado .dia-num { color:white !important; background:transparent !important; }
-.cal-dia.seleccionado .dia-monto { color:rgba(255,255,255,0.85) !important; }
-.cal-dia.tiene-ventas { background:var(--oliva-light); border-color:var(--arena-dark); }
-.cal-dia.hoy .dia-num { background:var(--naranja); color:white; border-radius:50%; width:22px; height:22px; display:flex; align-items:center; justify-content:center; }
-.cal-dia:not(.vacio):not(.seleccionado):active { transform:scale(0.93); }
-.dia-num { font-size:0.82rem; font-weight:700; color:var(--texto); line-height:1; }
-.dia-monto { font-size:0.58rem; font-weight:700; color:var(--oliva-dark); line-height:1; }
-.dia-punto { width:5px; height:5px; border-radius:50%; background:var(--naranja); margin-top:1px; }
-
-.acciones-cal { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
-.btn-accion { flex:1; min-width:calc(50% - 3px); padding:7px; border:1px solid var(--arena-dark); border-radius:10px; background:white; font-size:0.72rem; font-weight:700; cursor:pointer; color:var(--gris); font-family:inherit; }
-.btn-accion:active { background:var(--oliva-light); }
-
-.resumen-seleccion { background:linear-gradient(135deg,var(--oliva-deep),var(--oliva)); border-radius:16px; padding:16px; margin-bottom:14px; color:white; }
-.res-total { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:900; line-height:1; }
-.res-label { font-size:0.72rem; opacity:0.75; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
-.res-dias { font-size:0.82rem; opacity:0.85; margin-top:6px; }
-
-.tarjeta { background:white; border-radius:14px; border:1px solid var(--arena-dark); padding:14px; margin-bottom:10px; }
-.tarjeta-titulo { font-size:0.72rem; font-weight:700; color:var(--gris); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
-
-.metodo-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--arena); }
+/* reportes.html V14 (11/12/2026): mismo encabezado que las demás pantallas (🏠 Inicio + barra «Lo vendido»), un solo panel
+   «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas, meses del año, método) y resultados con jerarquía (lo importante
+   arriba y grande; el resto plegado ▼), al estilo de Copihue Reportes. Las cuentas son las mismas funciones de la V13. */
+.rp-panel { background: var(--papel); border-radius: var(--radio); box-shadow: var(--sombra); margin-bottom: 12px; overflow: hidden; border: 2px solid var(--grupo-fondo); }
+.rp-panel-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--grupo); color: #fff; padding: 10px 14px; }
+.rp-panel-cab b { font-size: .95rem; letter-spacing: .5px; }
+.rp-limpiar { border: 0; border-radius: 10px; background: rgba(255,255,255,.22); color: #fff; font: 800 .85rem inherit; padding: 7px 12px; cursor: pointer; }
+.rp-panel-cuerpo { padding: 12px; }
+.rp-hoy { width: 100%; border: 0; border-radius: 14px; background: var(--grupo); color: #fff; font: 900 1.02rem inherit; padding: 13px; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+.rp-hoy.activo { outline: 3px solid var(--grupo-fondo); }
+.rp-mes { display: flex; align-items: center; justify-content: space-between; background: var(--grupo-fondo); border-radius: 14px; padding: 8px 10px; margin: 10px 0; }
+.rp-mes b { font-size: 1.15rem; color: var(--grupo-tinta); }
+.rp-mes button { width: 42px; height: 42px; border: 0; border-radius: 50%; background: var(--grupo); color: #fff; font: 900 1.3rem inherit; cursor: pointer; }
+.rp-cal { border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+.rp-cal-sem { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--grupo); color: #fff; }
+.rp-cal-sem div { text-align: center; font: 800 .68rem inherit; padding: 6px 0; text-transform: uppercase; }
+.rp-cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 3px; }
+.rp-dia { min-height: 50px; border: 1px solid var(--borde); border-radius: 9px; background: var(--papel); padding: 3px 1px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; font: inherit; color: var(--texto); }
+.rp-dia.vacio { border-color: transparent; background: none; cursor: default; }
+.rp-dia .n { font-weight: 900; font-size: .88rem; line-height: 1.1; }
+.rp-dia .m { font-weight: 800; font-size: .58rem; color: var(--grupo-tinta); line-height: 1.1; white-space: nowrap; }
+.rp-dia .p { width: 5px; height: 5px; border-radius: 50%; background: var(--grupo); }
+.rp-dia.ventas { background: var(--grupo-fondo); }
+.rp-dia.hoy { box-shadow: inset 0 0 0 2px var(--grupo); }
+.rp-dia.sel { background: var(--grupo); border-color: var(--grupo); color: #fff; }
+.rp-dia.sel .m { color: #fff; } .rp-dia.sel .p { background: #fff; }
+.rp-sub { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font: 800 .72rem inherit; letter-spacing: 1.2px; text-transform: uppercase; color: var(--suave, #607D8B); }
+.rp-sub::before { content: ''; width: 4px; height: 16px; border-radius: 2px; background: var(--grupo); }
+.rp-sub .der { margin-left: auto; }
+.rp-fila { display: flex; gap: 6px; flex-wrap: wrap; }
+.rp-chip { flex: 1 0 auto; min-width: 54px; min-height: 42px; border: 2px solid var(--grupo-fondo); border-radius: 12px; background: var(--papel); color: var(--grupo-tinta); font: 800 .88rem inherit; padding: 6px 10px; cursor: pointer; }
+.rp-chip.activo { background: var(--grupo); border-color: var(--grupo); color: #fff; }
+.rp-chip.parcial { border-color: var(--grupo); }
+.rp-chip:disabled { opacity: .4; cursor: default; }
+.rp-meses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rp-metodos .rp-chip { flex: 0 1 auto; border-radius: 999px; }
+/* resultados */
+.rp-dinero { background: var(--papel); border: 2px solid #2E7D32; border-radius: var(--radio); padding: 14px; margin-bottom: 12px; box-shadow: var(--sombra); }
+.rp-et { font: 800 .74rem inherit; letter-spacing: 1px; text-transform: uppercase; color: var(--suave, #607D8B); }
+.rp-grande { font-size: 2.1rem; font-weight: 900; color: #1B5E20; line-height: 1.1; margin: 2px 0 8px; }
+.rp-linea { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: .98rem; }
+.rp-linea b { font-weight: 900; }
+.rp-fiado { margin-top: 10px; background: #FFF8E1; border: 2px solid #F9A825; border-radius: 12px; padding: 9px 11px; font-size: .9rem; color: #5D4037; }
+.rp-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.rp-kpi { border-radius: var(--radio); padding: 13px 14px; box-shadow: var(--sombra); background: var(--papel); }
+.rp-kpi.fuerte { grid-column: 1 / -1; background: linear-gradient(135deg, var(--grupo-tinta), var(--grupo)); color: #fff; }
+.rp-kpi.fuerte .rp-et { color: rgba(255,255,255,.85); }
+.rp-kpi .v { font-size: 1.75rem; font-weight: 900; line-height: 1.15; }
+.rp-kpi .d { font-size: .86rem; opacity: .85; }
+.rp-pleg { background: var(--papel); border: 2px solid var(--grupo-fondo); border-radius: var(--radio); margin-bottom: 10px; overflow: hidden; }
+.rp-pleg > button { width: 100%; border: 0; background: none; padding: 13px 14px; font: 800 1rem inherit; color: var(--texto); cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left; }
+.rp-pleg > button .fl { color: var(--grupo); width: 14px; }
+.rp-pleg > button .der { margin-left: auto; font-weight: 900; color: var(--grupo-tinta); }
+.rp-pleg .cuerpo { padding: 0 14px 12px; display: none; }
+.rp-pleg.abierto .cuerpo { display: block; }
+.rp-vacio { text-align: center; color: var(--suave, #90A4AE); padding: 14px 6px; }
+/* piezas que vienen de la V13 (torta, barras, filas, tickets) con los colores de la rama */
+.metodo-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--borde); }
 .metodo-row:last-child { border-bottom:none; }
-.metodo-nombre { font-size:0.85rem; color:var(--gris); }
-.metodo-monto { font-weight:900; color:var(--oliva-dark); font-size:0.9rem; }
-.metodo-pct { font-size:0.72rem; color:var(--gris); background:var(--oliva-light); padding:2px 6px; border-radius:10px; margin-left:6px; }
-
+.metodo-nombre { font-size:0.9rem; }
+.metodo-monto { font-weight:900; font-size:0.95rem; }
+.metodo-pct { font-size:0.75rem; background:var(--grupo-fondo); color: var(--grupo-tinta); padding:2px 6px; border-radius:10px; margin-left:6px; }
 .prod-row { margin-bottom:10px; }
-.prod-header { display:flex; justify-content:space-between; margin-bottom:3px; }
-.prod-nombre { font-size:0.8rem; font-weight:700; color:var(--texto); }
-.prod-detalle { font-size:0.75rem; color:var(--gris); }
-.barra-bg { background:var(--oliva-light); border-radius:20px; height:12px; }   /* V12: barras más gruesas */
-.barra-fill { background:linear-gradient(90deg,var(--oliva-dark),var(--naranja)); border-radius:20px; height:12px; transition:width 0.4s; }
-/* V12: gráficos */
+.prod-header { display:flex; justify-content:space-between; gap: 8px; margin-bottom:3px; }
+.prod-nombre { font-size:0.86rem; font-weight:800; }
+.prod-detalle { font-size:0.8rem; white-space: nowrap; }
+.barra-bg { background:var(--grupo-fondo); border-radius:20px; height:12px; }
+.barra-fill { background:var(--grupo); border-radius:20px; height:12px; }
 .torta-v12 { display:flex; align-items:center; gap:14px; margin:2px 0 10px; }
-.torta-v12 svg { width:130px; height:130px; flex:0 0 130px; transform:none; }
-.torta-num { font-size:4.4px; font-weight:900; fill:var(--texto); } .torta-sub { font-size:3px; fill:var(--gris); }
-.torta-ref { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; font-size:.8rem; }
-.torta-ref div { display:flex; align-items:center; gap:6px; } .torta-ref span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--gris); }
+.torta-v12 svg { width:120px; height:120px; flex:0 0 120px; }
+.torta-num { font-size:4.4px; font-weight:900; fill:currentColor; } .torta-sub { font-size:3px; fill:currentColor; opacity: .7; }
+.torta-ref { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; font-size:.85rem; }
+.torta-ref div { display:flex; align-items:center; gap:6px; } .torta-ref span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .torta-ref i, .punto-v12 { display:inline-block; width:10px; height:10px; border-radius:3px; flex:0 0 10px; margin-right:6px; vertical-align:-1px; }
 .barras-v12 { display:flex; align-items:flex-end; gap:2px; height:120px; padding-top:4px; }
 .bar-v12 { flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; border:0; background:none; padding:0; cursor:pointer; }
-.bar-v12 span { display:block; background:var(--oliva); border-radius:3px 3px 0 0; min-height:0; }
-.bar-v12.sel span { background:var(--naranja); }
-.bar-v12 small { font-size:.55rem; color:var(--gris); height:12px; line-height:12px; text-align:center; }
-.barras-ayuda { font-size:.75rem; color:var(--gris); margin-top:6px; }
-
-.dia-detalle { background:white; border-radius:12px; border:1px solid var(--arena-dark); margin-bottom:8px; overflow:hidden; }
-.dia-det-header { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--arena); cursor:pointer; }
-.dia-det-fecha { font-weight:700; font-size:0.88rem; color:var(--texto); }
-.dia-det-total { font-weight:900; color:var(--oliva-dark); font-size:0.9rem; }
-.dia-det-body { padding:8px 12px; display:none; border-top:1px solid var(--arena-dark); }
+.bar-v12 span { display:block; background:var(--grupo); opacity: .55; border-radius:3px 3px 0 0; min-height:0; }
+.bar-v12.sel span { opacity: 1; }
+.bar-v12 small { font-size:.58rem; height:12px; line-height:12px; text-align:center; }
+.barras-ayuda { font-size:.8rem; margin-top:6px; }
+.dia-detalle { border:1px solid var(--borde); border-radius:12px; margin-bottom:8px; overflow:hidden; }
+.dia-det-header { display:flex; justify-content:space-between; align-items:center; padding:11px 12px; background:var(--grupo-fondo); cursor:pointer; }
+.dia-det-fecha { font-weight:800; font-size:0.95rem; }
+.dia-det-total { font-weight:900; color:var(--grupo-tinta); font-size:0.98rem; }
+.dia-det-body { padding:8px 12px; display:none; }
 .dia-det-body.open { display:block; }
-.venta-item { display:flex; justify-content:space-between; padding:4px 0; font-size:0.8rem; border-bottom:1px solid var(--arena); color:var(--gris); }
+.venta-item { display:flex; justify-content:space-between; gap: 8px; padding:6px 0; font-size:0.86rem; border-bottom:1px solid var(--borde); }
 .venta-item:last-child { border-bottom:none; }
-.empty { text-align:center; padding:30px 20px; color:#bbb; }
-/* V3: tickets agrupados por VentaId */
-.venta-ticket { cursor:pointer; color:var(--texto); }
-.venta-ticket .tk-meta { color:var(--gris); }
-.venta-ticket .tk-ver { color:var(--oliva); font-weight:700; margin-left:6px; }
-.venta-suelta .tk-sin { font-size:0.68rem; color:#999; margin-left:4px; }
+.venta-ticket { cursor:pointer; }
+.venta-ticket .tk-meta { opacity: .7; }
+.venta-ticket .tk-ver { color:var(--grupo-tinta); font-weight:800; margin-left:6px; }
+.venta-suelta .tk-sin { font-size:0.7rem; opacity: .6; margin-left:4px; }
 .tk-bg { position:fixed; inset:0; background:rgba(17,24,39,0.55); z-index:2000; display:flex; align-items:center; justify-content:center; padding:16px; }
-.tk-sheet { background:white; border-radius:16px; width:100%; max-width:420px; max-height:85dvh; overflow-y:auto; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.25); }
+.tk-sheet { background:var(--papel); color: var(--texto); border-radius:16px; width:100%; max-width:420px; max-height:85dvh; overflow-y:auto; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,0.25); }
 .tk-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px; }
-.tk-titulo { font-weight:900; font-size:1rem; color:var(--oliva-dark); }
-.tk-id { font-size:0.7rem; color:var(--gris); word-break:break-all; margin-top:2px; }
-.tk-cerrar { border:none; background:var(--arena); border-radius:50%; width:32px; height:32px; font-size:1rem; cursor:pointer; flex-shrink:0; }
-.tk-dato { font-size:0.8rem; color:var(--gris); margin-bottom:4px; }
-.tk-fila { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--arena); font-size:0.85rem; }
-.tk-prod { color:var(--texto); }
-.tk-unit { font-size:0.72rem; color:var(--gris); }
-.tk-sub { font-weight:700; white-space:nowrap; }
-.tk-total { display:flex; justify-content:space-between; margin-top:10px; font-weight:900; font-size:1.05rem; color:var(--oliva-dark); }
-.pb { padding-bottom:30px; }
+.tk-titulo { font-weight:900; font-size:1.05rem; color:var(--grupo-tinta); }
+.tk-id { font-size:0.72rem; opacity: .7; word-break:break-all; margin-top:2px; }
+.tk-cerrar { border:none; background:var(--grupo-fondo); color: var(--grupo-tinta); border-radius:50%; width:40px; height:40px; font-size:1rem; cursor:pointer; flex-shrink:0; }
+.tk-dato { font-size:0.85rem; opacity: .85; margin-bottom:4px; }
+.tk-fila { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px solid var(--borde); font-size:0.9rem; }
+.tk-unit { font-size:0.75rem; opacity: .7; }
+.tk-sub { font-weight:800; white-space:nowrap; }
+.tk-total { display:flex; justify-content:space-between; margin-top:10px; font-weight:900; font-size:1.1rem; color:var(--grupo-tinta); }
+.empty { text-align:center; padding:20px; opacity: .6; }
 </style>
 </head>
 <body>
-<!-- STAGING-ONLY:INICIO -->
-<style>
-@keyframes vaoStgPulso {
-    0%, 94%, 100% { transform: scale(1); }
-    96% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255,120,0,.35); }
-    98% { transform: scale(1); }
-}
-#vaoStagingBadge { animation: vaoStgPulso 30s ease-in-out infinite; transform-origin: left bottom; }
-@media (prefers-reduced-motion: reduce) { #vaoStagingBadge { animation: none; } }
-</style>
-<div id="vaoStagingBadge" style="position:fixed;left:6px;bottom:6px;z-index:99999;padding:3px 8px;border-radius:10px;background:rgba(255,120,0,0.88);color:#fff;font:600 11px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25);">🧪 STAGING · sistema de pruebas</div>
-<!-- STAGING-ONLY:FIN -->
-
-<div class="header">
-    <img src="logo_oscuro.png" alt="VAO Sistemas" style="height:30px;width:auto;flex-shrink:0;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.35));">
-    <div>
-        <div class="header-titulo">SmartPOS</div>
-        <div class="header-sub" id="headerSub">Reportes</div>
-    </div>
-    <a href="pos.html?p=" class="btn-volver" id="btnVolverPos">← Volver</a>
-</div>
-
-<div id="appContent">
-    <div class="loading"><div class="spinner"></div><div>Cargando ventas...</div></div>
-</div>
-
+<header id="vaoCabecera"></header>
+<div id="vaoBloqueo" class="oculto"></div>
+<main class="vao oculto" id="vaoContenido">
+  <div id="vaoAviso" class="oculto"></div>
+  <div id="appContent"></div>
+</main>
+<div class="staging-badge">STAGING</div>
+<script src="vao-comun.js"></script>
 <script>
-const APP_VERSION = 13; // V13 (v046.7): «← Volver» vuelve atrás al POS (sin recargarlo) cuando se vino del POS · V12: 🥧 torta por medio de pago, 📊 barras de ventas por día (tocá una barra para elegir el día) y ranking con barras más gruesas · V10: aviso si la carga tarda, reintentar y mensaje claro cuando todavía no hay ventas · V9 (servidor v045.4): ventas del cobro avanzado con su medio real (getVentas.pagosPorVenta): totales por medio, filtro y ticket con cada pago. V8: con un día elegido, 🏦 Caja del día por medio según el servidor (separa el cobro mixto en cada medio e incluye cobros de fiados)
-const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-// Paso 11: reportes.html no tenía prefijo ni token propios — por eso
-// getVentas se llamaba sin prefijo y siempre traía las ventas de "NE"
-// (el default del backend). Se usa exactamente el mismo esquema que ya
-// usa pos.html: ?p=XX en la URL + el token que pos.html ya guardó en
-// localStorage al loguearse (vao_token_XX) — no se crea otro sistema de
-// sesión nuevo.
-const PREFIJO = (new URLSearchParams(window.location.search).get('p') || '').toUpperCase();
-const TOKEN_KEY = 'vao_token_' + PREFIJO;
-function _tokenActual() { return localStorage.getItem(TOKEN_KEY) || ''; }
-// V2: fecha AAAA-MM-DD en hora LOCAL del navegador (toISOString() usa UTC y,
-// en Argentina, desde las 21:00 devolvía el día siguiente).
-function _fechaLocalISO(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-}
-document.addEventListener('DOMContentLoaded', function () {
-    var btnVolver = document.getElementById('btnVolverPos');
-    if (btnVolver) btnVolver.href = 'pos.html?p=' + PREFIJO;
-    // V13 (v046.7): si esta pantalla se abrió desde el POS, «volver» hace «atrás»: el navegador muestra el POS tal como estaba
-    // (carrito incluido) y el POS solo confirma con el servidor. Si se llegó de otro lado, el enlace funciona como siempre.
-    if (btnVolver) btnVolver.addEventListener('click', function (e) {
-        try {
-            if (!document.referrer || history.length < 2) return;
-            var r = new URL(document.referrer);
-            if (r.origin !== location.origin || !/\/pos\.html$/.test(r.pathname) || (r.searchParams.get('p') || '').toUpperCase() !== PREFIJO) return;
-            e.preventDefault(); history.back();
-        } catch (x) {}
-    });
-    var headerSub = document.getElementById('headerSub');
-    if (headerSub) headerSub.textContent = 'Reportes · V' + APP_VERSION;
-});
+const APP_VERSION = 14; // V14 (11/12/2026): encabezado común (🏠 Inicio + «Lo vendido»), panel único «📋 Seleccioná tu informe» (Hoy, mes, calendario, semanas S1–S5, meses del año para sumar, método) y resultados con jerarquía como Copihue Reportes; mismas cuentas que la V13 · V13: «← Volver» vuelve atrás al POS · V12: torta, barras y ranking · V9: medio real de cada pago · V8: caja del día del servidor
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MESES_C = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const DIAS_SEM = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const DIAS_LARGO = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function _fechaLocalISO(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const _ds = (a, m, d) => a + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
 
 let todasVentas = [];
-let pagosPorVenta = {};   // V9: detalle de PAGOS por VentaId (solo ventas del cobro avanzado; las viejas no lo tienen)
+let pagosPorVenta = {};
 let mesActual = new Date().getMonth();
 let anioActual = new Date().getFullYear();
 let diasSeleccionados = new Set();
 let metodosActivos = new Set(['TODOS']);
+const _abiertosV14 = new Set();   // qué plegables quedan abiertos entre redibujos
 
 async function init() {
-    if (!PREFIJO || !_tokenActual()) {
-        document.getElementById('appContent').innerHTML =
-            '<div class="loading" style="color:var(--rojo);">❌ Sesión no encontrada. Volvé a entrar desde el POS.</div>';
-        return;
-    }
-    // V10 (v045.5): si tarda, se avisa (la planilla puede demorar con muchas ventas); nunca queda una pantalla quieta sin explicación.
-    const _lento = setTimeout(() => { const l = document.querySelector('#appContent .loading div:last-child'); if (l) l.textContent = 'Cargando ventas… la planilla está tardando, esperá unos segundos más.'; }, 6000);
-    try {
-        const url = API_URL + '?action=getVentas&prefijo=' + PREFIJO + '&data=' + encodeURIComponent(JSON.stringify({ token: _tokenActual() }));
-        const r = await fetch(url, { redirect:'follow' });
-        const data = await r.json();
-        clearTimeout(_lento);
-        if (data.error) {
-            document.getElementById('appContent').innerHTML =
-                '<div class="loading" style="color:var(--rojo);">❌ ' + data.error + '</div>';
-            return;
-        }
-        todasVentas = data.ventas || [];
-        pagosPorVenta = data.pagosPorVenta || {};
-        diasSeleccionados.add(_fechaLocalISO(new Date()));
-        renderApp();
-        if (!todasVentas.length) document.getElementById('appContent').insertAdjacentHTML('afterbegin',
-            '<div style="margin:12px;padding:12px;border-radius:12px;background:#e3f2fd;color:#0d47a1;font-weight:700;">📭 Todavía no hay ventas registradas. Cuando cobres desde el POS van a aparecer acá.</div>');
-    } catch(e) {
-        clearTimeout(_lento);
-        document.getElementById('appContent').innerHTML =
-            '<div class="loading" style="color:var(--rojo);">❌ No se pudieron cargar las ventas. Verificá la conexión.<br><button onclick="location.reload()" style="margin-top:10px;padding:8px 16px;border:none;border-radius:10px;background:#1565c0;color:#fff;font-weight:800;">Reintentar</button></div>';
-    }
+    const ok = await VAO.iniciar({ titulo: 'Lo vendido', icono: '📊', grupo: 'P1' });
+    if (!ok) return;
+    const ap = document.getElementById('appContent');
+    ap.innerHTML = VAO.cargando('Cargando ventas…');
+    const _lento = setTimeout(() => { const l = ap.querySelector('p'); if (l) l.textContent = 'Cargando ventas… la planilla está tardando, esperá unos segundos más.'; }, 6000);
+    let data;
+    try { data = await VAO.api('getVentas', {}); }
+    catch (e) { clearTimeout(_lento); ap.innerHTML = '<div class="vao-tarjeta vao-centro"><div class="vao-grande">📡</div><p>No se pudieron cargar las ventas. Verificá la conexión.</p><button class="vao-btn primario" onclick="location.reload()">Reintentar</button></div>'; return; }
+    clearTimeout(_lento);
+    if (!data || data.error) { ap.innerHTML = '<div class="vao-tarjeta vao-centro"><p>❌ ' + _esc((data && data.error) || 'Error') + '</p></div>'; return; }
+    todasVentas = data.ventas || [];
+    pagosPorVenta = data.pagosPorVenta || {};
+    diasSeleccionados.add(_fechaLocalISO(new Date()));
+    renderApp();
 }
 
 function getMetodosDisponibles() {
@@ -334,152 +259,134 @@ function _barrasDiasV12(porDia, diasEnMes) {
     return h + '</div><div class="barras-ayuda">Mejor día: <b>' + (() => { let bd = '', bt = -1; Object.keys(porDia).forEach(k => { if (porDia[k].total > bt) { bt = porDia[k].total; bd = k; } }); return bd ? parseInt(bd.split('-')[2]) + ' (' + fmt(bt) + ')' : '—'; })() + '</b> · Tocá una barra para elegir ese día.</div>';
 }
 
+
+
+// ========== V14: armado de la pantalla ==========
+function _semanasDelMes() {   // filas del calendario (domingo a sábado) con los días de este mes
+    const primer = new Date(anioActual, mesActual, 1).getDay(), n = new Date(anioActual, mesActual + 1, 0).getDate(), sem = [];
+    for (let d = 1; d <= n; d++) { const k = Math.floor((primer + d - 1) / 7); (sem[k] = sem[k] || []).push(_ds(anioActual, mesActual, d)); }
+    return sem;
+}
+function _diasDeMes(a, m) { const n = new Date(a, m + 1, 0).getDate(), r = []; for (let d = 1; d <= n; d++) r.push(_ds(a, m, d)); return r; }
+function _estado(lista) { const k = lista.filter(d => diasSeleccionados.has(d)).length; return k === 0 ? '' : (k === lista.length ? ' activo' : ' parcial'); }
+function _alternar(lista) { const todos = lista.every(d => diasSeleccionados.has(d)); lista.forEach(d => todos ? diasSeleccionados.delete(d) : diasSeleccionados.add(d)); renderApp(); }
+function selSemanaN(k) { _alternar(_semanasDelMes()[k] || []); }
+function selMesV14() { _alternar(_diasDeMes(anioActual, mesActual)); }
+function selMesDelAnio(m) { _alternar(_diasDeMes(anioActual, m)); }
+function selAnio() { let t = []; for (let m = 0; m < 12; m++) t = t.concat(_diasDeMes(anioActual, m)); _alternar(t); }
+function irHoy() { const h = new Date(); mesActual = h.getMonth(); anioActual = h.getFullYear(); diasSeleccionados.clear(); diasSeleccionados.add(_fechaLocalISO(h)); renderApp(); }
+function limpiarV14() { metodosActivos.clear(); metodosActivos.add('TODOS'); irHoy(); }
+function plegarV14(id) { _abiertosV14.has(id) ? _abiertosV14.delete(id) : _abiertosV14.add(id); const el = document.getElementById('pl_' + id); if (el) el.classList.toggle('abierto', _abiertosV14.has(id)); }
+function _plegable(id, titulo, der, cuerpo) {
+    return '<div class="rp-pleg' + (_abiertosV14.has(id) ? ' abierto' : '') + '" id="pl_' + id + '"><button type="button" onclick="plegarV14(\'' + id + '\')"><span class="fl">' + (_abiertosV14.has(id) ? '▲' : '▼') + '</span>' + titulo + (der ? '<span class="der">' + der + '</span>' : '') + '</button><div class="cuerpo">' + cuerpo + '</div></div>';
+}
+function _grupoMedio(m) {
+    if (m === 'FIADO') return 'fiado';
+    if (/EFECTIVO/.test(m)) return 'efectivo';
+    if (/TRANSF/.test(m)) return 'transferencia';
+    if (/DEBITO|DÉBITO|CREDITO|CRÉDITO|TARJETA|POSNET|QR/.test(m)) return 'tarjeta';
+    return 'otros';
+}
+
 function renderApp() {
     const ventasMes = ventasDelMes();
     const ventasSel = ventasSeleccionadas();
     const totSel = calcularTotales(ventasSel);
     const topSel = calcularTopProductos(ventasSel);
     const metodos = getMetodosDisponibles();
-    const hoyStr = _fechaLocalISO(new Date());
+    const hoy = new Date(), hoyStr = _fechaLocalISO(hoy);
 
-    // Agrupar por día (MES)
     const porDia = {};
-    ventasMes.forEach(v => {
-        if (!porDia[v.fecha]) porDia[v.fecha] = { ventas:[], total:0 };
-        porDia[v.fecha].ventas.push(v);
-        porDia[v.fecha].total += parseFloat(v.total)||0;
-    });
+    ventasMes.forEach(v => { if (!porDia[v.fecha]) porDia[v.fecha] = { ventas: [], total: 0 }; porDia[v.fecha].ventas.push(v); porDia[v.fecha].total += parseFloat(v.total) || 0; });
+    const conVentaMes = new Set(todasVentas.filter(v => +v.fecha.slice(0, 4) === anioActual).map(v => +v.fecha.slice(5, 7) - 1));
 
-    // Calendario
-    const primerDia = new Date(anioActual, mesActual, 1).getDay();
-    const diasEnMes = new Date(anioActual, mesActual+1, 0).getDate();
-    let calHTML = '<div class="cal-semanas">' + DIAS_SEM.map(d => '<div class="cal-dia-nombre">'+d+'</div>').join('') + '</div><div class="cal-dias">';
-    for (let i=0; i<primerDia; i++) calHTML += '<div class="cal-dia vacio"></div>';
-    for (let d=1; d<=diasEnMes; d++) {
-        const ds = anioActual+'-'+String(mesActual+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
-        const info = porDia[ds];
-        const sel = diasSeleccionados.has(ds);
-        const esHoy = ds === hoyStr;
-        let cls = 'cal-dia' + (info?' tiene-ventas':'') + (sel?' seleccionado':'') + (esHoy?' hoy':'');
-        const monto = info ? '<div class="dia-monto">'+fmt(info.total)+'</div>' : '';
-        const punto = (info && !sel) ? '<div class="dia-punto"></div>' : '';
-        calHTML += '<div class="'+cls+'" onclick="toggleDia(\''+ds+'\')"><div class="dia-num">'+d+'</div>'+monto+punto+'</div>';
+    // --- panel «Seleccioná tu informe» ---
+    const primerDia = new Date(anioActual, mesActual, 1).getDay(), diasEnMes = new Date(anioActual, mesActual + 1, 0).getDate();
+    let cal = '<div class="rp-cal"><div class="rp-cal-sem">' + DIAS_SEM.map(d => '<div>' + d + '</div>').join('') + '</div><div class="rp-cal-dias">';
+    for (let i = 0; i < primerDia; i++) cal += '<div class="rp-dia vacio"></div>';
+    for (let d = 1; d <= diasEnMes; d++) {
+        const ds = _ds(anioActual, mesActual, d), info = porDia[ds], sel = diasSeleccionados.has(ds);
+        cal += '<button type="button" class="rp-dia' + (info ? ' ventas' : '') + (sel ? ' sel' : '') + (ds === hoyStr ? ' hoy' : '') + '" onclick="toggleDia(\'' + ds + '\')"><span class="n">' + d + '</span>' + (info ? '<span class="m">' + fmt(info.total) + '</span><span class="p"></span>' : '') + '</button>';
     }
-    calHTML += '</div>';
+    cal += '</div></div>';
+    const semanas = _semanasDelMes();
+    const filaSem = '<div class="rp-fila">' + semanas.map((s, k) => '<button type="button" class="rp-chip' + _estado(s) + '" onclick="selSemanaN(' + k + ')">S' + (k + 1) + '</button>').join('') +
+        '<button type="button" class="rp-chip' + _estado(_diasDeMes(anioActual, mesActual)) + '" onclick="selMesV14()">☑ Mes</button></div>';
+    let todoAnio = []; for (let m = 0; m < 12; m++) todoAnio = todoAnio.concat(_diasDeMes(anioActual, m));
+    const filaMeses = '<div class="rp-meses">' + MESES_C.map((n, m) => '<button type="button" class="rp-chip' + _estado(_diasDeMes(anioActual, m)) + '"' + (conVentaMes.has(m) ? '' : ' disabled') + ' onclick="selMesDelAnio(' + m + ')">' + n + '</button>').join('') + '</div>';
+    const chipsMet = '<div class="rp-fila rp-metodos"><button type="button" class="rp-chip' + (metodosActivos.has('TODOS') ? ' activo' : '') + '" onclick="toggleMetodo(\'TODOS\')">📋 Todos</button>' +
+        metodos.map(m => { const ic = m.includes('EFECTIVO') ? '💵' : m.includes('TRANSF') ? '📱' : m.includes('QR') ? '📲' : m === 'FIADO' ? '📒' : '💳';
+            return '<button type="button" class="rp-chip' + (metodosActivos.has(m) ? ' activo' : '') + '" data-m="' + _esc(m) + '" onclick="toggleMetodo(this.dataset.m)">' + ic + ' ' + _esc(m) + '</button>'; }).join('') + '</div>';
+    const soloHoy = diasSeleccionados.size === 1 && diasSeleccionados.has(hoyStr);
+    const panel = '<div class="rp-panel"><div class="rp-panel-cab"><b>📋 SELECCIONÁ TU INFORME</b><button type="button" class="rp-limpiar" onclick="limpiarV14()">✕ Limpiar</button></div><div class="rp-panel-cuerpo">' +
+        '<button type="button" class="rp-hoy' + (soloHoy ? ' activo' : '') + '" onclick="irHoy()">📍 Hoy — ' + DIAS_LARGO[hoy.getDay()] + ' ' + hoy.getDate() + ' de ' + MESES[hoy.getMonth()] + '</button>' +
+        '<div class="rp-mes"><button type="button" onclick="cambiarMes(-1)" aria-label="Mes anterior">‹</button><b>' + MESES[mesActual] + ' ' + anioActual + '</b><button type="button" onclick="cambiarMes(1)" aria-label="Mes siguiente">›</button></div>' +
+        cal +
+        '<div class="rp-sub">Semanas</div>' + filaSem +
+        '<div class="rp-sub">' + anioActual + ' <span style="font-weight:600;letter-spacing:.5px;text-transform:none;font-style:italic">· tocá para sumar</span><button type="button" class="rp-chip der' + _estado(todoAnio) + '" style="flex:0 0 auto;min-height:36px" onclick="selAnio()">📅 Todo el año</button></div>' + filaMeses +
+        '<div class="rp-sub">Método de pago</div>' + chipsMet +
+        '</div></div>';
 
-    // Filtros
-    const filtrosHTML = '<div class="filtros-metodo">' +
-        '<button class="chip-metodo'+(metodosActivos.has('TODOS')?' activo':'')+'" onclick="toggleMetodo(\'TODOS\')">📋 Todos</button>' +
-        metodos.map(m => {
-            const ic = m.includes('EFECTIVO')?'💵':m.includes('TRANSF')?'📱':m.includes('QR')?'📲':'💳';
-            return '<button class="chip-metodo'+(metodosActivos.has(m)?' activo':'')+'" data-m="'+_esc(m)+'" onclick="toggleMetodo(this.dataset.m)">'+ic+' '+_esc(m)+'</button>'; // V5: nombre escapado
-        }).join('') + '</div>';
+    // --- resultados ---
+    const nDias = diasSeleccionados.size, nOps = _contarOperaciones(ventasSel);
+    const g = { efectivo: 0, tarjeta: 0, transferencia: 0, otros: 0, fiado: 0 };
+    Object.keys(totSel.metodos).forEach(m => { g[_grupoMedio(m)] += totSel.metodos[m]; });
+    const cobrado = g.efectivo + g.tarjeta + g.transferencia + g.otros;
+    const dinero = '<div class="rp-dinero"><div class="rp-et">💵 Ventas cobradas</div><div class="rp-grande">' + fmt(cobrado) + '</div>' +
+        '<div class="rp-linea"><span>💵 Efectivo</span><b>' + fmt(g.efectivo) + '</b></div>' +
+        '<div class="rp-linea"><span>💳 Tarjeta / QR</span><b>' + fmt(g.tarjeta) + '</b></div>' +
+        '<div class="rp-linea"><span>🏦 Transferencia</span><b>' + fmt(g.transferencia) + '</b></div>' +
+        (g.otros ? '<div class="rp-linea"><span>➕ Otros medios</span><b>' + fmt(g.otros) + '</b></div>' : '') +
+        '<div class="rp-fiado">📒 <b>Fiado del período ' + fmt(g.fiado) + '</b> · no entra a caja hasta que lo pagan</div></div>';
+    const kpis = '<div class="rp-kpis"><div class="rp-kpi fuerte"><div class="rp-et">Ventas del período</div><div class="v">' + fmt(totSel.total) + '</div><div class="d">' + nOps + (nOps === 1 ? ' ticket' : ' tickets') + ' · ' + nDias + (nDias === 1 ? ' día' : ' días') + '</div></div>' +
+        '<div class="rp-kpi"><div class="rp-et">Ticket promedio</div><div class="v" style="color:var(--grupo-tinta)">' + fmt(nOps ? totSel.total / nOps : 0) + '</div></div>' +
+        '<div class="rp-kpi"><div class="rp-et">Promedio por día</div><div class="v" style="color:var(--grupo-tinta)">' + fmt(nDias ? totSel.total / nDias : 0) + '</div></div></div>';
+    const caja = nDias === 1 ? '<div class="vao-tarjeta" id="cajaDiaV8"><div class="rp-et">🏦 Caja del día (servidor)</div><div class="empty" style="padding:8px;">Consultando…</div></div>' : '';
 
-    // Resumen
-    const nDias = diasSeleccionados.size;
-    const diasLabel = nDias===0?'Ningún día seleccionado':nDias===1?'1 día seleccionado':nDias+' días seleccionados';
-
-    // Métodos breakdown
-    const metodosOrd = Object.entries(totSel.metodos).sort((a,b)=>b[1]-a[1]);   // V12: mismo orden y colores en la torta y en la lista
-    const metodosRows = metodosOrd.map(([m,t], i) => {
-        const pct = totSel.total>0 ? Math.round(t/totSel.total*100) : 0;
-        return '<div class="metodo-row"><span class="metodo-nombre"><i class="punto-v12" style="background:'+COLORES_V12[i % COLORES_V12.length]+'"></i>'+_esc(m)+'</span><span><strong class="metodo-monto">'+fmt(t)+'</strong><span class="metodo-pct">'+pct+'%</span></span></div>';
-    }).join('');
-
-    // Top productos
+    const metodosOrd = Object.entries(totSel.metodos).sort((a, b) => b[1] - a[1]);
+    const metodosRows = metodosOrd.map(([m, t], i) => { const pct = totSel.total > 0 ? Math.round(t / totSel.total * 100) : 0;
+        return '<div class="metodo-row"><span class="metodo-nombre"><i class="punto-v12" style="background:' + COLORES_V12[i % COLORES_V12.length] + '"></i>' + _esc(m) + '</span><span><strong class="metodo-monto">' + fmt(t) + '</strong><span class="metodo-pct">' + pct + '%</span></span></div>'; }).join('');
     const maxTop = topSel.length ? topSel[0].total : 1;
-    const topsHTML = topSel.length ? topSel.map((p,i) => {
-        const pct = Math.round(p.total/maxTop*100);
-        const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
-        return '<div class="prod-row"><div class="prod-header"><span class="prod-nombre">'+medal+' '+_esc(p.nombre.substring(0,32))+'</span><span class="prod-detalle">'+Math.round(p.qty)+' u · '+fmt(p.total)+'</span></div><div class="barra-bg"><div class="barra-fill" style="width:'+pct+'%"></div></div></div>';
-    }).join('') : '<div class="empty">Sin ventas en la selección</div>';
-
-    // Detalle días
-    _ticketsV3 = []; // V3: se reconstruye en cada render
-    const diasOrdenados = Array.from(diasSeleccionados).sort();
-    const detalleHTML = diasOrdenados.map(ds => {
-        const vDia = filtrarVentas(todasVentas.filter(v => v.fecha===ds));
-        const totDia = vDia.reduce((s,v)=>s+(parseFloat(v.total)||0),0);
-        const [a,m,d] = ds.split('-');
-        const fechaLabel = parseInt(d)+' de '+MESES[parseInt(m)-1];
-        const items = vDia.length ?
-            _detalleItemsHTML(vDia) :
-            '<div style="font-size:0.8rem;color:#bbb;padding:6px 0;">Sin ventas este día</div>';
-        return '<div class="dia-detalle"><div class="dia-det-header" onclick="toggleDetalle(this)"><span class="dia-det-fecha">📅 '+fechaLabel+'</span><span class="dia-det-total">'+fmt(totDia)+'</span></div><div class="dia-det-body">'+items+'</div></div>';
+    const tops = topSel.length ? topSel.map((p, i) => { const pct = Math.round(p.total / maxTop * 100), medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+        return '<div class="prod-row"><div class="prod-header"><span class="prod-nombre">' + medal + ' ' + _esc(p.nombre.substring(0, 32)) + '</span><span class="prod-detalle">' + Math.round(p.qty) + ' u · ' + fmt(p.total) + '</span></div><div class="barra-bg"><div class="barra-fill" style="width:' + pct + '%"></div></div></div>'; }).join('') : '<div class="rp-vacio">Sin ventas en la selección</div>';
+    _ticketsV3 = [];
+    const diasOrd = Array.from(diasSeleccionados).sort();
+    const detalle = diasOrd.map(ds => {
+        const vDia = filtrarVentas(todasVentas.filter(v => v.fecha === ds)), totDia = vDia.reduce((s, v) => s + (parseFloat(v.total) || 0), 0), [a, m, d] = ds.split('-');
+        return '<div class="dia-detalle"><div class="dia-det-header" onclick="toggleDetalle(this)"><span class="dia-det-fecha">📅 ' + parseInt(d) + ' de ' + MESES[parseInt(m) - 1] + (ds === hoyStr ? ' <small style="background:var(--grupo);color:#fff;border-radius:8px;padding:1px 6px;font-size:.7rem">HOY</small>' : '') + '</span><span class="dia-det-total">' + fmt(totDia) + '</span></div><div class="dia-det-body' + (diasOrd.length === 1 ? ' open' : '') + '">' +
+            (vDia.length ? _detalleItemsHTML(vDia) : '<div style="font-size:0.85rem;opacity:.6;padding:6px 0;">Sin ventas este día</div>') + '</div></div>';
     }).join('');
 
-    document.getElementById('appContent').innerHTML =
-        '<div class="seccion">' +
-            '<div class="mes-nav"><button class="btn-mes" onclick="cambiarMes(-1)">‹</button><span class="mes-nombre">'+MESES[mesActual]+' '+anioActual+'</span><button class="btn-mes" onclick="cambiarMes(1)">›</button></div>' +
-            '<div class="seccion-titulo">Filtrar por método</div>' + filtrosHTML +
-            '<div class="seccion-titulo">Seleccioná los días</div>' +
-            '<div class="calendario">'+calHTML+'</div>' +
-            '<div class="acciones-cal">' +
-                '<button class="btn-accion" onclick="selTodo()">✅ Todo el mes</button>' +
-                '<button class="btn-accion" onclick="deselTodo()">⬜ Ninguno</button>' +
-                '<button class="btn-accion" onclick="selSemana()">📅 Esta semana</button>' +
-                '<button class="btn-accion" onclick="selHoy()">📍 Hoy</button>' +
-            '</div>' +
-            '<div class="tarjeta"><div class="tarjeta-titulo">📊 Ventas por día · '+MESES[mesActual]+'</div>'+(_barrasDiasV12(porDia, diasEnMes) || '<div class="empty" style="padding:8px;">Todavía no hay ventas este mes</div>')+'</div>' +
-            '<div class="resumen-seleccion"><div class="res-label">Total seleccionado</div><div class="res-total">'+fmt(totSel.total)+'</div><div class="res-dias">'+diasLabel+' · '+_contarOperaciones(ventasSel)+' transacciones</div></div>' +
-            (Object.keys(totSel.metodos).length ? '<div class="tarjeta"><div class="tarjeta-titulo">💳 Por método de pago</div>'+_tortaV12(metodosOrd, fmt(totSel.total), 'total')+metodosRows+'</div>' : '') +
-            (nDias === 1 ? '<div class="tarjeta" id="cajaDiaV8"><div class="tarjeta-titulo">🏦 Caja del día (servidor)</div><div class="empty" style="padding:8px;">Consultando…</div></div>' : '') +
-            '<div class="tarjeta"><div class="tarjeta-titulo">🏆 Top productos</div>'+topsHTML+'</div>' +
-            (diasOrdenados.length ? '<div class="seccion-titulo" style="margin-top:4px;">📋 Detalle por día</div>'+detalleHTML : '') +
-        '</div><div class="pb"></div>';
-    if (nDias === 1) cargarCajaDiaV8(Array.from(diasSeleccionados)[0]); // V8
+    document.getElementById('appContent').innerHTML = panel + kpis + dinero + caja +
+        _plegable('metodo', '💳 Por método de pago', '', Object.keys(totSel.metodos).length ? _tortaV12(metodosOrd, fmt(totSel.total), 'total') + metodosRows : '<div class="rp-vacio">Sin ventas en la selección</div>') +
+        _plegable('barras', '📊 Ventas por día · ' + MESES[mesActual], '', _barrasDiasV12(porDia, diasEnMes) || '<div class="rp-vacio">Todavía no hay ventas este mes</div>') +
+        _plegable('top', '🏆 Top productos', topSel.length ? topSel.length : '', tops) +
+        (diasOrd.length ? '<div class="rp-sub" style="margin-top:6px">📋 Ventas del período — ' + nDias + (nDias === 1 ? ' día' : ' días') + '</div>' + detalle : '') +
+        '<div style="height:30px"></div>';
+    if (nDias === 1) cargarCajaDiaV8(diasOrd[0]);
 }
 
-// V8: caja del día según el servidor. Las ventas MIXTO aparecen separadas en cada medio real; incluye cobros de fiados.
+// V8: caja del día según el servidor (mismo pedido que la V13).
 let _cajaV8Seq = 0;
 async function cargarCajaDiaV8(dia) {
     const seq = ++_cajaV8Seq;
     let r = null;
-    try {
-        const url = API_URL + '?action=getCaja&prefijo=' + PREFIJO + '&data=' + encodeURIComponent(JSON.stringify({ token: _tokenActual(), dia: dia }));
-        r = await (await fetch(url, { redirect: 'follow' })).json();
-    } catch (e) { r = null; }
+    try { r = await VAO.api('getCaja', { dia: dia }, true); } catch (e) { r = null; }
     const box = document.getElementById('cajaDiaV8'); if (!box || seq !== _cajaV8Seq) return;
-    if (!r || !r.success) { box.innerHTML = '<div class="tarjeta-titulo">🏦 Caja del día (servidor)</div><div class="empty" style="padding:8px;">' + _esc(r && r.error ? (/Acción no reconocida/i.test(r.error) ? 'El servidor todavía no tiene la caja del día (falta actualizarlo).' : r.error) : 'Sin conexión: no se pudo consultar.') + '</div>'; return; }
+    if (!r || !r.success) { box.innerHTML = '<div class="rp-et">🏦 Caja del día (servidor)</div><div class="empty" style="padding:8px;">' + _esc(r && r.error ? (/Acción no reconocida/i.test(r.error) ? 'El servidor todavía no tiene la caja del día (falta actualizarlo).' : r.error) : 'Sin conexión: no se pudo consultar.') + '</div>'; return; }
     const filas = Object.keys(r.cajaPorMedio || {}).map(m => '<div class="metodo-row"><span class="metodo-nombre">' + _esc(m) + '</span><span><strong class="metodo-monto">' + fmt(r.cajaPorMedio[m]) + '</strong></span></div>').join('') || '<div class="empty" style="padding:8px;">Sin cobros ese día</div>';
-    box.innerHTML = '<div class="tarjeta-titulo">🏦 Caja del día (servidor): ' + fmt(r.totalCaja || 0) + '</div>' + filas +
+    box.innerHTML = '<div class="rp-et">🏦 Caja del día (servidor)</div><div class="rp-grande" style="font-size:1.6rem">' + fmt(r.totalCaja || 0) + '</div>' + filas +
         (r.fiadoDelDia ? '<div class="metodo-row"><span class="metodo-nombre">🧾 Quedó fiado</span><span><strong class="metodo-monto">' + fmt(r.fiadoDelDia) + '</strong></span></div>' : '') +
-        '<div style="font-size:0.72rem;color:#999;padding-top:6px;">Ventas + cobros de fiados − vueltos − devoluciones, de todos los equipos.</div>';
+        '<div style="font-size:0.78rem;opacity:.65;padding-top:6px;">Ventas + cobros de fiados − vueltos − devoluciones, de todos los equipos.</div>';
 }
 
-function toggleDia(ds) {
-    diasSeleccionados.has(ds) ? diasSeleccionados.delete(ds) : diasSeleccionados.add(ds);
-    renderApp();
-}
+function toggleDia(ds) { diasSeleccionados.has(ds) ? diasSeleccionados.delete(ds) : diasSeleccionados.add(ds); renderApp(); }
 function toggleMetodo(m) {
-    if (m==='TODOS') { metodosActivos.clear(); metodosActivos.add('TODOS'); }
-    else {
-        metodosActivos.delete('TODOS');
-        metodosActivos.has(m) ? metodosActivos.delete(m) : metodosActivos.add(m);
-        if (metodosActivos.size===0) metodosActivos.add('TODOS');
-    }
+    if (m === 'TODOS') { metodosActivos.clear(); metodosActivos.add('TODOS'); }
+    else { metodosActivos.delete('TODOS'); metodosActivos.has(m) ? metodosActivos.delete(m) : metodosActivos.add(m); if (metodosActivos.size === 0) metodosActivos.add('TODOS'); }
     renderApp();
 }
-function cambiarMes(d) {
-    mesActual += d;
-    if (mesActual<0) { mesActual=11; anioActual--; }
-    if (mesActual>11) { mesActual=0; anioActual++; }
-    diasSeleccionados.clear();
-    renderApp();
-}
-function selTodo() {
-    const n = new Date(anioActual,mesActual+1,0).getDate();
-    for (let d=1;d<=n;d++) diasSeleccionados.add(anioActual+'-'+String(mesActual+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'));
-    renderApp();
-}
-function deselTodo() { diasSeleccionados.clear(); renderApp(); }
-function selHoy() { diasSeleccionados.clear(); diasSeleccionados.add(_fechaLocalISO(new Date())); renderApp(); }
-function selSemana() {
-    diasSeleccionados.clear();
-    const hoy = new Date(), ds = hoy.getDay();
-    for (let i=0;i<7;i++) { const d=new Date(hoy); d.setDate(hoy.getDate()-ds+i); diasSeleccionados.add(_fechaLocalISO(d)); }
-    renderApp();
-}
+function cambiarMes(d) { mesActual += d; if (mesActual < 0) { mesActual = 11; anioActual--; } if (mesActual > 11) { mesActual = 0; anioActual++; } diasSeleccionados.clear(); renderApp(); }
 function toggleDetalle(h) { h.nextElementSibling.classList.toggle('open'); }
 
 // ========== V3: TICKETS AGRUPADOS POR VentaId ==========
@@ -580,6 +487,7 @@ function cerrarTicket() {
     const el = document.getElementById('ticketV3');
     if (el) el.remove();
 }
+
 
 init();
 </script>
