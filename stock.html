@@ -6,6 +6,14 @@
 <title>Stock · VAO POS</title>
 <link rel="stylesheet" href="vao-comun.css">
 <style>
+/* stock.html v1.6 (11/12/2026): buscador ancho con 🔍 en su propia línea, filtros en una fila, los tres recuadros filtran al tocarlos.
+   Colores del semáforo como antes: rojo sin stock · amarillo crítico · verde en orden. Misma lógica. */
+.stock-toolbar .st-buscar { position: relative; flex: 1 1 100%; }
+.stock-toolbar .st-buscar input { width: 100%; min-height: 50px; font-size: 1.05rem; padding-left: 40px; border-radius: 14px; }
+.stock-toolbar .st-buscar::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.stock-toolbar .stock-filtro-btn { flex: 1 1 0; min-height: 44px; border-radius: 999px; font-size: .9rem; white-space: nowrap; }
+.stock-chip { cursor: pointer; font: inherit; color: inherit; border-left: 0; border-right: 0; border-bottom: 0; }
+.stock-chip.activo { box-shadow: 0 0 0 3px var(--grupo), var(--sombra); }
 /* stock.html v1.4 — 2026-11-15 */
 
 /* ── Resumen global ── */
@@ -318,7 +326,7 @@ function _renderResumen_() {
 /* ── Filtros ── */
 function setFiltro(f) {
   _filtroActivo = f;
-  document.querySelectorAll('.stock-filtro-btn').forEach(b => b.classList.toggle('activo', b.dataset.f === f));
+  document.querySelectorAll('.stock-filtro-btn, .stock-chip').forEach(b => b.classList.toggle('activo', b.dataset.f === f));   // v1.6: también los recuadros
   _render_();
 }
 
@@ -368,27 +376,27 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   <!-- Resumen global -->
   <div class="stock-resumen">
-    <div class="stock-chip rojo">
+    <button type="button" class="stock-chip rojo" data-f="sin_stock" onclick="setFiltro('sin_stock')">
       <div class="num" id="cntSinStock">—</div>
       <div class="lbl">Sin stock</div>
-    </div>
-    <div class="stock-chip amarillo">
+    </button>
+    <button type="button" class="stock-chip amarillo activo" data-f="criticos" onclick="setFiltro('criticos')">
       <div class="num" id="cntCriticos">—</div>
       <div class="lbl">Críticos</div>
-    </div>
-    <div class="stock-chip verde">
+    </button>
+    <button type="button" class="stock-chip verde" data-f="todos" onclick="setFiltro('todos')">
       <div class="num" id="cntOk">—</div>
       <div class="lbl">En orden</div>
-    </div>
+    </button>
   </div>
 
   <!-- Buscador y filtros -->
   <div class="stock-toolbar">
-    <input type="search" placeholder="Buscar producto o categoría…"
-           oninput="_busqueda=this.value;_render_()">
-    <button class="stock-filtro-btn activo" data-f="criticos" onclick="setFiltro('criticos')">🔴 Críticos</button>
-    <button class="stock-filtro-btn" data-f="sin_stock"  onclick="setFiltro('sin_stock')">0 stock</button>
-    <button class="stock-filtro-btn" data-f="todos"       onclick="setFiltro('todos')">Todos</button>
+    <div class="st-buscar"><input type="search" placeholder="Buscar producto o categoría…" aria-label="Buscar producto o categoría"
+           oninput="_busqueda=this.value;_render_()"></div>
+    <button class="stock-filtro-btn activo" data-f="criticos" onclick="setFiltro('criticos')">⚠️ Críticos</button>
+    <button class="stock-filtro-btn" data-f="sin_stock"  onclick="setFiltro('sin_stock')">🔴 Sin stock</button>
+    <button class="stock-filtro-btn" data-f="todos"       onclick="setFiltro('todos')">📋 Todos</button>
   </div>
 
   <!-- Lista -->
@@ -399,7 +407,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 </main>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'stock', nombre: 'Stock', version: '1' };
+window.VAO_PAGINA = { id: 'stock', nombre: 'Stock', version: '2' };
 </script>
 <script src="vao-version.js"></script>
 </body>
