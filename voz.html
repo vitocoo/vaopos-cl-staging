@@ -50,13 +50,18 @@ function interpretar(t) {
   if (/\bcaja\b|vend[ií]|ventas|recaud|cu[aá]nto (hice|entr)/.test(x)) return { tipo: 'caja' };
   return { tipo: 'stock', producto: x };   // el servidor saca las palabras de relleno («cuánto», «hay», «de»…) y la puntuación
 }
-async function preguntar(texto) {
+async function preguntar(texto, alternativas) {   // v2: alternativas = las otras cosas que el teléfono creyó escuchar
   $('dijiste').textContent = 'Dijiste: «' + texto + '»'; $('respuesta').textContent = 'Buscando…'; $('leido').textContent = '';
-  const q = interpretar(texto);
+  alternativas = (alternativas || []).filter(a => a && a !== texto);
+  let q = interpretar(texto);
+  if (q.tipo !== 'caja' && alternativas.some(a => interpretar(a).tipo === 'caja') && !/\d/.test(texto)) q = { tipo: 'caja' };
+  if (q.tipo === 'stock') q.alternativas = alternativas.slice(0, 4);
   try {
     const r = await VAO.api('vozConsultar', q);
     if (!r.success) { decir(r.error || 'No pude responder.'); anotarError(texto, r.error || 'sin respuesta'); return; }
     $('leido').textContent = 'Dato leído recién de la planilla (' + new Date(r.leidoEn).toLocaleTimeString('es-AR') + ').';
+    if (r.tipo === 'stock' && r.entendido && r.entendido !== texto) $('dijiste').textContent = 'Dijiste: «' + texto + '» · entendí «' + r.entendido + '»';
+    if (r.tipo === 'stock' && r.texto) { decir(r.texto); return; }   // v2: respuesta corta armada por el servidor
     if (r.tipo === 'caja') { decir('Hoy entraron ' + Math.round(r.total).toLocaleString('es-AR') + ' pesos' + (r.fiado ? ', y se fiaron ' + Math.round(r.fiado).toLocaleString('es-AR') : '') + '.'); return; }
     if (r.encontrado === true) decir('De ' + r.producto.nombre.toLowerCase() + ' hay ' + r.producto.stock + '.');
     else if (r.encontrado === 'ambiguo') decir('Encontré varios: ' + r.opciones.map(o => o.nombre.toLowerCase() + ', ' + o.stock).join('; ') + '.');
@@ -65,9 +70,9 @@ async function preguntar(texto) {
 }
 function escuchar() {
   if (!Reco) { decir('Este navegador no tiene reconocimiento de voz. Usá Chrome en Android.'); anotarError('', 'SpeechRecognition no disponible'); return; }
-  const r = new Reco(); r.lang = 'es-AR'; r.interimResults = false; r.maxAlternatives = 1;
+  const r = new Reco(); r.lang = 'es-AR'; r.interimResults = false; r.maxAlternatives = 5;   // v2: antes 1 (si el teléfono oía «hierba» primero, «yerba» se perdía)
   $('mic').classList.add('escuchando'); $('dijiste').textContent = 'Te escucho…';
-  r.onresult = e => preguntar(e.results[0][0].transcript);
+  r.onresult = e => { const res = e.results[0], al = []; for (let i = 0; i < res.length; i++) al.push(res[i].transcript); preguntar(al[0], al.slice(1)); };
   r.onerror = e => { const m = { 'no-speech': 'No escuché nada. Tocá y hablá de nuevo.', 'not-allowed': 'Falta el permiso del micrófono: habilitalo en Chrome.', network: 'Sin conexión para reconocer la voz.' }[e.error] || 'No entendí. Probá de nuevo.';
     decir(m); anotarError('', 'reconocimiento: ' + e.error); };
   r.onend = () => $('mic').classList.remove('escuchando');
@@ -84,7 +89,7 @@ VAO.iniciar({ modulo: 'extra_voz', titulo: 'Asistente de voz', icono: '🎙️',
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'voz', nombre: 'Voz', version: '1' };
+window.VAO_PAGINA = { id: 'voz', nombre: 'Voz', version: '2' };   // v2 (10/12/2026): 5 opciones del reconocimiento, búsqueda por cómo suena y por tamaño (servidor v047.5), respuesta corta
 </script>
 <script src="vao-version.js"></script>
 </body>
