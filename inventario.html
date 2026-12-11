@@ -9,12 +9,28 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Inventario · VAO POS</title>
 <style>
+/* inventario.html v4 (11/12/2026): «Stock valorizado» grande arriba (azul suave = información), recuadros Productos / 🔴 Agotados / 🟡 Poco stock
+   que filtran la tabla al tocarlos, «Poco stock» en AMARILLO como el semáforo (antes naranja), buscador grande con 🔍. Misma lógica. */
+.iv-valor { background: #EAF0F6; border: 2px solid #5C7FA3; border-radius: var(--radio); padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--sombra); }
+.iv-valor small { display: block; font: 800 .74rem inherit; letter-spacing: 1px; text-transform: uppercase; color: #2F4B66; }
+.iv-valor b { display: block; font-size: 1.9rem; font-weight: 900; color: #2F4B66; line-height: 1.15; }
+.iv-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.iv-kpi { border: 2px solid var(--borde); border-top-width: 5px; background: var(--papel); border-radius: var(--radio); padding: 9px 6px; box-shadow: var(--sombra); text-align: center; font: inherit; color: var(--texto); cursor: pointer; }
+.iv-kpi b { display: block; font-size: 1.8rem; font-weight: 900; line-height: 1.1; }
+.iv-kpi small { display: block; font: 800 .7rem inherit; letter-spacing: .5px; text-transform: uppercase; color: var(--suave); }
+.iv-kpi.rojo { border-top-color: #C62828; } .iv-kpi.rojo b { color: #C62828; }
+.iv-kpi.amarillo { border-top-color: #F9A825; } .iv-kpi.amarillo b { color: #8D5A00; }
+.iv-kpi.activo { border-color: var(--grupo); }
+.iv-buscar { position: relative; } .iv-buscar input { min-height: 50px; font-size: 1.05rem; padding-left: 40px !important; border-radius: 14px !important; }
+.iv-buscar::before { content: '🔍'; position: absolute; left: 12px; bottom: 13px; pointer-events: none; }
+.filtros button { min-height: 42px; font-size: .88rem; }
+@media (prefers-color-scheme: dark) { .iv-valor { background: #1E2A36; } .iv-valor small, .iv-valor b { color: #B3CDE6; } .iv-kpi.amarillo b { color: #FFD54F; } }
 /* inventario.html v1 (v044.1) — P2 Gestión. Stock, faltantes, valorización y revisión antes de vender.
    Solo lectura: el stock se cambia con 📦 Ingresar, ✏️ Ajustar, ventas, salidas o anulaciones (una sola lógica de stock). */
 .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
 .filtros button { border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 999px; padding: 6px 12px; font: 700 .82rem inherit; cursor: pointer; min-height: 36px; }
 .filtros button.activo { border-color: var(--grupo); background: var(--grupo-fondo); color: var(--grupo-tinta); }
-.st0 { color: var(--rojo); font-weight: 900; } .stb { color: var(--naranja); font-weight: 900; }
+.st0 { color: var(--rojo); font-weight: 900; } .stb { color: #8D5A00; font-weight: 900; background: #FFF8E1; border-radius: 6px; }   /* v4: poco stock en amarillo (semáforo) */
 .revision { white-space: pre-wrap; font-size: .86rem; }
 /* v2: gráficos */
 #graficos { margin-bottom: 10px; }
@@ -36,7 +52,7 @@
 <div id="vaoBloqueo" class="oculto"></div>
 <main class="vao oculto" id="vaoContenido">
   <div id="vaoAviso" class="oculto"></div>
-  <div class="vao-kpis" id="kpis"></div>
+  <div id="kpis"></div><!-- v4 -->
   <div class="vao-tarjeta oculto" id="graficos"></div>
   <nav class="vao-pestanas" id="tabs" role="tablist">
     <button data-tab="stock" class="activo">📦 Stock</button>
@@ -44,9 +60,9 @@
   </nav>
   <section data-panel="stock">
     <div class="vao-tarjeta">
-      <div class="vao-campo"><label for="buscar">Buscar</label><input id="buscar" placeholder="Nombre, código o proveedor"></div>
+      <div class="vao-campo iv-buscar"><label for="buscar">Buscar</label><input id="buscar" placeholder="Nombre, código o proveedor"></div>
       <div class="filtros" id="filtros">
-        <button data-f="todos" class="activo">Todos</button><button data-f="agotados">🔴 Agotados</button><button data-f="bajo">🟠 Poco stock (≤ <span id="umbralTxt">3</span>)</button><button data-f="sinCosto">Sin costo</button>
+        <button data-f="todos" class="activo">Todos</button><button data-f="agotados">🔴 Agotados</button><button data-f="bajo">🟡 Poco stock (≤ <span id="umbralTxt">3</span>)</button><button data-f="sinCosto">Sin costo</button>
       </div>
       <div class="vao-scroll"><table class="vao-tabla"><thead><tr><th>Producto</th><th class="num">Stock</th><th class="num">Costo</th><th class="num">Venta</th><th>Proveedor</th></tr></thead><tbody id="tabla"></tbody></table></div>
       <div id="pie" style="color:var(--suave);font-size:.8rem;margin-top:6px"></div>
@@ -87,8 +103,8 @@ function graficos() {
   g.innerHTML = '<h2 style="margin:0 0 8px">📊 De un vistazo</h2>' +
     (tot > 0 ? '<div class="g-titulo">🥧 Cuánto vale tu mercadería, por categoría (al costo)</div>' + _tortaV12(pares, VAO.pesos(Math.round(tot)), 'al costo') : '<div class="g-titulo">🥧 Para ver cuánto vale tu mercadería, cargá el costo de los productos.</div>') +
     (sinCosto ? '<div class="g-nota">' + sinCosto + ' producto(s) con stock no tienen costo cargado: no entran en la torta.</div>' : '') +
-    '<div class="g-titulo" style="margin-top:12px">🚦 Cómo está tu stock</div><div class="g-estado">' + seg(ag, '#C62828', 'Sin stock') + seg(ba, '#FB8C00', 'Poco stock') + seg(bien, '#2E7D32', 'Bien') + '</div>' +
-    '<div class="g-ref"><span><i style="background:#C62828"></i>Sin stock <b>' + ag + '</b></span><span><i style="background:#FB8C00"></i>Poco (≤ ' + UMBRAL + ') <b>' + ba + '</b></span><span><i style="background:#2E7D32"></i>Bien <b>' + bien + '</b></span></div>';
+    '<div class="g-titulo" style="margin-top:12px">🚦 Cómo está tu stock</div><div class="g-estado">' + seg(ag, '#C62828', 'Sin stock') + seg(ba, '#F9A825', 'Poco stock') + seg(bien, '#2E7D32', 'Bien') + '</div>' +
+    '<div class="g-ref"><span><i style="background:#C62828"></i>Sin stock <b>' + ag + '</b></span><span><i style="background:#F9A825"></i>Poco (≤ ' + UMBRAL + ') <b>' + ba + '</b></span><span><i style="background:#2E7D32"></i>Bien <b>' + bien + '</b></span></div>';
   g.classList.remove('oculto');
 }
 function pintar() {
@@ -96,6 +112,7 @@ function pintar() {
   let l = PRODS.filter(p => q.every(w => (p.name + ' ' + p.codigo + ' ' + (p.proveedor || '')).toUpperCase().includes(w)));
   if (FILTRO === 'agotados') l = l.filter(p => p.stock <= 0); if (FILTRO === 'bajo') l = l.filter(p => p.stock > 0 && p.stock <= UMBRAL); if (FILTRO === 'sinCosto') l = l.filter(p => !(p.costo > 0));
   l.sort((a, b) => a.stock - b.stock || a.name.localeCompare(b.name, 'es'));
+  document.querySelectorAll('.iv-kpi').forEach(k => k.classList.toggle('activo', k.dataset.f === FILTRO));   // v4
   $('tabla').innerHTML = l.length ? l.slice(0, 400).map(p => '<tr><td><b>' + VAO.esc(p.name) + '</b><br><small style="color:var(--suave)">' + VAO.esc(p.codigo || '') + '</small></td><td class="num ' + (p.stock <= 0 ? 'st0' : p.stock <= UMBRAL ? 'stb' : '') + '">' + p.stock + '</td><td class="num">' + (p.costo > 0 ? VAO.pesos(p.costo) : '—') + '</td><td class="num">' + VAO.pesos(p.precio || p.price || 0) + '</td><td>' + VAO.esc(p.proveedor || '') + '</td></tr>').join('')
     : '<tr><td colspan="5">' + VAO.vacio('📦', PRODS.length ? 'Ningún producto con ese filtro.' : 'Todavía no cargaste productos: usá 📦 Ingresar en el POS.') + '</td></tr>';
   $('pie').textContent = l.length > 400 ? 'Mostrando 400 de ' + l.length + '. Usá el buscador para encontrar el resto.' : l.length + ' producto(s).';
@@ -117,8 +134,11 @@ function mostrarProds(lista) {
   {
     PRODS = (lista || []).map(p => Object.assign({}, p, { stock: Number(p.stock) || 0, costo: Number(p.costo) || 0 }));
     const ag = PRODS.filter(p => p.stock <= 0).length, ba = PRODS.filter(p => p.stock > 0 && p.stock <= UMBRAL).length, val = PRODS.reduce((s, p) => s + Math.max(0, p.stock) * (p.costo || 0), 0);
-    $('kpis').innerHTML = '<div class="vao-kpi"><small>Productos</small><b>' + PRODS.length + '</b></div><div class="vao-kpi"><small>Agotados</small><b style="color:' + (ag ? 'var(--rojo)' : 'inherit') + '">' + ag + '</b></div>' +
-      '<div class="vao-kpi"><small>Poco stock</small><b>' + ba + '</b></div><div class="vao-kpi"><small>Stock valorizado (al costo)</small><b>' + VAO.pesos(Math.round(val)) + '</b></div>';
+    $('kpis').innerHTML = '<div class="iv-valor"><small>💰 Stock valorizado (al costo)</small><b>' + VAO.pesos(Math.round(val)) + '</b></div>' +   // v4
+      '<div class="iv-kpis"><button type="button" class="iv-kpi" data-f="todos"><b>' + PRODS.length + '</b><small>Productos</small></button>' +
+      '<button type="button" class="iv-kpi rojo" data-f="agotados"><b>' + ag + '</b><small>🔴 Agotados</small></button>' +
+      '<button type="button" class="iv-kpi amarillo" data-f="bajo"><b>' + ba + '</b><small>🟡 Poco stock</small></button></div>';
+    $('kpis').querySelectorAll('.iv-kpi').forEach(k => k.onclick = () => { const b = $('filtros').querySelector('[data-f="' + k.dataset.f + '"]'); if (b) b.click(); });
     graficos();   // v2
     pintar();
   }
@@ -141,7 +161,7 @@ VAO.iniciar({ modulo: 'pack2_editor_stock', titulo: 'Inventario', icono: '🗂�
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'inventario', nombre: 'Inventario', version: '3' };   // v3 (10/12/2026): abre al instante con la copia de productos del POS y la confirma de fondo ·   // v2: 🥧 valor de la mercadería por categoría y estado del stock en colores
+window.VAO_PAGINA = { id: 'inventario', nombre: 'Inventario', version: '4' };   // v4 (11/12/2026): stock valorizado grande, recuadros que filtran, poco stock en amarillo ·   // v3 (10/12/2026): abre al instante con la copia de productos del POS y la confirma de fondo ·   // v2: 🥧 valor de la mercadería por categoría y estado del stock en colores
 </script>
 <script src="vao-version.js"></script>
 </body>
