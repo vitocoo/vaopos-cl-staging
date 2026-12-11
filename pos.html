@@ -509,6 +509,20 @@ body.vender-v4372 .chips-cat { padding-top:5px; padding-bottom:5px; }
 .chip-cat.activo { background:var(--lavanda-dark); border-color:var(--lavanda-dark); color:white; }
 /* V22 (A1): aviso de borrador recuperado */
 .aviso-borrador { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#FFF8E1; border:1px solid #FFE082; color:#795548; border-radius:10px; padding:8px 10px; font-size:0.78rem; margin:0 0 12px; }
+/* V43.82: confirmación del Ajuste rápido */
+.conf-v4382 { position:fixed; inset:0; z-index:5000; background:rgba(20,24,40,.55); display:flex; align-items:center; justify-content:center; padding:18px; }
+.conf-v4382 .caja { background:#fff; border-radius:18px; padding:18px 16px 14px; width:100%; max-width:420px; box-shadow:0 12px 40px rgba(0,0,0,.35); font-family:'DM Sans', system-ui, sans-serif; }
+.conf-v4382 .tit { font-size:1.12rem; font-weight:900; color:#0D47A1; margin-bottom:10px; line-height:1.25; }
+.conf-v4382 .fila { display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-top:1px solid #ECEFF1; font-size:0.95rem; }
+.conf-v4382 .fila .k { color:#607D8B; font-weight:700; flex:0 0 auto; }
+.conf-v4382 .fila .v { color:#212121; font-weight:800; text-align:right; }
+.conf-v4382 .fila .v s { color:#9E9E9E; font-weight:600; }
+.conf-v4382 .aviso { background:#FFF3E0; border:2px solid #FB8C00; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:0.85rem; color:#5D4037; }
+.conf-v4382 .botones { display:flex; gap:10px; margin-top:14px; }
+.conf-v4382 .botones button { flex:1; border:none; border-radius:12px; padding:13px 8px; font-weight:900; font-size:0.95rem; cursor:pointer; }
+.conf-v4382 .botones .no { background:#FFEBEE; color:#C62828; border:2px solid #EF9A9A; }
+.conf-v4382 .botones .si { background:#2E7D32; color:#fff; }
+.conf-v4382 .botones button:disabled { opacity:.6; cursor:default; }
 .caja-confirmar { background:#FFF3E0; border:2px solid #FB8C00; border-radius:12px; padding:10px 12px; margin:0 0 12px; font-size:0.85rem; color:#5D4037; }
 .caja-confirmar .botones { display:flex; gap:8px; margin-top:8px; }
 .caja-confirmar button { flex:1; border:none; border-radius:10px; padding:10px; font-weight:800; cursor:pointer; font-size:0.85rem; }
@@ -1706,6 +1720,18 @@ body::before { content: 'SISTEMA DE PRUEBAS · STAGING'; flex: none; order: -1; 
             </div>
         </div>
     </div>
+    <!-- V43.82: confirmación antes de guardar (botón o tecla Enter) -->
+    <div class="conf-v4382" id="ajusteVentanaV4382" style="display:none;" onclick="event.stopPropagation()">
+        <div class="caja">
+            <div class="tit">¿Guardar los cambios de este producto?</div>
+            <div id="ajusteResumenV4382"></div>
+            <div id="ajusteAvisoV4382" class="aviso" style="display:none;"></div>
+            <div class="botones">
+                <button type="button" class="no" id="ajusteNoV4382" onclick="_ajusteVolverV4382_()">🔴 Volver a revisar</button>
+                <button type="button" class="si" id="ajusteSiV4382" onclick="_ajusteConfirmarV4382_()">🟢 Confirmar y guardar</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- ===== MODAL RESUMEN DÍA ===== -->
@@ -1801,7 +1827,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.81';   // V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.82';   // V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -5860,7 +5886,7 @@ function descartarBorradorAjuste() {
     if (ajusteProducto) seleccionarAjuste(ajusteProducto.id);
     document.getElementById('ajusteBorradorAviso').style.display = 'none';
 }
-function cerrarAjuste() { document.getElementById('modalAjuste').classList.remove('open'); }
+function cerrarAjuste() { if (!_ajusteEnviandoV4382_) _ajusteCerrarVentanaV4382_(); document.getElementById('modalAjuste').classList.remove('open'); }   // V43.82: se cierra también la pregunta
 
 function buscarAjuste() {
     const q = document.getElementById('ajusteQ').value.toUpperCase().trim();
@@ -5945,6 +5971,9 @@ function sincronizarCarritoConProductos() {
 
 async function guardarAjuste() {
     if (!ajusteProducto) return;
+    if (_ajusteEnviandoV4382_) return;                                   // V43.82: ya se está guardando → nada
+    const confirmadoV4382 = _ajusteConfirmadoV4382_; _ajusteConfirmadoV4382_ = false;
+    if (!confirmadoV4382 && _ajusteVentanaAbiertaV4382_()) return;       // V43.82: la pregunta ya está a la vista → nada
     const btn = document.getElementById('ajusteBtn');
     const nuevoStock = ajusteValor;
     const nuevoPrecio = parseFloat(document.getElementById('ajustePrecioNuevo').value) || ajusteProducto.price;
@@ -5955,8 +5984,9 @@ async function guardarAjuste() {
     errA.style.display = 'none';
     const va = _validarAjusteFront(ajusteValor, document.getElementById('ajustePrecioNuevo').value, ajusteProducto, ajusteStockOriginal, _reglas());
     if (va.error) { errA.textContent = '⚠️ ' + va.error; errA.style.display = 'block'; if (va.campo === 'precio') document.getElementById('ajustePrecioNuevo').classList.add('mal'); return; }
-    const faltanA = va.pide.filter(p => !ajusteConfirmaciones[p]);
-    if (faltanA.length) { _mostrarConfirmAjuste(va.textos.filter((t, i) => !ajusteConfirmaciones[va.pide[i]]).join('<br>')); return; }
+    // V43.82: siempre se pregunta antes de enviar (los avisos de cambio grande van en la misma ventana: una sola pregunta)
+    if (!confirmadoV4382) { _ajusteMostrarVentanaV4382_(va, nuevoStock, nuevoNombre, nuevoCodigo, va.textos.join('<br>')); return; }
+    _ajusteEnviandoV4382_ = true;
     btn.disabled = true; btn.textContent = '⏳ Guardando...';
     try {
         const payload = { token: _tokenActual(), id: ajusteProducto.id, stock: nuevoStock, precio: va.precio, nombre: nuevoNombre, codigo: nuevoCodigo,
@@ -5964,6 +5994,7 @@ async function guardarAjuste() {
                           stockOriginal: ajusteStockOriginal,
                           confirmarCantidad: !!ajusteConfirmaciones.cantidad, confirmarPrecio: !!ajusteConfirmaciones.precio };
         const resp = await _llamarAPI('ajustarStock', payload);
+        _ajusteCerrarVentanaV4382_();   // V43.82: llegó la respuesta
         if (resp.success) {
             _borrarBorrador('ajuste'); // V22
             ajusteConfirmaciones = {};
@@ -5977,7 +6008,7 @@ async function guardarAjuste() {
             cerrarAjuste();
         } else if (resp.requiereConfirmacion && resp.requiereConfirmacion.length) {
             ajusteConfirmaciones = {};
-            _mostrarConfirmAjuste(resp.error); // V23: el servidor pide confirmar; lo escrito queda
+            _ajusteMostrarVentanaV4382_(va, nuevoStock, nuevoNombre, nuevoCodigo, resp.error); // V43.82 (antes V23 caja naranja): el servidor pide confirmar; lo escrito queda
         } else {
             document.getElementById('ajusteError').textContent = '❌ ' + (resp.error || 'Error');
             document.getElementById('ajusteError').style.display = 'block';
@@ -5985,10 +6016,50 @@ async function guardarAjuste() {
         }
     } catch(e) {
         // V22 (B8): un ajuste fija el stock (no suma), así que reintentar no duplica.
+        _ajusteCerrarVentanaV4382_();
         mostrarToast('📡 Sin respuesta del servidor. Lo escrito quedó guardado: reintentá; un ajuste no se aplica dos veces.', 'rojo');
     }
+    _ajusteEnviandoV4382_ = false;
     btn.disabled = false; btn.textContent = '💾 Guardar cambios';
 }
+
+// ========== V43.82: confirmación del Ajuste rápido + tecla Enter ==========
+var _ajusteEnviandoV4382_ = false, _ajusteConfirmadoV4382_ = false;
+function _ajusteVentanaAbiertaV4382_() { const v = document.getElementById('ajusteVentanaV4382'); return !!v && v.style.display !== 'none'; }
+function _ajusteMostrarVentanaV4382_(va, stock, nombre, codigo, aviso) {
+    const p = ajusteProducto, fila = (k, v) => '<div class="fila"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+    const cambio = (antes, ahora) => antes === ahora ? ahora + ' <small style="color:#9E9E9E;font-weight:600;">(sin cambio)</small>' : '<s>' + antes + '</s> → ' + ahora;
+    let h = fila('Producto', _escH(nombre) + (nombre !== p.name ? '<br><small style="color:#9E9E9E;font-weight:600;">antes: ' + _escH(p.name) + '</small>' : ''));
+    if ((codigo || '') !== (p.codigo || '')) h += fila('Código', cambio(_escH(p.codigo || '—'), _escH(codigo || '—')));
+    h += fila('Stock', cambio(String(ajusteStockOriginal), String(stock)));
+    h += fila('Precio de venta', cambio(_pesosTxt(p.price), _pesosTxt(va.precio)));
+    document.getElementById('ajusteResumenV4382').innerHTML = h;
+    const av = document.getElementById('ajusteAvisoV4382'); av.innerHTML = aviso ? '⚠️ ' + aviso : ''; av.style.display = aviso ? 'block' : 'none';
+    const si = document.getElementById('ajusteSiV4382'), no = document.getElementById('ajusteNoV4382');
+    si.disabled = false; no.disabled = false; si.textContent = '🟢 Confirmar y guardar';
+    document.getElementById('ajusteVentanaV4382').style.display = 'flex';
+}
+function _ajusteCerrarVentanaV4382_() { const v = document.getElementById('ajusteVentanaV4382'); if (v) v.style.display = 'none'; }
+function _ajusteVolverV4382_() {   // 🔴 Volver a revisar: nada se envía, lo escrito queda
+    if (_ajusteEnviandoV4382_) return;
+    _ajusteCerrarVentanaV4382_();
+    try { document.getElementById('ajustePrecioNuevo').focus({ preventScroll: false }); } catch (e) {}
+}
+function _ajusteConfirmarV4382_() {   // 🟢 Confirmar y guardar: el mismo guardarAjuste(), una sola vez
+    const si = document.getElementById('ajusteSiV4382');
+    if (_ajusteEnviandoV4382_ || si.disabled) return;
+    si.disabled = true; document.getElementById('ajusteNoV4382').disabled = true; si.textContent = '⏳ Guardando…';
+    ajusteConfirmaciones = { cantidad: true, precio: true };   // lo que la ventana mostró queda confirmado (como antes «Sí, es correcto»)
+    _ajusteConfirmadoV4382_ = true;
+    guardarAjuste();
+}
+document.getElementById('ajustePrecioNuevo').addEventListener('keydown', function (ev) {   // tecla → / Enter del teclado
+    if (ev.key !== 'Enter' && ev.keyCode !== 13) return;
+    ev.preventDefault();
+    if (_ajusteEnviandoV4382_ || _ajusteVentanaAbiertaV4382_()) return;
+    this.blur();   // esconde el teclado para que se vea la pregunta
+    guardarAjuste();
+});
 
 // ========== RECORDATORIO CIERRE 22:05 ==========
 function programarRecordatorioCierre() {
