@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>[STAGING] SmartPOS · VAO Sistemas · Fiados</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vao-comun.css"><!-- V10: encabezado común -->
 <style>
 :root {
     --oliva:       #1E88E5;
@@ -35,6 +36,10 @@ body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--t
 .header-titulo { font-family:'Playfair Display',serif; color:white; font-size:1rem; font-weight:900; line-height:1.1; }
 .header-sub { color:rgba(255,255,255,0.7); font-size:0.65rem; letter-spacing:2px; text-transform:uppercase; }
 .btn-volver { margin-left:auto; background:rgba(255,255,255,0.15); border:none; color:white; border-radius:20px; padding:6px 14px; font-size:0.78rem; font-weight:700; cursor:pointer; font-family:inherit; text-decoration:none; display:inline-flex; align-items:center; }
+/* V10: barra «← Volver a la lista» debajo del encabezado común (solo con un cliente abierto) */
+.fd-sub { position:sticky; top:0; z-index:90; padding:8px 14px 0; background:transparent; }
+.fd-sub .btn-back-mini { background:var(--grupo-fondo, #E3F2FD); color:var(--grupo-tinta, #0D47A1); border:2px solid var(--grupo, #1E88E5); min-height:40px; font-size:.9rem; }
+body { font-family:'DM Sans',sans-serif; }
 .btn-back-mini { background:rgba(255,255,255,0.15); border:none; color:white; border-radius:20px; padding:6px 14px; font-size:0.78rem; font-weight:700; cursor:pointer; font-family:inherit; }
 
 .loading { text-align:center; padding:60px 20px; color:var(--gris); }
@@ -164,15 +169,8 @@ body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--t
 <div id="vaoStagingBadge" style="position:fixed;left:6px;bottom:6px;z-index:99999;padding:3px 8px;border-radius:10px;background:rgba(255,120,0,0.88);color:#fff;font:600 11px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25);">🧪 STAGING · sistema de pruebas</div>
 <!-- STAGING-ONLY:FIN -->
 
-<div class="header">
-    <img src="logo_oscuro.png" alt="VAO Sistemas" style="height:30px;width:auto;flex-shrink:0;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.9)) drop-shadow(0 1px 2px rgba(0,0,0,.35));">
-    <div>
-        <div class="header-titulo">VAO Sistemas</div>
-        <div class="header-sub" id="headerSub">Fiados</div>
-    </div>
-    <button class="btn-back-mini" id="btnVolverDetalle" style="display:none;" onclick="volverALista()">← Clientes</button>
-    <a href="pos.html?p=" class="btn-volver" id="btnVolverPos">Salir →</a>
-</div>
+<header id="vaoCabecera"></header><!-- V10: encabezado común (antes: logo «VAO Sistemas · Fiados v9 · Salir →») -->
+<div class="fd-sub"><button class="btn-back-mini" id="btnVolverDetalle" style="display:none;" onclick="volverALista()">← Volver a la lista</button></div>
 
 <div id="appContent">
     <div class="loading"><div class="spinner"></div><div>Cargando fiados...</div></div>
@@ -226,8 +224,9 @@ body { font-family:'DM Sans',sans-serif; background:var(--blanco); color:var(--t
     </div>
 </div>
 
+<script src="vao-comun.js"></script>
 <script>
-const APP_VERSION = 9; // V9 (v046.7): «Salir →» vuelve atrás al POS (sin recargarlo) cuando se vino del POS · V7.1 (v045.2): WhatsApp abre primero WhatsApp Business · V7 (v043): según el plan — P1 Esencial = fiado sencillo (se cobra la deuda completa; sin pagos parciales, ficha ni cobros recientes); P2 Gestión = gestión completa. Lo decide el servidor · V6: ficha del cliente (desactivar, reactivar, eliminar sin historial) y 📜 Cobros recientes con Anular (motivo obligatorio, sin duplicar) · V5: junta en una tarjeta al mismo cliente aunque cambien tildes, mayúsculas o espacios (motor v040.6)
+const APP_VERSION = 10; // V10 (11/12/2026): encabezado común (🏠 Inicio + barra «🧾 Fiados»); cobro, abonos y ventanas sin cambios · // V9 (v046.7): «Salir →» vuelve atrás al POS (sin recargarlo) cuando se vino del POS · V7.1 (v045.2): WhatsApp abre primero WhatsApp Business · V7 (v043): según el plan — P1 Esencial = fiado sencillo (se cobra la deuda completa; sin pagos parciales, ficha ni cobros recientes); P2 Gestión = gestión completa. Lo decide el servidor · V6: ficha del cliente (desactivar, reactivar, eliminar sin historial) y 📜 Cobros recientes con Anular (motivo obligatorio, sin duplicar) · V5: junta en una tarjeta al mismo cliente aunque cambien tildes, mayúsculas o espacios (motor v040.6)
 const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
 
 // Mismo esquema seguro que ya usan pos.html y reportes.html — sin sesión
@@ -238,7 +237,11 @@ const TOKEN_KEY = 'vao_token_' + PREFIJO;
 function _tokenActual() { return localStorage.getItem(TOKEN_KEY) || ''; }
 
 document.addEventListener('DOMContentLoaded', function () {
-    document.getElementById('headerSub').textContent = 'Fiados v' + APP_VERSION;
+    // V10: encabezado común de VAO (mismo que Clientes, Stock, Lo vendido…). Nombre y color del comercio: copia del POS o getConfig.
+    try {
+        VAO._cabeceraV0475_(document.getElementById('vaoCabecera'), { titulo: 'Fiados', icono: '🧾' });
+        const sc = VAO._snap('vao_snapcfg_', 30); if (sc && sc.d) _pintarComercioV10(sc.d);
+    } catch (e) {}
     var btnVolver = document.getElementById('btnVolverPos');
     if (btnVolver) btnVolver.href = 'pos.html?p=' + PREFIJO;
     // V9 (v046.7): si esta pantalla se abrió desde el POS, «volver» hace «atrás»: el navegador muestra el POS tal como estaba
@@ -280,7 +283,7 @@ let ultimoComprobante = '';
 // V7 (v043): gestión completa de fiados (P2) o fiado sencillo (P1). Con un servidor anterior: gestión completa, como V6.
 let GESTION_FIADOS = true;
 async function leerPlanFiados() {
-    try { const c = await _api('getConfig', {}); if (c && c.prestaciones && c.prestaciones.modulos && c.prestaciones.modulos.extra_fiados_gestion === false) GESTION_FIADOS = false; } catch (e) {}
+    try { const c = await _api('getConfig', {}); try { if (c && !c.error) _pintarComercioV10(c); } catch (e) {} if (c && c.prestaciones && c.prestaciones.modulos && c.prestaciones.modulos.extra_fiados_gestion === false) GESTION_FIADOS = false; } catch (e) {}
 }
 async function init() {
     if (!PREFIJO || !_tokenActual()) {
@@ -713,6 +716,24 @@ async function verificarPagoPendiente() {
         }
     } catch (e) {}
 }
+
+// ========== V10: nombre/color del comercio en el encabezado común y 🏠 Inicio desde cualquier nivel ==========
+function _pintarComercioV10(d) {
+    VAO.config = d.config || VAO.config || {}; VAO.prestaciones = d.prestaciones || VAO.prestaciones;
+    const cc = document.getElementById('vaoComercio'); if (cc) cc.textContent = VAO.config.nombre_empresa || VAO.config.title || PREFIJO;
+    VAO._ramaV0475_({ titulo: 'Fiados', icono: '🧾' });
+}
+// Con un cliente o una ventana abiertos, «atrás» primero vuelve a la lista: 🏠 salta todos esos pasos y vuelve directo al POS.
+window.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('.vao-casa-v0475') : null;
+    if (!a || !_nivelHistorial) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (a.getAttribute('data-yendo') === '1') return;
+    a.setAttribute('data-yendo', '1'); a.innerHTML = '⏳<small>Inicio</small>';
+    let delPos = false;
+    try { const r = new URL(document.referrer); delPos = r.origin === location.origin && /\/pos\.html$/.test(r.pathname) && (r.searchParams.get('p') || '').toUpperCase() === PREFIJO; } catch (x) {}
+    if (delPos) { _ignorarPopF = true; history.go(-(_nivelHistorial + 1)); } else location.href = VAO.urlPos();
+}, true);
 
 // ========== V2: el botón Atrás del celular cierra la ventana o vuelve a la lista ==========
 let _nivelHistorial = 0, _ignorarPopF = false;
