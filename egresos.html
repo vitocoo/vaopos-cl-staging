@@ -8,26 +8,36 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Caja · egresos · VAO POS</title>
-<style>/* egresos.html v1 (v044) — complemento P3. Un formulario para registrar y un historial para consultar (sin pantallas repetidas). */</style>
+<style>/* egresos.html v2 (24/12/2026): arriba «➖ Salió plata / ➕ Entró plata» — la plata que entra sin ser venta (aporte, ayuda o asignación, sobrante de caja, préstamo recibido) se anota acá y suma en «Cómo me fue» (servidor v047.7). v1 (v044) — complemento P3. Un formulario para registrar y un historial para consultar (sin pantallas repetidas). */
+.modo-v2 { display: flex; gap: 8px; margin: 0 0 10px; }
+.modo-v2 button { flex: 1; border: 2px solid #CFD8DC; border-radius: 14px; padding: 12px 8px; font-family: inherit; font-weight: 800; font-size: 1.02rem; background: #fff; color: #455A64; cursor: pointer; min-height: 52px; }
+.modo-v2 button.activo[data-modo="egreso"] { border-color: #C62828; background: #FFEBEE; color: #B71C1C; }
+.modo-v2 button.activo[data-modo="ingreso"] { border-color: #2E7D32; background: #E8F5E9; color: #1B5E20; }
+body.modo-ingreso #btnRegistrar { background: #2E7D32; border-color: #2E7D32; color: #fff; }
+</style>
 </head>
 <body>
 <header id="vaoCabecera"></header>
 <div id="vaoBloqueo" class="oculto"></div>
 <main class="vao oculto" id="vaoContenido">
   <div id="vaoAviso" class="oculto"></div>
+  <div class="modo-v2" id="modoV2" role="group" aria-label="Qué querés anotar">
+    <button type="button" data-modo="egreso" class="activo" aria-pressed="true">➖ Salió plata</button>
+    <button type="button" data-modo="ingreso" aria-pressed="false">➕ Entró plata</button>
+  </div>
   <nav class="vao-pestanas" id="tabs" role="tablist">
-    <button data-tab="registrar" class="activo">💸 Registrar egreso</button>
+    <button data-tab="registrar" class="activo" id="tabRegistrar">💸 Registrar egreso</button>
     <button data-tab="historial">📜 Historial</button>
   </nav>
   <section data-panel="registrar">
     <div class="vao-tarjeta vao-escribe">
-      <h2>Plata que sale de la caja</h2>
+      <h2 id="tituloV2">Plata que sale de la caja</h2>
       <div class="vao-fila">
         <div class="vao-campo"><label for="monto">Monto ($)</label><input id="monto" inputmode="decimal" placeholder="Ej.: 12.500"></div>
-        <div class="vao-campo"><label for="categoria">Categoría</label><select id="categoria"><option value="">Elegí…</option></select></div>
-        <div class="vao-campo"><label for="medio">Pagado con</label><select id="medio"><option value="EFECTIVO">💵 Efectivo</option><option value="TRANSFERENCIA">🏦 Transferencia</option><option value="DEBITO">💳 Débito</option><option value="QR_POSNET">💳 QR / Posnet</option></select></div>
+        <div class="vao-campo"><label for="categoria" id="lblCatV2">Categoría</label><select id="categoria"><option value="">Elegí…</option></select></div>
+        <div class="vao-campo"><label for="medio" id="lblMedioV2">Pagado con</label><select id="medio"><option value="EFECTIVO">💵 Efectivo</option><option value="TRANSFERENCIA">🏦 Transferencia</option><option value="DEBITO">💳 Débito</option><option value="QR_POSNET">💳 QR / Posnet</option></select></div>
       </div>
-      <div class="vao-campo"><label for="motivo">Motivo (qué se pagó)</label><input id="motivo" maxlength="120" placeholder="Ej.: pago a Distribuidora Sur, factura 1234"></div>
+      <div class="vao-campo"><label for="motivo" id="lblMotivoV2">Motivo (qué se pagó)</label><input id="motivo" maxlength="120" placeholder="Ej.: pago a Distribuidora Sur, factura 1234"></div>
       <div class="vao-fila">
         <div class="vao-campo"><label for="obs">Observación (opcional)</label><input id="obs" maxlength="150"></div>
         <div class="vao-campo"><label for="operador">Quién lo registra</label><input id="operador" maxlength="60"></div>
@@ -53,17 +63,33 @@
 <script src="vao-comun.js"></script>
 <script>
 const CATS = { PROVEEDORES: '🚚 Proveedores', SERVICIOS: '💡 Servicios', ALQUILER: '🏠 Alquiler', SUELDOS: '👥 Sueldos', IMPUESTOS: '🧾 Impuestos', COMPRAS: '🛒 Compras', DEUDAS: '🏦 Deudas', 'RETIRO DEL DUEÑO': '👤 Retiro del dueño', OTROS: '📌 Otros' };
+const CATS_IN = { 'APORTE DEL DUEÑO O FAMILIA': '👪 Aporte', 'AYUDA O ASIGNACIÓN': '🤝 Ayuda/asignación', 'SOBRANTE DE CAJA': '🪙 Sobrante (cambio)', 'PRÉSTAMO RECIBIDO': '🏦 Préstamo', OTROS: '📌 Otros' };   // v2
+let MODO = 'egreso';   // v2: 'egreso' = Salió plata · 'ingreso' = Entró plata
 let OP = null; const $ = id => document.getElementById(id);
+function _modoV2(m) {   // v2: cambia textos, categorías y destino; lo escrito en monto/motivo queda
+  MODO = m; OP = null; const ing = m === 'ingreso'; document.body.classList.toggle('modo-ingreso', ing);
+  document.querySelectorAll('#modoV2 [data-modo]').forEach(b => { const on = b.dataset.modo === m; b.classList.toggle('activo', on); b.setAttribute('aria-pressed', on); });
+  $('tituloV2').textContent = ing ? 'Plata que entra a la caja (no es venta)' : 'Plata que sale de la caja';
+  $('tabRegistrar').textContent = ing ? '💰 Registrar ingreso' : '💸 Registrar egreso';
+  $('btnRegistrar').textContent = ing ? '💰 Registrar ingreso' : '💸 Registrar egreso';
+  $('lblCatV2').textContent = ing ? '¿De dónde vino?' : 'Categoría';
+  $('lblMedioV2').textContent = ing ? 'Entró en' : 'Pagado con';
+  $('lblMotivoV2').textContent = ing ? 'Motivo (qué entró)' : 'Motivo (qué se pagó)';
+  $('motivo').placeholder = ing ? 'Ej.: Vivi me giró un aporte' : 'Ej.: pago a Distribuidora Sur, factura 1234';
+  const C = ing ? CATS_IN : CATS; $('categoria').innerHTML = '<option value="">Elegí…</option>' + Object.keys(C).map(k => '<option value="' + k + '">' + C[k] + '</option>').join('');
+  $('msg').classList.add('oculto');
+  if (!document.querySelector('[data-panel="historial"]').classList.contains('oculto')) cargar();
+}
 ['monto', 'categoria', 'medio', 'motivo'].forEach(id => document.getElementById(id).addEventListener('input', () => { OP = null; }));
 async function registrar() {
   const monto = VAO.num($('monto').value);
   if (!(monto > 0)) return VAO.msg('msg', 'Escribí el monto.', 'error');
   if (!$('categoria').value) return VAO.msg('msg', 'Elegí la categoría.', 'error');
-  if ($('motivo').value.trim().length < 3) return VAO.msg('msg', 'Escribí qué se pagó.', 'error');
-  OP = OP || VAO.opId('EGR'); VAO.operador($('operador').value.trim());
+  if ($('motivo').value.trim().length < 3) return VAO.msg('msg', MODO === 'ingreso' ? 'Escribí qué entró.' : 'Escribí qué se pagó.', 'error');
+  OP = OP || VAO.opId(MODO === 'ingreso' ? 'ING' : 'EGR'); VAO.operador($('operador').value.trim());
   const b = $('btnRegistrar'); b.disabled = true;
   try {
-    const r = await VAO.api('registrarEgreso', { opId: OP, monto, categoria: $('categoria').value, medio: $('medio').value, motivo: $('motivo').value, observacion: $('obs').value, operador: $('operador').value.trim() || 'Comercio' });
+    const r = await VAO.api(MODO === 'ingreso' ? 'registrarIngreso' : 'registrarEgreso', { opId: OP, monto, categoria: $('categoria').value, medio: $('medio').value, motivo: $('motivo').value, observacion: $('obs').value, operador: $('operador').value.trim() || 'Comercio' });
     if (!r.success) VAO.msg('msg', r.error, 'error'); else { VAO.msg('msg', r.mensaje, 'ok'); OP = null; ['monto', 'motivo', 'obs'].forEach(i => $(i).value = ''); $('categoria').value = ''; }
   } catch (e) { VAO.msg('msg', VAO.sinConexion, 'error'); }
   b.disabled = false;
@@ -71,19 +97,23 @@ async function registrar() {
 async function cargar() {
   $('historial').innerHTML = '<li class="vao-item">Cargando…</li>';
   try {
-    const r = await VAO.api('listarEgresos', { desde: $('desde').value, hasta: $('hasta').value });
+    const ing = MODO === 'ingreso', C = ing ? CATS_IN : CATS;   // v2
+    const r = await VAO.api(ing ? 'listarIngresos' : 'listarEgresos', { desde: $('desde').value, hasta: $('hasta').value });
     if (!r.success) { VAO.msg('msgHist', r.error, 'error'); $('historial').innerHTML = ''; return; }
-    $('kpis').innerHTML = '<div class="vao-kpi"><small>Total del período</small><b>' + VAO.pesos(r.total) + '</b></div>' + Object.keys(r.porCategoria).map(k => '<div class="vao-kpi"><small>' + (CATS[k] || k) + '</small><b>' + VAO.pesos(r.porCategoria[k]) + '</b></div>').join('');
-    $('historial').innerHTML = r.egresos.length ? r.egresos.map(x => '<li class="vao-item"><div class="izq"><b>' + VAO.pesos(x.monto) + ' · ' + VAO.esc(x.motivo) + '</b><small>' + x.fecha + ' ' + VAO.esc(x.hora) + ' · ' + (CATS[x.categoria] || VAO.esc(x.categoria)) + ' · ' + VAO.esc(x.medio) + (x.operador ? ' · ' + VAO.esc(x.operador) : '') + (x.observacion ? ' · ' + VAO.esc(x.observacion) : '') + '</small>' +
+    $('msgHist').classList.add('oculto'); if (ing) r.egresos = r.ingresos || [];
+    $('kpis').innerHTML = '<div class="vao-kpi"><small>Total del período</small><b>' + VAO.pesos(r.total) + '</b></div>' + Object.keys(r.porCategoria).map(k => '<div class="vao-kpi"><small>' + (C[k] || k) + '</small><b>' + VAO.pesos(r.porCategoria[k]) + '</b></div>').join('');
+    $('historial').innerHTML = r.egresos.length ? r.egresos.map(x => '<li class="vao-item"><div class="izq"><b>' + VAO.pesos(x.monto) + ' · ' + VAO.esc(x.motivo) + '</b><small>' + x.fecha + ' ' + VAO.esc(x.hora) + ' · ' + (C[x.categoria] || VAO.esc(x.categoria)) + ' · ' + VAO.esc(x.medio) + (x.operador ? ' · ' + VAO.esc(x.operador) : '') + (x.observacion ? ' · ' + VAO.esc(x.observacion) : '') + '</small>' +
       (x.automatico ? ' <span class="vao-chip gris">automático (Fiados)</span>' : '') + (x.anulado ? ' <span class="vao-chip rojo">ANULADO ' + x.anulado.fecha + ': ' + VAO.esc(x.anulado.motivo) + '</span>' : '') + '</div>' +
-      (x.automatico || x.anulado ? '' : '<button class="vao-btn chico peligro vao-escribe" data-f="' + x.fila + '">Anular</button>') + '</li>').join('') : '<li class="vao-item">No hay egresos en el período.</li>';
-    $('historial').querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => VAO.anular({ titulo: 'Anular egreso', accion: 'anularEgreso', datos: { fila: +b.dataset.f },
+      (x.automatico || x.anulado ? '' : '<button class="vao-btn chico peligro vao-escribe" data-f="' + x.fila + '">Anular</button>') + '</li>').join('') : '<li class="vao-item">' + (ing ? 'No hay ingresos anotados en el período.' : 'No hay egresos en el período.') + '</li>';
+    $('historial').querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => VAO.anular(ing ? { titulo: 'Anular ingreso', accion: 'anularIngreso', datos: { fila: +b.dataset.f },
+      describir: p => '<p>Se descuentan <b>' + VAO.pesos(p.monto) + '</b> (' + VAO.esc(p.medio) + ') de la caja. El ingreso del ' + p.fecha + ' («' + VAO.esc(p.motivo) + '») queda en el historial, marcado anulado.</p>', alTerminar: cargar } : { titulo: 'Anular egreso', accion: 'anularEgreso', datos: { fila: +b.dataset.f },
       describir: p => '<p>Se registra la devolución de <b>' + VAO.pesos(p.monto) + '</b> (' + VAO.esc(p.medio) + ') a la caja. El egreso del ' + p.fecha + ' («' + VAO.esc(p.motivo) + '») queda en el historial, marcado anulado.</p>', alTerminar: cargar })));
   } catch (e) { VAO.msg('msgHist', VAO.sinConexion, 'error'); }
 }
 VAO.iniciar({ modulo: 'extra_retiro_caja', titulo: 'Caja · egresos', icono: '💸', grupo: 'P3' }).then(ok => {
   if (!ok) return;
   $('categoria').innerHTML += Object.keys(CATS).map(k => '<option value="' + k + '">' + CATS[k] + '</option>').join('');
+  document.querySelectorAll('#modoV2 [data-modo]').forEach(b => b.addEventListener('click', () => { if (b.dataset.modo !== MODO) _modoV2(b.dataset.modo); }));   // v2
   $('operador').value = VAO.operador();
   const h = VAO.hoy(); $('hasta').value = h; $('desde').value = h.slice(0, 8) + '01';
   VAO.pestanas('tabs', t => { if (t === 'historial') cargar(); });
@@ -92,7 +122,7 @@ VAO.iniciar({ modulo: 'extra_retiro_caja', titulo: 'Caja · egresos', icono: '�
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'egresos', nombre: 'Egresos', version: '1' };
+window.VAO_PAGINA = { id: 'egresos', nombre: 'Egresos', version: '2' };
 </script>
 <script src="vao-version.js"></script>
 </body>
