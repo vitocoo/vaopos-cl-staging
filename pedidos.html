@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -38,6 +38,7 @@ html, body { overscroll-behavior-y: contain; }
 .plata span b { font-weight: 900; }
 .acc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .acc .verde { background: #2E7D32; color: #fff; } .acc .azul { background: #E3F2FD; color: #0D47A1; } .acc .wa { background: #E8F5E9; color: #1B5E20; }
+.mas { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--borde); }
 .hist { font-size: .72rem; color: var(--suave); margin-top: 6px; overflow-wrap: anywhere; }
 .toggle { display: flex; gap: 8px; margin-bottom: 10px; }
 .toggle button { flex: 1; border: 2px solid var(--borde); border-radius: 14px; padding: 11px 6px; font-family: inherit; font-weight: 800; font-size: .95rem; background: var(--papel); color: inherit; cursor: pointer; min-height: 50px; }
@@ -55,7 +56,7 @@ html, body { overscroll-behavior-y: contain; }
 <main class="vao oculto" id="vaoContenido">
   <div id="vaoAviso" class="oculto"></div>
   <nav class="vao-pestanas" id="tabs" role="tablist">
-    <button data-tab="agenda" class="activo">📅 Agenda</button>
+    <button data-tab="agenda" class="activo">🗓️ Agenda</button>
     <button data-tab="nuevo" id="tabNuevo">➕ Nuevo pedido</button>
   </nav>
 
@@ -157,13 +158,17 @@ function tarjeta(p) {
   const modo = p.modo === 'ENVIO' ? '🚚 Envío' + (p.costoEnvio ? ' ' + VAO.pesos(p.costoEnvio) : '') + (p.direccion ? ' · ' + VAO.esc(p.direccion) : '') : '🏪 Retira en el local' + (p.quienRetira ? ': ' + VAO.esc(p.quienRetira) : '');
   const plata = (p.total || p.sena) ? '<div class="plata">' + (p.total ? '<span>Total <b>' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + '</b></span>' : '') + (p.sena ? '<span>Seña <b>' + VAO.pesos(p.sena) + '</b></span>' : '') + (p.total ? '<span>Falta cobrar <b>' + VAO.pesos(p.saldo) + '</b></span>' : '') + '</div>' : '';
   let acc = '';
-  if (abierto) {
-    if (p.estado === 'PENDIENTE') acc += '<button class="vao-btn chico azul vao-escribe" data-a="LISTO">🔵 Está listo</button>';
-    acc += '<button class="vao-btn chico verde vao-escribe" data-a="ENTREGADO">🟢 Entregado</button>';
-    if (cli && p.telefono) acc += '<button class="vao-btn chico wa" data-a="WA_CONF">💬 Confirmar al cliente</button>' + (p.estado === 'LISTO' ? '<button class="vao-btn chico wa" data-a="WA_LISTO">📣 Avisar que está listo</button>' : '');
-    acc += '<button class="vao-btn chico vao-escribe" data-a="EDITAR">✏️ Editar</button><button class="vao-btn chico peligro vao-escribe" data-a="CANCELAR">🔴 Cancelar</button>';
+  if (abierto) {   // v2: a la vista solo el paso que sigue (+ avisar por WhatsApp cuando está listo); lo demás en «⋯ Más»
+    acc += p.estado === 'PENDIENTE' ? '<button class="vao-btn chico azul vao-escribe" data-a="LISTO">🔵 Está listo</button>' : '<button class="vao-btn chico verde vao-escribe" data-a="ENTREGADO">🟢 Entregado</button>';
+    if (cli && p.telefono && p.estado === 'LISTO') acc += '<button class="vao-btn chico wa" data-a="WA_LISTO">📣 Avisar que está listo</button>';
+    acc += '<button class="vao-btn chico" data-a="MAS" aria-expanded="false">⋯ Más</button>';
+    let mas = '';
+    if (p.estado === 'PENDIENTE') mas += '<button class="vao-btn chico verde vao-escribe" data-a="ENTREGADO">🟢 Entregado</button>';
+    if (cli && p.telefono) mas += '<button class="vao-btn chico wa" data-a="WA_CONF">💬 Confirmar al cliente</button>';
+    mas += '<button class="vao-btn chico vao-escribe" data-a="EDITAR">✏️ Editar</button><button class="vao-btn chico peligro vao-escribe" data-a="CANCELAR">🔴 Cancelar</button>';
+    acc += '</div><div class="acc mas oculto">' + mas;
   }
-  return '<div class="ped ' + p.estado + '" data-fila="' + p.fila + '"><div class="cab"><b>' + (cli ? '🧁 ' : '🚚 ') + VAO.esc(p.nombre) + '</b><span class="hora">' + (p.hora || 'sin hora') + '</span></div>' +
+  return '<div class="ped ' + p.estado + '" data-fila="' + p.fila + '"><div class="cab"><b>' + (cli ? '🧁 ' : '🚚 ') + VAO.esc(p.nombre) + '</b><span class="hora">' + (p.hora || '') + '</span></div>' +
     '<div class="det">' + VAO.esc(p.detalle) + '</div><div class="chips"><span class="est ' + p.estado + '">' + EST[p.estado] + '</span><span class="vao-chip gris">' + modo + '</span>' + (p.telefono ? '<span class="vao-chip gris">📞 ' + VAO.esc(p.telefono) + '</span>' : '') + '</div>' +
     plata + (p.observacion ? '<div class="hist">📝 ' + VAO.esc(p.observacion) + '</div>' : '') + (acc ? '<div class="acc">' + acc + '</div>' : '') + '<div class="cancelar-ph"></div>' + (p.historial ? '<div class="hist">🕘 ' + VAO.esc(p.historial) + '</div>' : '') + '</div>';
 }
@@ -173,7 +178,7 @@ function dibujar() {
   if (!l.length) { $('agenda').innerHTML = '<div class="vacio">' + (DIA ? 'No hay pedidos para ' + nombreDia(DIA).toLowerCase() + '.' : 'No hay pedidos pendientes. Tocá «➕ Nuevo pedido» para anotar uno.') + '</div>'; return; }
   const grupos = {}; l.forEach(p => { const k = (p.estado === 'PENDIENTE' || p.estado === 'LISTO') && p.fecha < HOY ? 'ATRASADO' : p.fecha; (grupos[k] = grupos[k] || []).push(p); });
   const claves = Object.keys(grupos).sort((a, b) => a === 'ATRASADO' ? -1 : b === 'ATRASADO' ? 1 : a < b ? -1 : 1);
-  $('agenda').innerHTML = claves.map(k => '<div class="dia-titulo' + (k === 'ATRASADO' ? ' atrasado' : '') + '">' + (k === 'ATRASADO' ? '⚠️ Atrasados (ya pasó el día)' : '📅 ' + nombreDia(k)) + ' · ' + grupos[k].length + '</div>' + grupos[k].map(tarjeta).join('')).join('');
+  $('agenda').innerHTML = claves.map(k => '<div class="dia-titulo' + (k === 'ATRASADO' ? ' atrasado' : '') + '">' + (k === 'ATRASADO' ? '⚠️ Atrasados (ya pasó el día)' : '🗓️ ' + nombreDia(k)) + ' · ' + grupos[k].length + '</div>' + grupos[k].map(tarjeta).join('')).join('');
   $('agenda').querySelectorAll('.ped [data-a]').forEach(b => b.addEventListener('click', () => accion(b.dataset.a, +b.closest('.ped').dataset.fila, b)));
 }
 function pedido(fila) { return PEDIDOS.find(p => p.fila === fila); }
@@ -188,7 +193,7 @@ async function cambiarEstado(p, estado, motivo, boton) {
 }
 function textoConfirmar(p) {
   const com = VAO.config.nombre_empresa || 'el local';
-  let t = 'Hola ' + p.nombre + '! Te confirmo tu pedido en ' + com + ':\n• ' + p.detalle + '\n📅 Entrega: ' + nombreDia(p.fecha).replace('Hoy', 'hoy').replace('Mañana', 'mañana') + (p.fecha === HOY || p.fecha === sumarDias(HOY, 1) ? ' ' + ddmm(p.fecha) : '') + (p.hora ? ' a las ' + p.hora : '') + '\n';
+  let t = 'Hola ' + p.nombre + '! Te confirmo tu pedido en ' + com + ':\n• ' + p.detalle + '\n🗓️ Entrega: ' + nombreDia(p.fecha).replace('Hoy', 'hoy').replace('Mañana', 'mañana') + (p.fecha === HOY || p.fecha === sumarDias(HOY, 1) ? ' ' + ddmm(p.fecha) : '') + (p.hora ? ' a las ' + p.hora : '') + '\n';
   t += p.modo === 'ENVIO' ? '🚚 Te lo enviamos' + (p.direccion ? ' a ' + p.direccion : '') + (p.costoEnvio ? ' (envío ' + VAO.pesos(p.costoEnvio) + ')' : '') + '\n' : '🏪 Retiro en el local' + (p.quienRetira ? ' (retira ' + p.quienRetira + ')' : '') + '\n';
   if (p.total) t += 'Total ' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + (p.sena ? ' · Seña ' + VAO.pesos(p.sena) : '') + ' · Falta ' + VAO.pesos(p.saldo) + '\n';
   return t + '¡Gracias!';
@@ -203,6 +208,7 @@ function accion(a, fila, boton) {
   if (a === 'WA_CONF') return VAO.whatsapp(textoConfirmar(p), p.telefono);
   if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), p.telefono);
   if (a === 'EDITAR') return editar(p);
+  if (a === 'MAS') { const m = boton.closest('.ped').querySelector('.mas'); const ab = m.classList.toggle('oculto') === false; boton.setAttribute('aria-expanded', ab); boton.textContent = ab ? '✕ Menos' : '⋯ Más'; return; }
   if (a === 'CANCELAR') {
     const ph = boton.closest('.ped').querySelector('.cancelar-ph');
     if (ph.innerHTML) { ph.innerHTML = ''; return; }
@@ -262,7 +268,7 @@ async function guardar() {
   b.disabled = false;
 }
 
-VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '📅', grupo: 'P3' }).then(ok => {
+VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️', grupo: 'P3' }).then(ok => {
   if (!ok) return;
   $('operador').value = VAO.operador(); $('fecha').value = sumarDias(HOY, 1);
   try { const d = JSON.parse(localStorage.getItem(BORRADOR) || 'null'); if (d) { CAMPOS.forEach(c => { if (d[c] != null) $(c).value = d[c]; }); setTipo(d.TIPO || 'CLIENTE'); setModo(d.MODO || 'RETIRO'); if (CAMPOS.some(c => c !== 'fecha' && d[c])) $('borrador').textContent = '💾 Tenías un pedido a medio escribir: sigue acá.'; } } catch (e) {}
@@ -281,7 +287,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '📅', g
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '1' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '2' };
 </script>
 <script src="vao-version.js"></script>
 </body>
