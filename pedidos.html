@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -45,6 +45,7 @@ html, body { overscroll-behavior-y: contain; }
 .toggle button.activo { border-color: var(--grupo); background: var(--grupo-fondo); color: var(--grupo-tinta); }
 .saldo-vivo { font-weight: 900; font-size: 1rem; margin: 2px 0 10px; }
 .cancelar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #FDECEA; }
+.confirmar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #E3F2FD; color: #0D47A1; } .confirmar-box p { margin: 0 0 8px; font-weight: 700; } .confirmar-box .si-c { background: #1565C0; color: #fff; }   /* v4 */
 .vacio { text-align: center; color: var(--suave); padding: 26px 10px; }
 #btnGuardar { background: #2E7D32; color: #fff; }
 .guardar-ico { font-size: .8rem; color: var(--suave); }
@@ -159,11 +160,11 @@ function tarjeta(p) {
   const plata = (p.total || p.sena) ? '<div class="plata">' + (p.total ? '<span>Total <b>' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + '</b></span>' : '') + (p.sena ? '<span>Seña <b>' + VAO.pesos(p.sena) + '</b></span>' : '') + (p.total ? '<span>Falta cobrar <b>' + VAO.pesos(p.saldo) + '</b></span>' : '') + '</div>' : '';
   let acc = '';
   if (abierto) {   // v2: a la vista solo el paso que sigue (+ avisar por WhatsApp cuando está listo); lo demás en «⋯ Más»
-    acc += p.estado === 'PENDIENTE' ? '<button class="vao-btn chico azul vao-escribe" data-a="LISTO">🔵 Está listo</button>' : '<button class="vao-btn chico verde vao-escribe" data-a="ENTREGADO">🟢 Entregado</button>';
+    acc += p.estado === 'PENDIENTE' ? '<button class="vao-btn chico azul vao-escribe" data-a="LISTO">🔵 Está listo</button>' : '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
     if (cli && p.telefono && p.estado === 'LISTO') acc += '<button class="vao-btn chico wa" data-a="WA_LISTO">📣 Avisar que está listo</button>';
     acc += '<button class="vao-btn chico" data-a="MAS" aria-expanded="false">⋯ Más</button>';
     let mas = '';
-    if (p.estado === 'PENDIENTE') mas += '<button class="vao-btn chico verde vao-escribe" data-a="ENTREGADO">🟢 Entregado</button>';
+    if (p.estado === 'PENDIENTE') mas += '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
     if (cli && p.telefono) mas += '<button class="vao-btn chico wa" data-a="WA_CONF">💬 Confirmar al cliente</button>';
     mas += '<button class="vao-btn chico vao-escribe" data-a="EDITAR">✏️ Editar</button><button class="vao-btn chico peligro vao-escribe" data-a="CANCELAR">🔴 Cancelar</button>';
     acc += '</div><div class="acc mas oculto">' + mas;
@@ -212,14 +213,25 @@ function textoListo(p) {
 }
 function accion(a, fila, boton) {
   const p = pedido(fila); if (!p) return;
-  if (a === 'LISTO' || a === 'ENTREGADO') return cambiarEstado(p, a, '', boton);
+  if (a === 'LISTO' || a === 'ENTREGADO') {   // v4: confirmar antes (un toque por error no cambia nada)
+    const ph = boton.closest('.ped').querySelector('.cancelar-ph');
+    if (ph.dataset.a === a && ph.innerHTML) { ph.innerHTML = ''; ph.dataset.a = ''; return; }
+    const ent = a === 'ENTREGADO';
+    ph.dataset.a = a;
+    ph.innerHTML = '<div class="confirmar-box"><p>' + (ent ? '¿Marcar como entregado el pedido de ' + VAO.esc(p.nombre) + '? Después no se puede cambiar.' : '¿El pedido de ' + VAO.esc(p.nombre) + ' ya está listo?') + '</p>' +
+      '<div class="acc"><button class="vao-btn chico si-c">' + (ent ? 'Sí, entregado' : 'Sí, está listo') + '</button><button class="vao-btn chico volver-c">Volver</button></div></div>';
+    ph.querySelector('.volver-c').onclick = () => { ph.innerHTML = ''; ph.dataset.a = ''; };
+    ph.querySelector('.si-c').onclick = (ev) => cambiarEstado(p, a, '', ev.target);
+    return;
+  }
   if (a === 'WA_CONF') return VAO.whatsapp(textoConfirmar(p), p.telefono);
   if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), p.telefono);
   if (a === 'EDITAR') return editar(p);
   if (a === 'MAS') { const m = boton.closest('.ped').querySelector('.mas'); const ab = m.classList.toggle('oculto') === false; boton.setAttribute('aria-expanded', ab); boton.textContent = ab ? '✕ Menos' : '⋯ Más'; return; }
   if (a === 'CANCELAR') {
     const ph = boton.closest('.ped').querySelector('.cancelar-ph');
-    if (ph.innerHTML) { ph.innerHTML = ''; return; }
+    if (ph.innerHTML && ph.dataset.a === 'CANCELAR') { ph.innerHTML = ''; ph.dataset.a = ''; return; }
+    ph.dataset.a = 'CANCELAR';
     ph.innerHTML = '<div class="cancelar-box"><div class="vao-campo"><label>Motivo de la cancelación (obligatorio)</label><input maxlength="120" class="motivo-c" placeholder="Ej.: el cliente avisó que no lo necesita"></div>' +
       '<div class="acc"><button class="vao-btn chico peligro conf-c">🔴 Confirmar cancelación</button><button class="vao-btn chico volver-c">Volver</button></div><p class="hist">El pedido no se borra: queda en el historial como cancelado.</p></div>';
     ph.querySelector('.volver-c').onclick = () => { ph.innerHTML = ''; };
@@ -295,7 +307,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '3' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '4' };
 </script>
 <script src="vao-version.js"></script>
 </body>
