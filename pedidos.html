@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -175,7 +175,15 @@ function tarjeta(p) {
 function dibujar() {
   dibujarSemana();
   let l = visibles(); if (DIA) l = l.filter(p => p.fecha === DIA);
-  if (!l.length) { $('agenda').innerHTML = '<div class="vacio">' + (DIA ? 'No hay pedidos para ' + nombreDia(DIA).toLowerCase() + '.' : 'No hay pedidos pendientes. Tocá «➕ Nuevo pedido» para anotar uno.') + '</div>'; return; }
+  if (!l.length) {   // v3: decir qué se está mirando (filtro, día, entregados) y ofrecer sacar el filtro
+    const quien = FILTRO === 'CLIENTE' ? ' de 🧁 clientes' : FILTRO === 'PROVEEDOR' ? ' de 🚚 proveedores' : '';
+    const que = $('verCerrados').checked ? 'No hay pedidos' + quien + ' (pendientes, entregados ni cancelados)' : 'No hay pedidos pendientes' + quien;
+    const cuando = DIA ? ' para ' + nombreDia(DIA).toLowerCase() : ($('verCerrados').checked ? ' en este último mes' : '');
+    const filtrado = FILTRO !== 'TODOS' || DIA;
+    $('agenda').innerHTML = '<div class="vacio">' + que + cuando + '.' + (filtrado ? '<br><button class="vao-btn" id="btnVerTodos" style="margin-top:10px;">👀 Ver todos</button>' : '<br>Tocá «➕ Nuevo pedido» para anotar uno.') + '</div>';
+    const bt = $('btnVerTodos'); if (bt) bt.addEventListener('click', () => { FILTRO = 'TODOS'; DIA = ''; document.querySelectorAll('#filtros [data-f]').forEach(x => x.classList.toggle('activo', x.dataset.f === 'TODOS')); dibujar(); });
+    return;
+  }
   const grupos = {}; l.forEach(p => { const k = (p.estado === 'PENDIENTE' || p.estado === 'LISTO') && p.fecha < HOY ? 'ATRASADO' : p.fecha; (grupos[k] = grupos[k] || []).push(p); });
   const claves = Object.keys(grupos).sort((a, b) => a === 'ATRASADO' ? -1 : b === 'ATRASADO' ? 1 : a < b ? -1 : 1);
   $('agenda').innerHTML = claves.map(k => '<div class="dia-titulo' + (k === 'ATRASADO' ? ' atrasado' : '') + '">' + (k === 'ATRASADO' ? '⚠️ Atrasados (ya pasó el día)' : '🗓️ ' + nombreDia(k)) + ' · ' + grupos[k].length + '</div>' + grupos[k].map(tarjeta).join('')).join('');
@@ -287,7 +295,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '2' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '3' };
 </script>
 <script src="vao-version.js"></script>
 </body>
