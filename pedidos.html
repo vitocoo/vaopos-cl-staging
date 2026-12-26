@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -45,6 +45,7 @@ html, body { overscroll-behavior-y: contain; }
 .toggle button.activo { border-color: var(--grupo); background: var(--grupo-fondo); color: var(--grupo-tinta); }
 .saldo-vivo { font-weight: 900; font-size: 1rem; margin: 2px 0 10px; }
 .cancelar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #FDECEA; }
+.aviso-ent { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #E8F5E9; color: #1B5E20; font-weight: 700; } .aviso-ent .acc { margin-top: 8px; }   /* v5 */
 .confirmar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #E3F2FD; color: #0D47A1; } .confirmar-box p { margin: 0 0 8px; font-weight: 700; } .confirmar-box .si-c { background: #1565C0; color: #fff; }   /* v4 */
 .vacio { text-align: center; color: var(--suave); padding: 26px 10px; }
 #btnGuardar { background: #2E7D32; color: #fff; }
@@ -70,6 +71,7 @@ html, body { overscroll-behavior-y: contain; }
       <label><input type="checkbox" id="verCerrados"> Ver entregados y cancelados</label>
     </div>
     <div id="msgAgenda" class="oculto"></div>
+    <div id="avisoEnt" class="aviso-ent oculto"></div>
     <div id="agenda"></div>
     <button class="vao-btn" id="btnRefrescar" style="margin-top:6px;">🔄 Actualizar la agenda</button>
   </section>
@@ -168,7 +170,7 @@ function tarjeta(p) {
     if (cli && p.telefono) mas += '<button class="vao-btn chico wa" data-a="WA_CONF">💬 Confirmar al cliente</button>';
     mas += '<button class="vao-btn chico vao-escribe" data-a="EDITAR">✏️ Editar</button><button class="vao-btn chico peligro vao-escribe" data-a="CANCELAR">🔴 Cancelar</button>';
     acc += '</div><div class="acc mas oculto">' + mas;
-  }
+  } else if (p.estado === 'ENTREGADO' && cli && p.telefono) acc += '<button class="vao-btn chico wa" data-a="WA_ENT">💬 Avisar que se entregó</button>';   // v5
   return '<div class="ped ' + p.estado + '" data-fila="' + p.fila + '"><div class="cab"><b>' + (cli ? '🧁 ' : '🚚 ') + VAO.esc(p.nombre) + '</b><span class="hora">' + (p.hora || '') + '</span></div>' +
     '<div class="det">' + VAO.esc(p.detalle) + '</div><div class="chips"><span class="est ' + p.estado + '">' + EST[p.estado] + '</span><span class="vao-chip gris">' + modo + '</span>' + (p.telefono ? '<span class="vao-chip gris">📞 ' + VAO.esc(p.telefono) + '</span>' : '') + '</div>' +
     plata + (p.observacion ? '<div class="hist">📝 ' + VAO.esc(p.observacion) + '</div>' : '') + (acc ? '<div class="acc">' + acc + '</div>' : '') + '<div class="cancelar-ph"></div>' + (p.historial ? '<div class="hist">🕘 ' + VAO.esc(p.historial) + '</div>' : '') + '</div>';
@@ -198,6 +200,7 @@ async function cambiarEstado(p, estado, motivo, boton) {
     if (!r.success) { VAO.toast(r.error, 'error'); if (boton) boton.disabled = false; return; }
     VAO.toast(r.mensaje, estado === 'CANCELADO' ? 'error' : 'ok');
     const i = PEDIDOS.findIndex(x => x.fila === p.fila); if (i >= 0 && r.pedido) PEDIDOS[i] = r.pedido; dibujar();
+    if (estado === 'ENTREGADO') avisoEntregado(r.pedido || p);   // v5
   } catch (e) { VAO.toast(VAO.sinConexion, 'error'); if (boton) boton.disabled = false; }
 }
 function textoConfirmar(p) {
@@ -206,6 +209,18 @@ function textoConfirmar(p) {
   t += p.modo === 'ENVIO' ? '🚚 Te lo enviamos' + (p.direccion ? ' a ' + p.direccion : '') + (p.costoEnvio ? ' (envío ' + VAO.pesos(p.costoEnvio) + ')' : '') + '\n' : '🏪 Retiro en el local' + (p.quienRetira ? ' (retira ' + p.quienRetira + ')' : '') + '\n';
   if (p.total) t += 'Total ' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + (p.sena ? ' · Seña ' + VAO.pesos(p.sena) : '') + ' · Falta ' + VAO.pesos(p.saldo) + '\n';
   return t + '¡Gracias!';
+}
+function textoEntregado(p) {   // v5: sin montos (el saldo todavía no se cobra desde Pedidos)
+  const com = VAO.config.nombre_empresa || 'el local', dia = ddmm(String(p.estadoFecha || '').slice(0, 10)) || ddmm(HOY);
+  const como = p.modo === 'ENVIO' ? 'se entregó' + (p.direccion ? ' en ' + p.direccion : '') : (p.quienRetira ? 'lo retiró ' + p.quienRetira : 'se retiró');
+  return 'Hola ' + p.nombre + '! Tu pedido (' + p.detalle + ') ya fue entregado: ' + como + ' el ' + dia + '. ¡Gracias por tu compra en ' + com + '!';
+}
+function avisoEntregado(p) {   // v5: aviso verde arriba de la agenda; WhatsApp solo con un toque (el celular bloquea abrirlo solo)
+  const a = $('avisoEnt'); if (!p || p.tipo !== 'CLIENTE' || !p.telefono) { a.classList.add('oculto'); a.innerHTML = ''; return; }
+  a.innerHTML = '✅ El pedido de ' + VAO.esc(p.nombre) + ' quedó entregado.<div class="acc"><button class="vao-btn chico wa" id="btnWaEnt">💬 Avisar por WhatsApp</button><button class="vao-btn chico" id="btnCerrarEnt">Cerrar</button></div>';
+  a.classList.remove('oculto');
+  $('btnWaEnt').onclick = () => { VAO.whatsapp(textoEntregado(p), p.telefono); a.classList.add('oculto'); };
+  $('btnCerrarEnt').onclick = () => { a.classList.add('oculto'); };
 }
 function textoListo(p) {
   const com = VAO.config.nombre_empresa || 'el local';
@@ -226,6 +241,7 @@ function accion(a, fila, boton) {
   }
   if (a === 'WA_CONF') return VAO.whatsapp(textoConfirmar(p), p.telefono);
   if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), p.telefono);
+  if (a === 'WA_ENT') return VAO.whatsapp(textoEntregado(p), p.telefono);   // v5
   if (a === 'EDITAR') return editar(p);
   if (a === 'MAS') { const m = boton.closest('.ped').querySelector('.mas'); const ab = m.classList.toggle('oculto') === false; boton.setAttribute('aria-expanded', ab); boton.textContent = ab ? '✕ Menos' : '⋯ Más'; return; }
   if (a === 'CANCELAR') {
@@ -307,7 +323,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '4' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '5' };
 </script>
 <script src="vao-version.js"></script>
 </body>
