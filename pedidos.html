@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -278,7 +278,7 @@ function numTxt(n) { return Number(n).toLocaleString('es-AR', { maximumFractionD
 function pintarItems() {
   const hay = ITEMS.length;
   $('itemsLista').innerHTML = ITEMS.map((x, i) => '<div class="itm' + (x.mano ? ' mano' : '') + '" data-i="' + i + '"><div class="n">' + VAO.esc(x.nombre) + '<small>' +
-    (x.mano ? '✍️ escrito a mano · no está en el inventario' : (x.stock > 0 ? 'del inventario · stock ' + x.stock : '⚠️ sin stock hoy (se encarga)')) + '</small></div>' +
+    (x.mano ? '✍️ escrito a mano · no está en el inventario' : x.stock == null ? 'del inventario' : (x.stock > 0 ? 'del inventario · stock ' + x.stock : '⚠️ sin stock hoy (se encarga)')) + '</small></div>' +
     '<div class="q"><button type="button" data-q="-1" aria-label="Uno menos">−</button><b>' + x.cant + '</b><button type="button" data-q="1" aria-label="Uno más">+</button></div>' +
     '<input inputmode="decimal" value="' + (x.precio ? numTxt(x.precio) : '') + '" placeholder="$" aria-label="Precio de ' + VAO.esc(x.nombre) + '"><button type="button" class="x" aria-label="Quitar">✕</button></div>').join('') +
     (hay ? '<div class="items-tot">Productos: ' + VAO.pesos(sumaItems()) + '</div>' : '');
@@ -317,7 +317,8 @@ function limpiarForm() {
 }
 function editar(p) {
   EDITANDO = p; OP = null;
-  ITEMS = (p.items || []).map(x => Object.assign({ stock: 1 }, x)); pintarItems();   // v6
+  ITEMS = (p.items || []).map(x => Object.assign({}, x, { stock: null })); pintarItems();   // v7: el stock real sale del inventario cargado
+  VAO.productos().then(ps => { if (EDITANDO !== p) return; ITEMS.forEach(x => { if (!x.mano) { const q = ps.find(y => String(y.id) === String(x.id)); x.stock = q ? (Number(q.stock) || 0) : 0; } }); pintarItems(); }).catch(() => {});
   $('nombre').value = p.nombre; $('telefono').value = p.telefono; $('fecha').value = p.fecha; $('hora').value = p.hora; $('detalle').value = notaDe(p);
   $('total').value = p.total ? numTxt(p.total) : ''; $('sena').value = p.sena || ''; $('quienRetira').value = p.quienRetira; $('costoEnvio').value = p.costoEnvio || ''; $('direccion').value = p.direccion; $('obs').value = p.observacion;
   setTipo(p.tipo); setModo(p.modo); $('tituloForm').textContent = '✏️ Editando el pedido de ' + p.nombre; $('tabNuevo').textContent = '✏️ Editar pedido';
@@ -374,7 +375,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '6' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '7' };
 </script>
 <script src="vao-version.js"></script>
 </body>
