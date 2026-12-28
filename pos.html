@@ -1827,7 +1827,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.88';   // V43.88 · botón Atrás del celular: en una rama (Ventas, Productos, Clientes, Plata) o en Vender vuelve al Inicio; el aviso «para salir, tocá Atrás otra vez» queda solo en el Inicio (pedido de Victor 28/12) ·   // V43.87 · Caja de hoy muestra los premios del juego entregados hoy (no es plata; pedido de Victor 25/12) ·   // V43.86 · 📣 Recomendar comparte el afiche vertical para celular con el menú de 4 botones (og-vao-pos-celular.jpg; aprobado por Victor 25/12) ·   // V43.85 · Flyers desde 📣 Promociones en el celular: el POS se da cuenta de que sale a otra página en el mismo toque (antes el Chrome del celular avisaba tarde y el «atrás» automático cancelaba la página; aviso de Victor 11/12) · V43.84 · desde una ventanita (📣 Promociones) Flyers y Juegos ya no se cancelan: al cerrar la ventanita, el «atrás» automático de la protección de salida cancelaba la página nueva y se volvía al menú; ahora, si el POS ya está saliendo hacia otra página, ese «atrás» no se hace (aviso de Victor 11/12) · V43.83 · «↺ Comenzar de nuevo» (antes «🗑 Limpiar») a la vista: en el cartel «Venta en curso» del Inicio, en la franja «🛒 En la venta» y dentro del carrito; carrito de la barra verde con productos y gris vacío (pedido de Victor 11/12) · V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.89';   // V43.89 · botón Atrás del celular: en una rama (Ventas, Productos, Clientes, Plata) o en Vender vuelve al Inicio; el aviso «para salir, tocá Atrás otra vez» queda solo en el Inicio. El freno extra se crea en el mismo toque que abre la rama (la 43.88 lo creaba al tocar Atrás y Chrome lo ignoraba: salía sin aviso; pedido de Victor 28/12) ·   // V43.87 · Caja de hoy muestra los premios del juego entregados hoy (no es plata; pedido de Victor 25/12) ·   // V43.86 · 📣 Recomendar comparte el afiche vertical para celular con el menú de 4 botones (og-vao-pos-celular.jpg; aprobado por Victor 25/12) ·   // V43.85 · Flyers desde 📣 Promociones en el celular: el POS se da cuenta de que sale a otra página en el mismo toque (antes el Chrome del celular avisaba tarde y el «atrás» automático cancelaba la página; aviso de Victor 11/12) · V43.84 · desde una ventanita (📣 Promociones) Flyers y Juegos ya no se cancelan: al cerrar la ventanita, el «atrás» automático de la protección de salida cancelaba la página nueva y se volvía al menú; ahora, si el POS ya está saliendo hacia otra página, ese «atrás» no se hace (aviso de Victor 11/12) · V43.83 · «↺ Comenzar de nuevo» (antes «🗑 Limpiar») a la vista: en el cartel «Venta en curso» del Inicio, en la franja «🛒 En la venta» y dentro del carrito; carrito de la barra verde con productos y gris vacío (pedido de Victor 11/12) · V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -3289,6 +3289,7 @@ function _inicioRenderV4374_() {
 }
 function _inicioAbrirV4374_(rama) {
     if (_dosColV4317_()) return;
+    if (rama) _ponerNivelV4389_(); else _quitarNivelV4389_();   // V43.89
     _inicioRamaV4374 = rama || '';
     document.body.classList.remove('vender-v4372'); document.body.classList.add('inicio-on-v4374');
     try { sessionStorage.setItem('vaoVenderV4372', ''); } catch (e) {}
@@ -3296,6 +3297,7 @@ function _inicioAbrirV4374_(rama) {
 }
 function _inicioCerrarV4374_() { document.body.classList.remove('inicio-on-v4374'); try { _medirTotalV438_(); } catch (e) {} }   // V43.77: al salir del Inicio se vuelve a medir la barra de Cobrar
 function _inicioVenderV4374_(buscar) {
+    _ponerNivelV4389_();   // V43.89
     _inicioCerrarV4374_(); document.body.classList.add('vender-v4372');
     try { sessionStorage.setItem('vaoVenderV4372', '1'); } catch (e) {}
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -6432,6 +6434,20 @@ new MutationObserver(function () {
         history.back();
     }
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+// V43.89: «freno» de nivel. Se agrega al historial EN EL TOQUE que abre una rama o Vender (Chrome ignora las entradas creadas sin un toque).
+// Atrás lo gasta y vuelve al Inicio; el freno de siempre (guarda) queda debajo, así en el Inicio Atrás sigue avisando antes de salir.
+var _nivelEnHistorialV4389 = false;   // var: puede consultarse antes de llegar a esta línea
+function _ponerNivelV4389_() {
+    if (_dosColV4317_() || _nivelEnHistorialV4389) return;
+    const ua = navigator.userActivation; if (ua && !ua.isActive) return;   // sin un toque (ej.: al abrir con venta a medias) no se pone: el navegador lo ignoraría
+    _ponerGuarda_();
+    try { history.pushState({ vaoNivel: 1 }, ''); _nivelEnHistorialV4389 = true; } catch (e) {}
+}
+function _quitarNivelV4389_() {   // volvió al Inicio con 🏠 (no con Atrás): se saca el freno de nivel para que no quede uno de más
+    if (!_nivelEnHistorialV4389) return;
+    _nivelEnHistorialV4389 = false; _ignorarPop = true;
+    try { history.back(); } catch (e) { _ignorarPop = false; }
+}
 window.addEventListener('popstate', function () {
     if (_ignorarPop) { _ignorarPop = false; return; }
     const capas = _capasAbiertas_();
@@ -6441,12 +6457,12 @@ window.addEventListener('popstate', function () {
         if (_capasAbiertas_().length && !_modalEnHistorial) { history.pushState({ vaoModal: 'capa' }, ''); _modalEnHistorial = 'capa'; }
         return;
     }
-    // V43.88: sin nada abierto, en el celular: si está en una rama o en Vender, Atrás vuelve al Inicio (y se repone la guarda); el aviso de salir es solo para el Inicio.
-    if (!_dosColV4317_() && (!document.body.classList.contains('inicio-on-v4374') || _inicioRamaV4374)) {
+    if (_nivelEnHistorialV4389) {   // V43.89: se gastó el freno de nivel → al Inicio, sin aviso (la guarda sigue puesta)
+        _nivelEnHistorialV4389 = false;
         _inicioAbrirV4374_('');
-        _guardaPuesta = false; _guardaPendiente = true; _ponerGuarda_();   // si el navegador no la respeta sin un toque, se repone en el próximo toque (como siempre)
         return;
     }
+    if (!_dosColV4317_() && (!document.body.classList.contains('inicio-on-v4374') || _inicioRamaV4374)) _inicioAbrirV4374_('');   // V43.89: sin freno de nivel (ej.: abrió con venta a medias): va al Inicio Y avisa
     // Sin nada abierto: se consumió la guarda. Avisar; si vuelve a tocar Atrás enseguida, sale (el navegador ya no tiene guarda).
     _guardaPuesta = false; _guardaPendiente = true; _avisoSalirHasta = Date.now() + 2500;
     mostrarToast('👋 Para salir de VAO POS, tocá Atrás otra vez', 'naranja');
