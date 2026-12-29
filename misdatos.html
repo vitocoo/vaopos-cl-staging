@@ -47,9 +47,9 @@
 .md-cargando::before { content: '⏳ '; }
 
 /* ── v2.6: 🛍️ Mi catálogo ── */
-.cat-enlace { display: flex; align-items: center; border: 2px solid var(--borde); border-radius: 10px; overflow: hidden; background: var(--papel); }
-.cat-enlace span { padding: 0 8px; color: var(--suave); font-size: .82rem; white-space: nowrap; }
-.cat-enlace input { flex: 1; min-width: 0; border: 0; font: inherit; color: var(--texto); background: transparent; padding: 10px 8px; min-height: 44px; }
+.cat-enlace { border: 2px solid var(--borde); border-radius: 10px; overflow: hidden; background: var(--papel); }   /* v2.7: la dirección arriba (chica) y el nombre abajo a lo ancho */
+.cat-enlace span { display: block; padding: 6px 10px 0; color: var(--suave); font-size: .78rem; overflow-wrap: anywhere; }
+.cat-enlace input { display: block; width: 100%; box-sizing: border-box; border: 0; font: inherit; font-size: 1.05rem; font-weight: 700; color: var(--texto); background: transparent; padding: 4px 10px 10px; min-height: 44px; }
 .cat-sw { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-weight: 700; min-height: 44px; cursor: pointer; }
 .cat-sw input { width: 22px; height: 22px; accent-color: #2E7D32; }
 .cat-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -443,7 +443,7 @@ VAO.iniciar({ modulo: null, titulo: 'Mis datos', icono: '🏪', grupo: 'P1' }).t
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.6' };   // 2.6 (servidor v049.3): 🛍️ Mi catálogo (nombre del enlace, publicado sí/no, ver, compartir y copiar; aviso si el WhatsApp no está completo) · 2.5 (servidor v047.1): 🔒 Cambiar mi PIN · 2.4   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
+window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.7' };   // 2.7: en el celular, la dirección del enlace arriba y el nombre abajo a lo ancho (antes quedaba cortado) · 2.6 (servidor v049.3): 🛍️ Mi catálogo (nombre del enlace, publicado sí/no, ver, compartir y copiar; aviso si el WhatsApp no está completo) · 2.5 (servidor v047.1): 🔒 Cambiar mi PIN · 2.4   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
 </script>
 <script src="vao-version.js"></script>
 </body>
