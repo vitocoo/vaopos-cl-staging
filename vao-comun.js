@@ -1,4 +1,5 @@
-/* vao-comun.js — v047.6 (10/12/2026): «⏳ Conectando con el servidor…» aparece ABAJO al centro (antes tapaba el nombre del comercio); 🏠 Inicio muestra ⏳ apenas se toca y un segundo toque no hace nada (antes podía volver dos pantallas atrás). v047.5 (10/12/2026): ESTILO UNIFICADO — encabezado igual a las ramas del POS: arriba el comercio (avatar y nombre), debajo 🏠 Inicio + barra del color de la rama con el nombre del botón del POS (sale de la matriz del servidor: apps[].destino/nombre/icono/tarjeta). Sin «← POS» ni sello P1/P2/PRO en la cabecera. 🏠 Inicio vuelve al POS igual que antes (atrás si se vino del POS). Los colores de las tarjetas y botones siguen a la rama. v046.6: cada pedido declara pantalla, versión de pantalla, versión de esta base y dispositivo (cli, para la bitácora del servidor); VAO.version = 046.6 (versiones.json «comun» avisa si hay una nueva); mensaje de sin conexión honesto (puede haberse guardado). v046.3: las pantallas abren al instante con la copia que ya guardó el POS en esta pestaña (configuración hasta 30 min, productos hasta 10 min) y la confirman con el servidor enseguida, sin esperar; el servidor sigue validando cada operación. v045.6: VAO.iniciar tolera pantallas sin contenedores estándar. v045.5: indicador de conexión, «Conectando…» al abrir (nunca pantalla en blanco), buscador sin tildes que avisa mientras carga y no se queda vacío si falla. v045.3: «← POS» vuelve atrás (el POS aparece al instante, sin recargar todo) cuando se llegó desde el POS. v045.2: WhatsApp con número internacional (54 9 …) y primero WhatsApp Business (regla de oro, 13/11/2026). v044.1 (STAGING AR). v044.1: aplicaciones base (sin prestación), menú para cambiar de aplicación con la misma sesión, P3 PRO.
+/* vao-comun.js — v047.7 (29/12/2026): 🇨🇱 teléfonos según el país del comercio (fila «pais» de la planilla): si es CL, el enlace de WhatsApp agrega 56 a un número de 9 dígitos y nunca le pone el 549 argentino; el ejemplo de los campos de teléfono sale del país. Sin «pais»: igual que antes.
+   v047.6 (10/12/2026): «⏳ Conectando con el servidor…» aparece ABAJO al centro (antes tapaba el nombre del comercio); 🏠 Inicio muestra ⏳ apenas se toca y un segundo toque no hace nada (antes podía volver dos pantallas atrás). v047.5 (10/12/2026): ESTILO UNIFICADO — encabezado igual a las ramas del POS: arriba el comercio (avatar y nombre), debajo 🏠 Inicio + barra del color de la rama con el nombre del botón del POS (sale de la matriz del servidor: apps[].destino/nombre/icono/tarjeta). Sin «← POS» ni sello P1/P2/PRO en la cabecera. 🏠 Inicio vuelve al POS igual que antes (atrás si se vino del POS). Los colores de las tarjetas y botones siguen a la rama. v046.6: cada pedido declara pantalla, versión de pantalla, versión de esta base y dispositivo (cli, para la bitácora del servidor); VAO.version = 046.6 (versiones.json «comun» avisa si hay una nueva); mensaje de sin conexión honesto (puede haberse guardado). v046.3: las pantallas abren al instante con la copia que ya guardó el POS en esta pestaña (configuración hasta 30 min, productos hasta 10 min) y la confirman con el servidor enseguida, sin esperar; el servidor sigue validando cada operación. v045.6: VAO.iniciar tolera pantallas sin contenedores estándar. v045.5: indicador de conexión, «Conectando…» al abrir (nunca pantalla en blanco), buscador sin tildes que avisa mientras carga y no se queda vacío si falla. v045.3: «← POS» vuelve atrás (el POS aparece al instante, sin recargar todo) cuando se llegó desde el POS. v045.2: WhatsApp con número internacional (54 9 …) y primero WhatsApp Business (regla de oro, 13/11/2026). v044.1 (STAGING AR). v044.1: aplicaciones base (sin prestación), menú para cambiar de aplicación con la misma sesión, P3 PRO.
    v044: Base compartida de los módulos de VAO POS.
    Un solo lugar para: dirección del servidor, sesión del comercio (el mismo PIN/token del POS), permisos por plan,
    navegación de vuelta al POS, mensajes y formato. Cada módulo es un HTML independiente que usa esta base.
@@ -9,7 +10,7 @@
   var qs = new URLSearchParams(location.search);
   var PREFIJO = String(qs.get('p') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   var TOKEN_KEY = 'vao_token_' + PREFIJO;
-  var VAO = window.VAO = { prefijo: PREFIJO, config: null, prestaciones: null, soloLectura: false, version: '047.6' };
+  var VAO = window.VAO = { prefijo: PREFIJO, config: null, prestaciones: null, soloLectura: false, version: '047.7' };
 
   // v046.3: copia que guarda el POS en esta pestaña (sessionStorage, mismas claves que el POS V43.18). Vencida = no se usa.
   VAO._snap = function (k, min) { try { var o = JSON.parse(sessionStorage.getItem(k + PREFIJO) || 'null'); return o && o.t && (Date.now() - o.t) < min * 60000 ? o : null; } catch (e) { return null; } };
@@ -92,6 +93,7 @@
     var aplicar = function (r) {
       if (!r || r.error) { VAO.sesionVencida(r && r.error); return null; }
       VAO.config = r.config || {}; VAO.prestaciones = r.prestaciones || null; VAO.soloLectura = !!(VAO.config.modoConsulta);
+      try { var ejT = VAO.telEjemplo(); if (ejT) document.querySelectorAll('input[inputmode="tel"]').forEach(function (i) { i.placeholder = ejT; }); } catch (e) {}   // v047.7: ejemplo según el país
       var nom = VAO.config.nombre_empresa || VAO.config.title || PREFIJO; var cc = document.getElementById('vaoComercio'); if (cc) cc.textContent = nom;
       try { VAO._ramaV0475_(opts); } catch (e) {}   // v047.5: rama y nombre del botón, desde la matriz del servidor
       var hab = !opts.modulo ? true : (VAO.prestaciones && VAO.prestaciones.modulos ? VAO.prestaciones.modulos[opts.modulo] === true : false);   // v044.1: sin prestación = base (todos los planes)
@@ -268,6 +270,7 @@
     document.querySelectorAll('[data-panel]').forEach(function (p) { p.classList.toggle('oculto', p.dataset.panel !== tab); });
   };
   // Compartir texto: WhatsApp (sin número = el usuario elige el contacto) o el menú del celular
+  VAO.telEjemplo = function () { var p = String((VAO.config && VAO.config.pais) || '').trim().toUpperCase(); return p === 'CL' ? 'Ej.: +56 9 1234 5678' : p === 'AR' ? 'Ej.: 2944 123456' : ''; };   // v047.7
   VAO.whatsapp = function (texto, telefono) { abrirWhatsAppVAO(telefono || '', texto); };   // v045.2: número internacional y primero WhatsApp Business
 })();
 
@@ -279,6 +282,8 @@ function _telWaVAO_(t) {
     var d = String(t || '').replace(/\D/g, '');
     if (!d) return '';
     if (d.indexOf('00') === 0) d = d.slice(2);
+    var paisV0477 = ''; try { paisV0477 = String((window.VAO && VAO.config && VAO.config.pais) || '').trim().toUpperCase(); } catch (e) {}
+    if (paisV0477 === 'CL') return d.length === 9 && /^[2-9]/.test(d) ? '56' + d : d;   // v047.7: Chile = 56 + 9 números (Subtel); nunca 549
     if (d.indexOf('549') === 0 && d.length === 13) return d;
     if (d.indexOf('54') === 0 && d.length === 12) return '549' + d.slice(2);   // celular argentino sin el 9
     if (d.charAt(0) === '0') d = d.slice(1);
