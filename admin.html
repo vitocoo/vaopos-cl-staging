@@ -1069,7 +1069,7 @@ function _banderaVAO(alto, sinMargen) {
     if (p === 'AR') return '<svg role="img" aria-label="Argentina" viewBox="0 0 30 20" style="' + s + '"><title>Argentina</title><rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.3" fill="#F6B40E"/></svg>';
     return '';
 }
-const APP_VERSION = 38;   // V38: 🗑️ Eliminar comercio (solo suspendidos, escribiendo el prefijo y ELIMINAR; copia previa; servidor v048.3). V37:   // V37: 🎁 Regalar meses (1, 3, 6 o 12 meses de P1, P2 o P3 PRO, sin pago; servidor v048.2). V36:   // V36: «Quitar fondo» ocupa una sola línea (estado · llave); «Ver detalle ▾» abre el informe completo. Sigue leyendo el estado real del servidor.
+const APP_VERSION = 39;   // V39: si no hay período PAGADO, el recuadro de cortesía lo dice (antes decía «ya se usó» aunque fuera un regalo). V38:   // V38: 🗑️ Eliminar comercio (solo suspendidos, escribiendo el prefijo y ELIMINAR; copia previa; servidor v048.3). V37:   // V37: 🎁 Regalar meses (1, 3, 6 o 12 meses de P1, P2 o P3 PRO, sin pago; servidor v048.2). V36:   // V36: «Quitar fondo» ocupa una sola línea (estado · llave); «Ver detalle ▾» abre el informe completo. Sigue leyendo el estado real del servidor.
 document.addEventListener('DOMContentLoaded', function(){
     var tag = document.createElement('span');
     tag.id = 'version-tag';
@@ -2250,7 +2250,7 @@ function renderVigenciaPagos() {
               '<div class="form-fila"><div class="form-grupo" style="max-width:120px;"><label class="form-label">Días</label><select class="form-input" id="vpCortesiaDias">' + [1,2,3,4,5,6,7].map(n => '<option>' + n + '</option>').join('') + '</select></div>' +
               '<div class="form-grupo"><label class="form-label">Motivo</label><input class="form-input" id="vpCortesiaMotivo" maxlength="200" placeholder="Ej.: demora del banco en acreditar"></div></div>' +
               '<button class="btn-accion" style="background:#6A1B9A;color:white;" onclick="vpPrevia(\'registrarCortesia\', this)">Vista previa</button><div id="vpBox_registrarCortesia"></div>'
-            : '<div class="ayuda" id="vpCortesiaNo">' + (k.historico ? 'Primero regularizá o registrá un pago (la cortesía es sobre un período contratado).' : 'Ya se usó la cortesía de este período (máximo una; no se encadenan).') + '</div>';
+            : '<div class="ayuda" id="vpCortesiaNo">' + (k.historico ? 'Primero regularizá o registrá un pago (la cortesía es sobre un período contratado).' : !(r.historial || []).some(x => /^(PAGO|PAGO_SIMULADO|REGULARIZACION)$/.test(x.tipo)) ? 'La cortesía es solo sobre un período PAGADO. Este comercio todavía no tiene pagos (un 🎁 regalo de meses no cuenta).' : 'Ya se usó la cortesía de este período (máximo una; no se encadenan).')   // V39 + '</div>';
         h += '</div>';
         // Regularizar
         if (r.puedeRegularizar) {
