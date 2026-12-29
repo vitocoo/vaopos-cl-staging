@@ -121,7 +121,7 @@ function nuevoCliente(nombreInicial) {
   const m = document.createElement('div'); m.className = 'vao-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Agregar cliente');
   m.innerHTML = '<div><h2 style="margin:0 0 8px">➕ Agregar cliente</h2>' +
     '<div class="vao-campo"><label for="ncNombre">Nombre</label><input id="ncNombre" maxlength="60" autocomplete="off" placeholder="Ej.: Rosa Pérez"></div>' +
-    '<div class="vao-campo"><label for="ncTel">Teléfono (WhatsApp, opcional)</label><input id="ncTel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Ej.: 2944 551234"></div>' +
+    '<div class="vao-campo"><label for="ncTel">Teléfono (WhatsApp, opcional)</label><input id="ncTel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Ej.: +56 9 1234 5678"></div>' +
     '<div id="ncMsg" class="oculto"></div>' +
     '<div class="vao-fila" style="margin-top:10px"><button class="vao-btn primario" id="ncGuardar" type="button">Guardar cliente</button><button class="vao-btn" id="ncCerrar" type="button">Cancelar</button></div></div>';
   document.body.appendChild(m);
@@ -157,7 +157,7 @@ VAO.iniciar({ modulo: 'extra_fiados_gestion', titulo: 'Clientes', icono: '👥',
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'clientes', nombre: 'Clientes', version: '3' };
+window.VAO_PAGINA = { id: 'clientes', nombre: 'Clientes', version: '4' };   // v4 (29/12/2026): ejemplo de teléfono de Chile
 </script>
 <script src="vao-version.js"></script>
 </body>

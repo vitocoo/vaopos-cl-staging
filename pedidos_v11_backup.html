@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D47A1">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vao-comun.css">
+<title>[STAGING] Pedidos · VAO POS</title>
+<style>/* pedidos.html v11 (29/12/2026): etapa A — TIPOS DE TRABAJO de cada comercio (🎨 Cuadro 3 semanas, 🎂 Torta 2 días…): al elegir uno la fecha se propone sola y se ve cuándo es el aviso; se crean y editan en «⚙️ Mis tipos de trabajo» (hoja TIPOS_PEDIDO_XX). El encargo queda vinculado al cliente de «Mis clientes» (o se lo agrega ahí mismo). Solo encargos de cliente. v10 (28/12/2026): al abrir, un encargo de cliente nuevo ya oculta «Agregar escrito a mano» (en v9 solo se ocultaba al cambiar de tipo). v9 (28/12/2026): etapa 2b parte 2 — un encargo de CLIENTE se arma solo con productos del inventario, como una venta (sin «escrito a mano»; los pedidos a proveedor siguen igual); cada encargo abierto y del inventario tiene «🛒 Cobrar en el POS», que abre el POS con sus productos y la seña ya pagada. v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+   La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
+html, body { overscroll-behavior-y: contain; }
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
+.semana button { border: 2px solid var(--borde); background: var(--papel); border-radius: 12px; padding: 6px 2px; cursor: pointer; font-family: inherit; color: inherit; min-height: 58px; }
+.semana button small { display: block; font-size: .68rem; color: var(--suave); font-weight: 700; text-transform: uppercase; }
+.semana button b { display: block; font-size: 1.05rem; }
+.semana button i { display: block; font-style: normal; font-size: .7rem; font-weight: 800; color: var(--grupo-tinta); min-height: 1em; }
+.semana button.hoy { border-color: var(--grupo); }
+.semana button.elegido { background: var(--grupo); color: #fff; border-color: var(--grupo); }
+.semana button.elegido small, .semana button.elegido i { color: #fff; }
+.filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+.filtros button { border: 0; border-radius: 999px; padding: 7px 12px; font-family: inherit; font-weight: 800; font-size: .82rem; background: var(--grupo-fondo); color: var(--grupo-tinta); cursor: pointer; min-height: 36px; }
+.filtros button.activo { background: var(--grupo); color: #fff; }
+.filtros label { font-size: .82rem; display: flex; gap: 5px; align-items: center; margin-left: auto; }
+.dia-titulo { font-weight: 900; font-size: .9rem; margin: 14px 2px 6px; color: var(--grupo-tinta); }
+.dia-titulo.atrasado { color: var(--rojo); }
+.ped { background: var(--papel); border-radius: 14px; box-shadow: var(--sombra); padding: 12px; margin-bottom: 10px; border-left: 6px solid #F9A825; }
+.ped.LISTO { border-left-color: #1E88E5; } .ped.ENTREGADO { border-left-color: #2E7D32; opacity: .8; } .ped.CANCELADO { border-left-color: #C62828; opacity: .7; }
+.ped .cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.ped .cab b { font-size: 1rem; overflow-wrap: anywhere; }
+.ped .hora { font-weight: 900; white-space: nowrap; }
+.ped .det { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ped .chips { display: flex; gap: 5px; flex-wrap: wrap; margin: 4px 0; }
+.est { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: .74rem; font-weight: 800; }
+.est.PENDIENTE { background: #FFF8E1; color: #8D6E00; } .est.LISTO { background: #E3F2FD; color: #0D47A1; } .est.ENTREGADO { background: #E8F5E9; color: #1B5E20; } .est.CANCELADO { background: #FDECEA; color: #B71C1C; }
+.plata { display: flex; gap: 12px; flex-wrap: wrap; font-size: .85rem; margin: 4px 0; }
+.plata span b { font-weight: 900; }
+.acc { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.acc .verde { background: #2E7D32; color: #fff; } .acc .azul { background: #E3F2FD; color: #0D47A1; } .acc .wa { background: #E8F5E9; color: #1B5E20; }
+.mas { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--borde); }
+.hist { font-size: .72rem; color: var(--suave); margin-top: 6px; overflow-wrap: anywhere; }
+.toggle { display: flex; gap: 8px; margin-bottom: 10px; }
+.toggle button { flex: 1; border: 2px solid var(--borde); border-radius: 14px; padding: 11px 6px; font-family: inherit; font-weight: 800; font-size: .95rem; background: var(--papel); color: inherit; cursor: pointer; min-height: 50px; }
+.toggle button.activo { border-color: var(--grupo); background: var(--grupo-fondo); color: var(--grupo-tinta); }
+.saldo-vivo { font-weight: 900; font-size: 1rem; margin: 2px 0 10px; }
+.vao-chip.verde { background: #E8F5E9; color: #1B5E20; }
+.sena-caja { margin: -4px 0 10px; padding: 10px; border-radius: 12px; background: var(--grupo-fondo); }
+.sena-caja select { width: 100%; }
+.sena-caja label.chk { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; margin-top: 8px; }
+.sena-caja label.chk input { width: 22px; height: 22px; flex: none; }
+.sena-op { display: flex; gap: 8px; margin: 6px 0; }
+.sena-op label { flex: 1; display: flex; gap: 6px; align-items: center; border: 2px solid var(--borde); border-radius: 12px; padding: 8px; font-weight: 700; background: var(--papel); }
+.tipos-v11 { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 6px; }
+.tipos-v11 button { border: 2px solid var(--borde); background: var(--papel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .85rem; }
+.tipos-v11 button.activo { border-color: var(--grupo); background: var(--grupo-fondo); }
+.aviso-v11 { font-size: .82rem; font-weight: 700; color: #6D4C41; margin: -4px 0 8px; }
+.cli-v11 { font-size: .8rem; margin: -6px 0 8px; }
+.cli-v11 .ok { color: #2E7D32; font-weight: 700; }
+.tt-fila { display: grid; grid-template-columns: 3.2em 1fr 4.2em 4.2em auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+.tt-fila input { width: 100%; min-width: 0; }
+.cancelar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #FDECEA; }
+.itm { display: flex; align-items: center; gap: 6px; background: var(--papel); border: 1px solid var(--borde); border-left: 4px solid #1E88E5; border-radius: 10px; padding: 7px 8px; margin-top: 6px; }   /* v6 */
+.itm.mano { border-left-color: #F9A825; } .itm .n { flex: 1; min-width: 0; font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; } .itm .n small { display: block; font-weight: 400; color: var(--suave); font-size: .72rem; }
+.itm .q { display: flex; align-items: center; gap: 4px; } .itm .q button, .itm .x { width: 32px; height: 32px; border-radius: 8px; border: 0; background: #E3F2FD; color: #0D47A1; font-weight: 900; font-size: 1rem; cursor: pointer; }
+.itm .q b { min-width: 22px; text-align: center; } .itm .x { background: #FDECEA; color: #B71C1C; } .itm input { width: 76px; padding: 6px; text-align: right; font-weight: 800; }
+#resProd { position: static; margin-top: 4px; }   /* v6: la lista de resultados empuja hacia abajo y no tapa «Agregar escrito a mano» */
+.items-tot { text-align: right; font-weight: 800; margin: 6px 2px 2px; } .lin-items { font-size: .86rem; line-height: 1.5; margin: 4px 0; }
+.aviso-ent { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #E8F5E9; color: #1B5E20; font-weight: 700; } .aviso-ent .acc { margin-top: 8px; }   /* v5 */
+.confirmar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #E3F2FD; color: #0D47A1; } .confirmar-box p { margin: 0 0 8px; font-weight: 700; } .confirmar-box .si-c { background: #1565C0; color: #fff; }   /* v4 */
+.vacio { text-align: center; color: var(--suave); padding: 26px 10px; }
+#btnGuardar { background: #2E7D32; color: #fff; }
+.guardar-ico { font-size: .8rem; color: var(--suave); }
+</style>
+</head>
+<body>
+<header id="vaoCabecera"></header>
+<div id="vaoBloqueo" class="oculto"></div>
+<main class="vao oculto" id="vaoContenido">
+  <div id="vaoAviso" class="oculto"></div>
+  <nav class="vao-pestanas" id="tabs" role="tablist">
+    <button data-tab="agenda" class="activo">🗓️ Agenda</button>
+    <button data-tab="nuevo" id="tabNuevo">➕ Nuevo pedido</button>
+  </nav>
+
+  <section data-panel="agenda">
+    <div class="semana" id="semana"></div>
+    <div class="filtros" id="filtros">
+      <button data-f="TODOS" class="activo">Todos</button>
+      <button data-f="CLIENTE">🧁 Clientes</button>
+      <button data-f="PROVEEDOR">🚚 Proveedores</button>
+      <label><input type="checkbox" id="verCerrados"> Ver entregados y cancelados</label>
+    </div>
+    <div id="msgAgenda" class="oculto"></div>
+    <div id="avisoEnt" class="aviso-ent oculto"></div>
+    <div id="agenda"></div>
+    <button class="vao-btn" id="btnRefrescar" style="margin-top:6px;">🔄 Actualizar la agenda</button>
+  </section>
+
+  <section data-panel="nuevo" class="oculto">
+    <div class="vao-tarjeta vao-escribe">
+      <h2 id="tituloForm">Nuevo pedido</h2>
+      <div class="toggle" id="tgTipo">
+        <button type="button" data-v="CLIENTE" class="activo">🧁 Encargo de cliente</button>
+        <button type="button" data-v="PROVEEDOR">🚚 Pedido a proveedor</button>
+      </div>
+      <div class="vao-fila">
+        <div class="vao-campo"><label for="nombre" id="lblNombre">Cliente</label><input id="nombre" maxlength="80" list="listaClientes" autocomplete="off" placeholder="Nombre"></div>
+        <div class="vao-campo"><label for="telefono">Teléfono</label><input id="telefono" inputmode="tel" maxlength="25" placeholder="Ej.: 294 4123456"></div>
+      </div>
+      <datalist id="listaClientes"></datalist>
+      <div class="cli-v11" id="cliV11"></div>
+      <div id="tiposBoxV11" class="oculto">
+        <label style="font-weight:700;font-size:.85rem;">Tipo de trabajo <small style="font-weight:400;">(propone la fecha y el aviso)</small></label>
+        <div class="tipos-v11" id="tiposV11"></div>
+      </div>
+      <div class="vao-fila">
+        <div class="vao-campo"><label for="fecha">Día de entrega</label><input id="fecha" type="date"></div>
+        <div class="vao-campo"><label for="hora">Hora (opcional)</label><input id="hora" type="time"></div>
+      </div>
+      <div class="vao-campo vao-buscar"><label for="buscarProd">Qué lleva — buscá en el inventario o escribilo</label><input id="buscarProd" autocomplete="off" maxlength="80" placeholder="Escribí parte del nombre"><div class="vao-resultados oculto" id="resProd"></div></div>
+      <button type="button" class="vao-btn chico" id="btnAMano">✍️ Agregar escrito a mano</button>
+      <div id="itemsLista"></div>
+      <div class="vao-campo"><label for="detalle" id="lblDetalle">Nota o detalle (si no elegís productos, escribí acá qué lleva)</label><textarea id="detalle" rows="2" maxlength="600" placeholder="Ej.: escrito «Feliz cumple Ana»"></textarea></div>
+      <div class="vao-fila">
+        <div class="vao-campo"><label for="total" id="lblTotal">Total ($, opcional)</label><input id="total" inputmode="decimal" placeholder="Ej.: 25.000"></div>
+        <div class="vao-campo"><label for="sena">Seña ($, opcional)</label><input id="sena" inputmode="decimal" placeholder="Ej.: 10.000"></div>
+      </div>
+      <div class="sena-caja oculto" id="senaCajaBox">
+        <div id="senaCajaInfo"></div>
+        <div class="vao-campo" id="senaMedioCampo"><label for="senaMedio">¿Cómo pagó la seña? (entra a la caja de hoy)</label><select id="senaMedio"><option value="EFECTIVO">💵 Efectivo</option><option value="TRANSFERENCIA">🏦 Transferencia</option><option value="DEBITO">💳 Débito</option><option value="QR_POSNET">📱 QR / Posnet</option></select></div>
+        <label class="chk"><input type="checkbox" id="senaNoReemb"> Si el cliente cancela, pierde la seña</label>
+      </div>
+      <div class="saldo-vivo" id="saldoVivo"></div>
+      <div class="toggle" id="tgModo">
+        <button type="button" data-v="RETIRO" class="activo">🏪 Retira en el local</button>
+        <button type="button" data-v="ENVIO">🚚 Envío</button>
+      </div>
+      <div id="bloqueRetiro" class="vao-campo"><label for="quienRetira">Quién retira (opcional)</label><input id="quienRetira" maxlength="80" placeholder="Ej.: su hermana Ana"></div>
+      <div id="bloqueEnvio" class="vao-fila oculto">
+        <div class="vao-campo"><label for="costoEnvio">Costo del envío ($)</label><input id="costoEnvio" inputmode="decimal" placeholder="Ej.: 2.000"></div>
+        <div class="vao-campo"><label for="direccion">Dirección</label><input id="direccion" maxlength="150"></div>
+      </div>
+      <div class="vao-fila">
+        <div class="vao-campo"><label for="obs">Observación (opcional)</label><input id="obs" maxlength="300"></div>
+        <div class="vao-campo"><label for="operador">Quién lo anota</label><input id="operador" maxlength="60"></div>
+      </div>
+      <p class="guardar-ico" id="borrador"></p>
+      <div id="msg" class="oculto"></div>
+      <div class="acc">
+        <button class="vao-btn" id="btnGuardar">💾 Guardar pedido</button>
+        <button class="vao-btn oculto" id="btnCancelarEdicion">Dejar de editar</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="staging-badge">STAGING</div>
+<script src="vao-comun.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const BORRADOR = 'vao_pedido_borrador_' + (new URLSearchParams(location.search).get('p') || '');
+let ITEMS = [];   // v6: productos del pedido { id, codigo, nombre, precio, cant, mano, stock }
+let PEDIDOS = [], HOY = VAO.hoy(), DIA = '', FILTRO = 'TODOS', OP = null, EDITANDO = null, TIPO = 'CLIENTE', MODO = 'RETIRO', CLIENTES = [];
+const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const fechaD = s => new Date(s + 'T12:00:00');
+const sumarDias = (s, n) => { const d = fechaD(s); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ddmm = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+const nombreDia = s => s === HOY ? 'Hoy' : s === sumarDias(HOY, 1) ? 'Mañana' : (DIAS[fechaD(s).getDay()] + ' ' + ddmm(s));
+const EST = { PENDIENTE: '🟡 Pendiente', LISTO: '🔵 Listo', ENTREGADO: '🟢 Entregado', CANCELADO: '🔴 Cancelado' };
+
+// ---------- Agenda ----------
+async function cargar() {
+  $('agenda').innerHTML = VAO.cargando('Buscando los pedidos…');
+  try {
+    const r = await VAO.api('pedidosListar', $('verCerrados').checked ? { desde: sumarDias(HOY, -30), hasta: sumarDias(HOY, 60) } : { desde: HOY, hasta: HOY });
+    if (!r.success) { $('agenda').innerHTML = ''; return VAO.msg('msgAgenda', r.error, 'error'); }
+    $('msgAgenda').classList.add('oculto'); PEDIDOS = r.pedidos || []; if (r.hoy) HOY = r.hoy;
+    dibujar();
+  } catch (e) { $('agenda').innerHTML = ''; VAO.msg('msgAgenda', VAO.sinConexion, 'error'); }
+}
+function visibles() {
+  return PEDIDOS.filter(p => (FILTRO === 'TODOS' || p.tipo === FILTRO) && ($('verCerrados').checked || p.estado === 'PENDIENTE' || p.estado === 'LISTO'));
+}
+function dibujarSemana() {
+  const abiertos = PEDIDOS.filter(p => (p.estado === 'PENDIENTE' || p.estado === 'LISTO') && (FILTRO === 'TODOS' || p.tipo === FILTRO));
+  let h = '';
+  for (let i = 0; i < 7; i++) {
+    const s = sumarDias(HOY, i), n = abiertos.filter(p => p.fecha === s).length;
+    h += '<button data-d="' + s + '" class="' + (s === HOY ? 'hoy ' : '') + (s === DIA ? 'elegido' : '') + '"><small>' + (i === 0 ? 'hoy' : DIAS[fechaD(s).getDay()]) + '</small><b>' + s.slice(8, 10) + '</b><i>' + (n ? n + (n === 1 ? ' ped.' : ' ped.') : '') + '</i></button>';
+  }
+  $('semana').innerHTML = h;
+  $('semana').querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { DIA = DIA === b.dataset.d ? '' : b.dataset.d; dibujar(); }));
+}
+function cobrablePOS(p) { return p.tipo === 'CLIENTE' && p.items && p.items.length && !p.items.some(x => x.mano) && !(p.modo === 'ENVIO' && p.costoEnvio > 0); }   // v9: igual que el servidor (_pedidoParaCobroV0486_)
+function senaEstado(p) {   // v8
+  const c = p.senaCaja; if (!c) return p.sena ? '<small>(anotada)</small>' : '';
+  return { EN_CAJA: '<small class="vao-chip verde">✔ en caja</small>', DEVUELTA: '<small class="vao-chip">↩ devuelta</small>', QUEDA: '<small class="vao-chip">quedó al comercio</small>', APLICADA: '<small class="vao-chip">✔ aplicada</small>' }[c.estado] || '';
+}
+const MEDIOS_TXT = { EFECTIVO: '💵 Efectivo', TRANSFERENCIA: '🏦 Transferencia', DEBITO: '💳 Débito', QR_POSNET: '📱 QR / Posnet' };
+// v11: tipos de trabajo del comercio y cliente vinculado
+let TIPOS = [], TIPO_T = '', CLI_SEL = '';
+function tipoDe(n) { return TIPOS.find(x => x.tipo === n); }
+function pintarTiposV11() {
+  const box = $('tiposBoxV11'); box.classList.toggle('oculto', TIPO !== 'CLIENTE');
+  const act = TIPOS.filter(x => x.activo);
+  $('tiposV11').innerHTML = act.map(x => '<button type="button" data-t="' + VAO.esc(x.tipo) + '" class="' + (x.tipo === TIPO_T ? 'activo' : '') + '">' + VAO.esc((x.icono ? x.icono + ' ' : '') + x.tipo) + ' <small>· ' + plazoTxt(x.plazoDias) + '</small></button>').join('') +
+    '<button type="button" data-t="__cfg" title="Crear o editar tipos">⚙️ ' + (act.length ? 'Tipos' : 'Crear mis tipos de trabajo') + '</button>';
+  avisoV11();
+}
+function plazoTxt(d) { return d === 0 ? 'mismo día' : d === 1 ? '1 día' : d % 7 === 0 && d >= 14 ? (d / 7) + ' semanas' : d + ' días'; }
+function avisoV11() {
+  let el = $('avisoV11'); if (!el) { el = document.createElement('div'); el.id = 'avisoV11'; el.className = 'aviso-v11'; $('fecha').closest('.vao-fila').after(el); }
+  const tt = TIPO === 'CLIENTE' && TIPO_T ? (EDITANDO && EDITANDO.tipoTrabajo === TIPO_T && EDITANDO.avisoDias != null ? { avisoDias: EDITANDO.avisoDias } : tipoDe(TIPO_T)) : null;
+  if (!tt || !$('fecha').value) { el.textContent = ''; return; }
+  const f = sumarDias($('fecha').value, -Number(tt.avisoDias || 0));
+  el.textContent = Number(tt.avisoDias) ? '🔔 Aviso ' + tt.avisoDias + (Number(tt.avisoDias) === 1 ? ' día' : ' días') + ' antes: el ' + f.slice(8, 10) + '/' + f.slice(5, 7) : '🔔 Aviso el mismo día de la entrega';
+}
+function elegirTipoV11(n) {
+  if (n === '__cfg') { abrirTiposV11(); return; }
+  TIPO_T = TIPO_T === n ? '' : n; OP = null;
+  const x = tipoDe(TIPO_T); if (x) $('fecha').value = sumarDias(HOY, Number(x.plazoDias) || 0);
+  pintarTiposV11(); guardarBorrador();
+}
+function pintarCliV11() {
+  const el = $('cliV11'); if (TIPO !== 'CLIENTE') { el.innerHTML = ''; return; }
+  const n = $('nombre').value.trim(); if (n.length < 2) { CLI_SEL = ''; el.innerHTML = ''; return; }
+  const c = CLIENTES.find(x => x.activo !== false && x.nombre.toLowerCase() === n.toLowerCase());
+  CLI_SEL = c ? c.clienteId : '';
+  el.innerHTML = c ? '<span class="ok">✔ Cliente de «Mis clientes»</span>' : 'No está en «Mis clientes». <button type="button" class="vao-btn chico" id="btnCliNuevoV11">➕ Agregarlo</button>';
+  const b = $('btnCliNuevoV11'); if (b) b.onclick = agregarCliV11;
+}
+async function agregarCliV11() {
+  const b = $('btnCliNuevoV11'); b.disabled = true; b.textContent = 'Agregando…';
+  try {
+    const r = await VAO.api('agregarCliente', { nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim() });
+    if (r.success || r.clienteId) { CLIENTES.push({ nombre: r.nombre || $('nombre').value.trim(), telefono: r.telefono || $('telefono').value.trim(), clienteId: r.clienteId, activo: true }); $('nombre').value = r.nombre || $('nombre').value.trim(); VAO.toast(r.mensaje || 'Cliente agregado.', 'ok'); }
+    else VAO.toast(r.error || 'No se pudo agregar.', 'error');
+  } catch (e) { VAO.toast(VAO.sinConexion, 'error'); }
+  pintarCliV11();
+}
+function abrirTiposV11() {
+  let w = $('tiposCfgV11');
+  if (!w) { w = document.createElement('div'); w.id = 'tiposCfgV11'; w.className = 'vao-tarjeta'; w.style.cssText = 'margin:8px 0;padding:12px;border:2px solid var(--grupo);'; $('tiposBoxV11').after(w); }
+  const fila = (x, i) => '<div class="tt-fila" data-i="' + i + '"><input class="tt-ic" maxlength="8" value="' + VAO.esc(x ? x.icono : '') + '" placeholder="🎂"><input class="tt-no" maxlength="30" value="' + VAO.esc(x ? x.tipo : '') + '" placeholder="' + (x ? '' : 'Ej.: Torta') + '">' +
+    '<input class="tt-pl" type="number" inputmode="numeric" min="0" max="365" value="' + (x ? x.plazoDias : '') + '" placeholder="días"><input class="tt-av" type="number" inputmode="numeric" min="0" max="60" value="' + (x ? x.avisoDias : '') + '" placeholder="aviso">' +
+    '<button type="button" class="vao-btn chico ' + (x ? '' : 'primario') + ' tt-ok">' + (x ? '💾' : '➕') + '</button>' + (x ? '<label style="grid-column:2 / -1;font-size:.78rem;"><input type="checkbox" class="tt-act"' + (x.activo ? ' checked' : '') + '> Activo (si lo apagás no aparece al cargar; los pedidos que lo tienen no cambian)</label>' : '') + '</div>';
+  w.innerHTML = '<b>⚙️ Mis tipos de trabajo</b><div style="font-size:.8rem;margin:4px 0 8px;">Plazo = cuántos días tarda en estar listo (la fecha se propone sola). Aviso = cuántos días antes de la entrega te avisamos. Ej.: 🎂 Torta · 2 · 1 — 🎨 Cuadro · 21 · 3.</div>' +
+    '<div class="tt-fila" style="font-size:.72rem;font-weight:700;"><span>Ícono</span><span>Nombre</span><span>Plazo</span><span>Aviso</span><span></span></div>' +
+    TIPOS.map(fila).join('') + fila(null, -1) + '<button type="button" class="vao-btn chico" id="ttCerrarV11">Cerrar</button>';
+  w.querySelectorAll('.tt-ok').forEach(b => b.onclick = () => guardarTipoV11(b.closest('.tt-fila')));
+  $('ttCerrarV11').onclick = () => w.remove();
+}
+async function guardarTipoV11(f) {
+  const i = Number(f.dataset.i), x = i >= 0 ? TIPOS[i] : null, b = f.querySelector('.tt-ok');
+  const d = { tipo: f.querySelector('.tt-no').value.trim(), icono: f.querySelector('.tt-ic').value.trim(), plazoDias: Number(f.querySelector('.tt-pl').value), avisoDias: Number(f.querySelector('.tt-av').value || 0), activo: x ? f.querySelector('.tt-act').checked : true };
+  if (f.querySelector('.tt-pl').value === '') { VAO.toast('Poné el plazo en días (0 = el mismo día).', 'error'); return; }
+  if (x) d.fila = x.fila;
+  b.disabled = true;
+  try {
+    const r = await VAO.api('pedidoTipoGuardar', d);
+    if (!r.success) { VAO.toast(r.error, 'error'); b.disabled = false; return; }
+    TIPOS = r.tipos || TIPOS; VAO.toast(r.mensaje, 'ok'); pintarTiposV11(); abrirTiposV11();
+  } catch (e) { VAO.toast(VAO.sinConexion, 'error'); b.disabled = false; }
+}
+function tarjeta(p) {
+  const abierto = p.estado === 'PENDIENTE' || p.estado === 'LISTO', cli = p.tipo === 'CLIENTE';
+  const modo = p.modo === 'ENVIO' ? '🚚 Envío' + (p.costoEnvio ? ' ' + VAO.pesos(p.costoEnvio) : '') + (p.direccion ? ' · ' + VAO.esc(p.direccion) : '') : '🏪 Retira en el local' + (p.quienRetira ? ': ' + VAO.esc(p.quienRetira) : '');
+  const plata = (p.total || p.sena) ? '<div class="plata">' + (p.total ? '<span>Total <b>' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + '</b></span>' : '') + (p.sena ? '<span>Seña <b>' + VAO.pesos(p.sena) + '</b> ' + senaEstado(p) + '</span>' : '') + (p.total ? '<span>Falta cobrar <b>' + VAO.pesos(p.saldo) + '</b></span>' : '') + '</div>' : '';
+  let acc = '';
+  if (abierto) {   // v2: a la vista solo el paso que sigue (+ avisar por WhatsApp cuando está listo); lo demás en «⋯ Más»
+    acc += p.estado === 'PENDIENTE' ? '<button class="vao-btn chico azul vao-escribe" data-a="LISTO">🔵 Está listo</button>' : '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
+    if (cli && p.telefono && p.estado === 'LISTO') acc += '<button class="vao-btn chico wa" data-a="WA_LISTO">📣 Avisar que está listo</button>';
+    if (cli) acc += cobrablePOS(p) ? '<button class="vao-btn chico primario vao-escribe" data-a="POS">🛒 Cobrar en el POS</button>' : '';   // v9
+    acc += '<button class="vao-btn chico" data-a="MAS" aria-expanded="false">⋯ Más</button>';
+    let mas = '';
+    if (p.estado === 'PENDIENTE') mas += '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
+    if (cli && p.telefono) mas += '<button class="vao-btn chico wa" data-a="WA_CONF">💬 Confirmar al cliente</button>';
+    mas += '<button class="vao-btn chico vao-escribe" data-a="EDITAR">✏️ Editar</button><button class="vao-btn chico peligro vao-escribe" data-a="CANCELAR">🔴 Cancelar</button>';
+    acc += '</div><div class="acc mas oculto">' + mas;
+  } else if (p.estado === 'ENTREGADO' && cli && p.telefono) acc += '<button class="vao-btn chico wa" data-a="WA_ENT">💬 Avisar que se entregó</button>';   // v5
+  const tt = p.tipoTrabajo ? tipoDe(p.tipoTrabajo) : null, tipoLin = p.tipoTrabajo ? '<div class="lin-items" style="font-weight:700;color:#6D4C41;">' + VAO.esc((tt && tt.icono ? tt.icono + ' ' : '') + p.tipoTrabajo) + (p.avisoFecha && abierto ? ' · 🔔 aviso ' + p.avisoFecha.slice(8, 10) + '/' + p.avisoFecha.slice(5, 7) : '') + (p.clienteId ? ' · 👤 en Mis clientes' : '') + '</div>' : (p.clienteId ? '<div class="lin-items">👤 en Mis clientes</div>' : '');   // v11
+  return '<div class="ped ' + p.estado + '" data-fila="' + p.fila + '"><div class="cab"><b>' + (cli ? '🧁 ' : '🚚 ') + VAO.esc(p.nombre) + '</b><span class="hora">' + (p.hora || '') + '</span></div>' + tipoLin +
+    (p.items && p.items.length ? '<div class="lin-items">' + p.items.map(x => (x.cant === 1 ? '1× ' : x.cant + '× ') + VAO.esc(x.nombre) + (x.mano ? ' ✍️' : '') + ' · ' + VAO.pesos(x.precio * x.cant)).join('<br>') + '</div>' + (notaDe(p) ? '<div class="det">' + VAO.esc(notaDe(p)) + '</div>' : '') : '<div class="det">' + VAO.esc(p.detalle) + '</div>') + '<div class="chips"><span class="est ' + p.estado + '">' + EST[p.estado] + '</span><span class="vao-chip gris">' + modo + '</span>' + (p.telefono ? '<span class="vao-chip gris">📞 ' + VAO.esc(p.telefono) + '</span>' : '') + '</div>' +
+    plata + (p.observacion ? '<div class="hist">📝 ' + VAO.esc(p.observacion) + '</div>' : '') + (acc ? '<div class="acc">' + acc + '</div>' : '') + '<div class="cancelar-ph"></div>' + (p.historial ? '<div class="hist">🕘 ' + VAO.esc(p.historial) + '</div>' : '') + '</div>';
+}
+function dibujar() {
+  dibujarSemana();
+  let l = visibles(); if (DIA) l = l.filter(p => p.fecha === DIA);
+  if (!l.length) {   // v3: decir qué se está mirando (filtro, día, entregados) y ofrecer sacar el filtro
+    const quien = FILTRO === 'CLIENTE' ? ' de 🧁 clientes' : FILTRO === 'PROVEEDOR' ? ' de 🚚 proveedores' : '';
+    const que = $('verCerrados').checked ? 'No hay pedidos' + quien + ' (pendientes, entregados ni cancelados)' : 'No hay pedidos pendientes' + quien;
+    const cuando = DIA ? ' para ' + nombreDia(DIA).toLowerCase() : ($('verCerrados').checked ? ' en este último mes' : '');
+    const filtrado = FILTRO !== 'TODOS' || DIA;
+    $('agenda').innerHTML = '<div class="vacio">' + que + cuando + '.' + (filtrado ? '<br><button class="vao-btn" id="btnVerTodos" style="margin-top:10px;">👀 Ver todos</button>' : '<br>Tocá «➕ Nuevo pedido» para anotar uno.') + '</div>';
+    const bt = $('btnVerTodos'); if (bt) bt.addEventListener('click', () => { FILTRO = 'TODOS'; DIA = ''; document.querySelectorAll('#filtros [data-f]').forEach(x => x.classList.toggle('activo', x.dataset.f === 'TODOS')); dibujar(); });
+    return;
+  }
+  const grupos = {}; l.forEach(p => { const k = (p.estado === 'PENDIENTE' || p.estado === 'LISTO') && p.fecha < HOY ? 'ATRASADO' : p.fecha; (grupos[k] = grupos[k] || []).push(p); });
+  const claves = Object.keys(grupos).sort((a, b) => a === 'ATRASADO' ? -1 : b === 'ATRASADO' ? 1 : a < b ? -1 : 1);
+  $('agenda').innerHTML = claves.map(k => '<div class="dia-titulo' + (k === 'ATRASADO' ? ' atrasado' : '') + '">' + (k === 'ATRASADO' ? '⚠️ Atrasados (ya pasó el día)' : '🗓️ ' + nombreDia(k)) + ' · ' + grupos[k].length + '</div>' + grupos[k].map(tarjeta).join('')).join('');
+  $('agenda').querySelectorAll('.ped [data-a]').forEach(b => b.addEventListener('click', () => accion(b.dataset.a, +b.closest('.ped').dataset.fila, b)));
+}
+function pedido(fila) { return PEDIDOS.find(p => p.fila === fila); }
+async function cambiarEstado(p, estado, motivo, boton, extra) {
+  if (boton) { boton.disabled = true; }
+  try {
+    const r = await VAO.api('pedidoEstado', Object.assign({ fila: p.fila, id: p.id, estado, motivo: motivo || '', operador: VAO.operador() || '' }, extra || {}));   // v8: + seña
+    if (!r.success) { VAO.toast(r.error, 'error'); if (boton) boton.disabled = false; return; }
+    VAO.toast(r.mensaje, estado === 'CANCELADO' && !/seña/.test(r.mensaje) ? 'error' : 'ok');
+    const i = PEDIDOS.findIndex(x => x.fila === p.fila); if (i >= 0 && r.pedido) PEDIDOS[i] = r.pedido; dibujar();
+    if (estado === 'ENTREGADO') avisoEntregado(r.pedido || p);   // v5
+  } catch (e) { VAO.toast(VAO.sinConexion, 'error'); if (boton) boton.disabled = false; }
+}
+function textoConfirmar(p) {
+  const com = VAO.config.nombre_empresa || 'el local';
+  let t = 'Hola ' + p.nombre + '! Te confirmo tu pedido en ' + com + ':\n• ' + p.detalle + '\n🗓️ Entrega: ' + nombreDia(p.fecha).replace('Hoy', 'hoy').replace('Mañana', 'mañana') + (p.fecha === HOY || p.fecha === sumarDias(HOY, 1) ? ' ' + ddmm(p.fecha) : '') + (p.hora ? ' a las ' + p.hora : '') + '\n';
+  t += p.modo === 'ENVIO' ? '🚚 Te lo enviamos' + (p.direccion ? ' a ' + p.direccion : '') + (p.costoEnvio ? ' (envío ' + VAO.pesos(p.costoEnvio) + ')' : '') + '\n' : '🏪 Retiro en el local' + (p.quienRetira ? ' (retira ' + p.quienRetira + ')' : '') + '\n';
+  if (p.total) t += 'Total ' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + (p.sena ? ' · Seña ' + VAO.pesos(p.sena) : '') + ' · Falta ' + VAO.pesos(p.saldo) + '\n';
+  if (p.sena && p.senaNoReemb) t += 'Importante: si cancelás el pedido, la seña no se devuelve.\n';   // v8
+  return t + '¡Gracias!';
+}
+function textoEntregado(p) {   // v5: sin montos (el saldo todavía no se cobra desde Pedidos)
+  const com = VAO.config.nombre_empresa || 'el local', dia = ddmm(String(p.estadoFecha || '').slice(0, 10)) || ddmm(HOY);
+  const como = p.modo === 'ENVIO' ? 'se entregó' + (p.direccion ? ' en ' + p.direccion : '') : (p.quienRetira ? 'lo retiró ' + p.quienRetira : 'se retiró');
+  return 'Hola ' + p.nombre + '! Tu pedido (' + p.detalle + ') ya fue entregado: ' + como + ' el ' + dia + '. ¡Gracias por tu compra en ' + com + '!';
+}
+function avisoEntregado(p) {   // v5: aviso verde arriba de la agenda; WhatsApp solo con un toque (el celular bloquea abrirlo solo)
+  const a = $('avisoEnt'); if (!p || p.tipo !== 'CLIENTE' || !p.telefono) { a.classList.add('oculto'); a.innerHTML = ''; return; }
+  a.innerHTML = '✅ El pedido de ' + VAO.esc(p.nombre) + ' quedó entregado.<div class="acc"><button class="vao-btn chico wa" id="btnWaEnt">💬 Avisar por WhatsApp</button><button class="vao-btn chico" id="btnCerrarEnt">Cerrar</button></div>';
+  a.classList.remove('oculto');
+  $('btnWaEnt').onclick = () => { VAO.whatsapp(textoEntregado(p), p.telefono); a.classList.add('oculto'); };
+  $('btnCerrarEnt').onclick = () => { a.classList.add('oculto'); };
+}
+function textoListo(p) {
+  const com = VAO.config.nombre_empresa || 'el local';
+  return 'Hola ' + p.nombre + '! Tu pedido ya está listo' + (p.modo === 'ENVIO' ? ' y sale para el envío.' : ' para retirar en ' + com + '.') + (p.total && p.saldo ? ' Falta abonar ' + VAO.pesos(p.saldo) + '.' : '') + ' ¡Gracias!';
+}
+function accion(a, fila, boton) {
+  const p = pedido(fila); if (!p) return;
+  if (a === 'LISTO' || a === 'ENTREGADO') {   // v4: confirmar antes (un toque por error no cambia nada)
+    const ph = boton.closest('.ped').querySelector('.cancelar-ph');
+    if (ph.dataset.a === a && ph.innerHTML) { ph.innerHTML = ''; ph.dataset.a = ''; return; }
+    const ent = a === 'ENTREGADO';
+    ph.dataset.a = a;
+    ph.innerHTML = '<div class="confirmar-box"><p>' + (ent ? '¿Marcar como entregado el pedido de ' + VAO.esc(p.nombre) + '? Después no se puede cambiar.' + (cobrablePOS(p) ? '<br>Si todavía no lo cobraste, mejor tocá <b>«🛒 Cobrar en el POS»</b>: cobra y lo entrega en un solo paso.' : '') + (p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? '<br><b>La seña (' + VAO.pesos(p.senaCaja.monto) + ') ya está en la caja:</b> cobrá en el POS el total; la seña se descuenta de la caja sola.' : '') : '¿El pedido de ' + VAO.esc(p.nombre) + ' ya está listo?') + '</p>' +
+      '<div class="acc"><button class="vao-btn chico si-c">' + (ent ? 'Sí, entregado' : 'Sí, está listo') + '</button><button class="vao-btn chico volver-c">Volver</button></div></div>';
+    ph.querySelector('.volver-c').onclick = () => { ph.innerHTML = ''; ph.dataset.a = ''; };
+    ph.querySelector('.si-c').onclick = (ev) => cambiarEstado(p, a, '', ev.target);
+    return;
+  }
+  if (a === 'POS') { location.href = VAO.urlPos() + '&pedido=' + encodeURIComponent(p.fila + '.' + p.id); return; }   // v9: el POS carga el pedido y abre el cobro
+  if (a === 'WA_CONF') return VAO.whatsapp(textoConfirmar(p), p.telefono);
+  if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), p.telefono);
+  if (a === 'WA_ENT') return VAO.whatsapp(textoEntregado(p), p.telefono);   // v5
+  if (a === 'EDITAR') return editar(p);
+  if (a === 'MAS') { const m = boton.closest('.ped').querySelector('.mas'); const ab = m.classList.toggle('oculto') === false; boton.setAttribute('aria-expanded', ab); boton.textContent = ab ? '✕ Menos' : '⋯ Más'; return; }
+  if (a === 'CANCELAR') {
+    const ph = boton.closest('.ped').querySelector('.cancelar-ph');
+    if (ph.innerHTML && ph.dataset.a === 'CANCELAR') { ph.innerHTML = ''; ph.dataset.a = ''; return; }
+    ph.dataset.a = 'CANCELAR';
+    const c = p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? p.senaCaja : null;   // v8
+    const senaHtml = !c ? '' : '<p><b>Este pedido tiene una seña de ' + VAO.pesos(c.monto) + ' en la caja.</b>' + (p.senaNoReemb ? ' Se acordó que si cancela, pierde la seña.' : '') + '</p>' +
+      '<div class="sena-op"><label><input type="radio" name="sa' + p.fila + '" value="DEVOLVER"' + (p.senaNoReemb ? '' : ' checked') + '> ↩ Devolver la seña</label><label><input type="radio" name="sa' + p.fila + '" value="QUEDA"' + (p.senaNoReemb ? ' checked' : '') + '> El comercio se la queda</label></div>' +
+      '<div class="vao-campo medio-dev' + (p.senaNoReemb ? ' oculto' : '') + '"><label>¿Cómo se devuelve? (sale de la caja de hoy)</label><select class="medio-c">' + Object.keys(MEDIOS_TXT).map(k => '<option value="' + k + '"' + (k === c.medio ? ' selected' : '') + '>' + MEDIOS_TXT[k] + '</option>').join('') + '</select></div>' +
+      '<div class="vao-campo"><label>¿Quién autoriza? (supervisor, obligatorio)</label><input maxlength="40" class="sup-c" placeholder="Nombre"></div>';
+    ph.innerHTML = '<div class="cancelar-box"><div class="vao-campo"><label>Motivo de la cancelación (obligatorio)</label><input maxlength="120" class="motivo-c" placeholder="Ej.: el cliente avisó que no lo necesita"></div>' + senaHtml +
+      '<div class="acc"><button class="vao-btn chico peligro conf-c">🔴 Confirmar cancelación</button><button class="vao-btn chico volver-c">Volver</button></div><p class="hist">El pedido no se borra: queda en el historial como cancelado.</p></div>';
+    ph.querySelector('.volver-c').onclick = () => { ph.innerHTML = ''; };
+    if (c) ph.querySelectorAll('.sena-op input').forEach(r => r.addEventListener('change', () => ph.querySelector('.medio-dev').classList.toggle('oculto', r.value === 'QUEDA' && r.checked)));
+    ph.querySelector('.conf-c').onclick = (ev) => {
+      const m = ph.querySelector('.motivo-c').value.trim(); if (m.length < 3) { VAO.toast('Escribí el motivo (al menos 3 letras).', 'error'); return; }
+      let extra = null;
+      if (c) {   // v8
+        const acc = (ph.querySelector('.sena-op input:checked') || {}).value, sup = ph.querySelector('.sup-c').value.trim();
+        if (!acc) { VAO.toast('Elegí qué pasa con la seña.', 'error'); return; }
+        if (sup.length < 2) { VAO.toast('Escribí quién autoriza.', 'error'); return; }
+        extra = { senaAccion: acc, supervisor: sup, senaMedio: ph.querySelector('.medio-c').value };
+      }
+      cambiarEstado(p, 'CANCELADO', m, ev.target, extra);
+    };
+    ph.querySelector('.motivo-c').focus();
+  }
+}
+
+// ---------- Formulario ----------
+function senaCaja(s) {   // v8: solo encargos de cliente
+  const box = $('senaCajaBox'), c = EDITANDO && EDITANDO.senaCaja;
+  box.classList.toggle('oculto', TIPO !== 'CLIENTE' || !(s > 0 || c));
+  $('sena').readOnly = !!c;
+  $('senaMedioCampo').classList.toggle('oculto', !!c);
+  $('senaCajaInfo').innerHTML = c ? '✔ La seña de ' + VAO.pesos(c.monto) + ' ya está en la caja (' + (MEDIOS_TXT[c.medio] || c.medio) + '). Su monto no se cambia.' : (EDITANDO && EDITANDO.sena ? 'Esta seña estaba solo anotada: al guardar, entra a la caja de hoy.' : '');
+}
+function setToggle(id, v) { document.querySelectorAll('#' + id + ' [data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === v)); }
+function setTipo(v) { TIPO = v; setTimeout(() => { saldo(); pintarTiposV11(); pintarCliV11(); }, 0); $('btnAMano').classList.toggle('oculto', v === 'CLIENTE'); $('lblDetalle').textContent = v === 'CLIENTE' ? 'Nota (opcional)' : 'Nota o detalle (si no elegís productos, escribí acá qué lleva)'; /* v9 */ setToggle('tgTipo', v); $('lblNombre').textContent = v === 'PROVEEDOR' ? 'Proveedor' : 'Cliente'; $('nombre').placeholder = v === 'PROVEEDOR' ? 'Ej.: Distribuidora Sur' : 'Nombre'; $('nombre').setAttribute('list', v === 'CLIENTE' ? 'listaClientes' : ''); }
+function setModo(v) { MODO = v; setToggle('tgModo', v); $('bloqueRetiro').classList.toggle('oculto', v !== 'RETIRO'); $('bloqueEnvio').classList.toggle('oculto', v !== 'ENVIO'); saldo(); }
+// ===== v6: productos del pedido (formato carrito) =====
+function resumenItems(l) { return l.map(x => (x.cant === 1 ? '' : x.cant + '× ') + x.nombre).join(', '); }   // igual que el servidor (_resumenItemsV0481_)
+function notaDe(p) { if (!p.items || !p.items.length) return p.detalle; const r = resumenItems(p.items); return p.detalle.indexOf(r) === 0 ? p.detalle.slice(r.length).replace(/^ · /, '') : p.detalle; }
+function sumaItems() { return Math.round(ITEMS.reduce((s, x) => s + (Number(x.precio) || 0) * x.cant, 0) * 100) / 100; }
+function numTxt(n) { return Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }   // 33.000 · 1.200,5 (VAO.num lo lee bien)
+function pintarItems() {
+  const hay = ITEMS.length;
+  $('itemsLista').innerHTML = ITEMS.map((x, i) => '<div class="itm' + (x.mano ? ' mano' : '') + '" data-i="' + i + '"><div class="n">' + VAO.esc(x.nombre) + '<small>' +
+    (x.mano ? '✍️ escrito a mano · no está en el inventario' : x.stock == null ? 'del inventario' : (x.stock > 0 ? 'del inventario · stock ' + x.stock : '⚠️ sin stock hoy (se encarga)')) + '</small></div>' +
+    '<div class="q"><button type="button" data-q="-1" aria-label="Uno menos">−</button><b>' + x.cant + '</b><button type="button" data-q="1" aria-label="Uno más">+</button></div>' +
+    '<input inputmode="decimal" value="' + (x.precio ? numTxt(x.precio) : '') + '" placeholder="$" aria-label="Precio de ' + VAO.esc(x.nombre) + '"><button type="button" class="x" aria-label="Quitar">✕</button></div>').join('') +
+    (hay ? '<div class="items-tot">Productos: ' + VAO.pesos(sumaItems()) + '</div>' : '');
+  $('itemsLista').querySelectorAll('.itm').forEach(el => {
+    const x = ITEMS[+el.dataset.i];
+    el.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { x.cant = Math.max(1, x.cant + Number(b.dataset.q)); cambioItems(true); }));
+    el.querySelector('.x').addEventListener('click', () => { ITEMS.splice(+el.dataset.i, 1); cambioItems(true); });
+    el.querySelector('input').addEventListener('input', ev => { x.precio = VAO.num(ev.target.value); cambioItems(false); });
+  });
+  $('total').readOnly = hay; $('lblTotal').textContent = hay ? 'Total ($, suma de productos)' : 'Total ($, opcional)';
+  if (hay) $('total').value = numTxt(sumaItems());
+}
+function cambioItems(repintar) {
+  OP = null;
+  if (repintar) pintarItems(); else { $('total').value = numTxt(sumaItems()); const t = document.querySelector('#itemsLista .items-tot'); if (t) t.textContent = 'Productos: ' + VAO.pesos(sumaItems()); }
+  saldo(); guardarBorrador();
+}
+function agregarItem(it) {
+  const ya = it.id ? ITEMS.find(x => x.id === it.id) : null;
+  if (ya) ya.cant++; else ITEMS.push(it);
+  cambioItems(true);   // sin cartel: la línea aparece en la lista (el cartel taparía los botones de abajo)
+}
+function saldo() {
+  const t = VAO.num($('total').value) || 0, s = VAO.num($('sena').value) || 0, e = MODO === 'ENVIO' ? (VAO.num($('costoEnvio').value) || 0) : 0;
+  senaCaja(s);   // v8
+  $('saldoVivo').innerHTML = t ? 'Falta cobrar: ' + VAO.pesos(Math.max(0, t + e - s)) + (e ? ' <small>(incluye el envío)</small>' : '') + (s > t + e ? ' <span class="vao-chip rojo">la seña es mayor que el total</span>' : '') : '';
+}
+const CAMPOS = ['nombre', 'telefono', 'fecha', 'hora', 'detalle', 'total', 'sena', 'quienRetira', 'costoEnvio', 'direccion', 'obs'];
+function guardarBorrador() {
+  if (EDITANDO) return;
+  try { const d = { TIPO, MODO, ITEMS, TIPO_T }; CAMPOS.forEach(c => d[c] = $(c).value); localStorage.setItem(BORRADOR, JSON.stringify(d)); $('borrador').textContent = (ITEMS.length || CAMPOS.some(c => c !== 'fecha' && d[c])) ? '💾 Borrador guardado en este equipo (si se cierra, sigue acá).' : ''; } catch (e) {}
+}
+function limpiarForm() {
+  TIPO_T = ''; CLI_SEL = ''; const cfg = $('tiposCfgV11'); if (cfg) cfg.remove();   // v11
+  CAMPOS.forEach(c => $(c).value = ''); $('senaMedio').value = 'EFECTIVO'; $('senaNoReemb').checked = false; ITEMS = []; $('buscarProd').value = ''; pintarItems(); $('fecha').value = sumarDias(HOY, 1); setTipo('CLIENTE'); setModo('RETIRO'); OP = null; EDITANDO = null;
+  $('tituloForm').textContent = 'Nuevo pedido'; $('tabNuevo').textContent = '➕ Nuevo pedido'; $('btnCancelarEdicion').classList.add('oculto'); $('btnGuardar').textContent = '💾 Guardar pedido';
+  try { localStorage.removeItem(BORRADOR); } catch (e) {} $('borrador').textContent = ''; saldo();
+}
+function editar(p) {
+  EDITANDO = p; OP = null; TIPO_T = p.tipoTrabajo || ''; CLI_SEL = p.clienteId || '';   // v11
+  $('senaMedio').value = (p.senaCaja && p.senaCaja.medio) || 'EFECTIVO'; $('senaNoReemb').checked = !!p.senaNoReemb;   // v8
+  ITEMS = (p.items || []).map(x => Object.assign({}, x, { stock: null })); pintarItems();   // v7: el stock real sale del inventario cargado
+  VAO.productos().then(ps => { if (EDITANDO !== p) return; ITEMS.forEach(x => { if (!x.mano) { const q = ps.find(y => String(y.id) === String(x.id)); x.stock = q ? (Number(q.stock) || 0) : 0; } }); pintarItems(); }).catch(() => {});
+  $('nombre').value = p.nombre; $('telefono').value = p.telefono; $('fecha').value = p.fecha; $('hora').value = p.hora; $('detalle').value = notaDe(p);
+  $('total').value = p.total ? numTxt(p.total) : ''; $('sena').value = p.sena || ''; $('quienRetira').value = p.quienRetira; $('costoEnvio').value = p.costoEnvio || ''; $('direccion').value = p.direccion; $('obs').value = p.observacion;
+  setTipo(p.tipo); setModo(p.modo); $('tituloForm').textContent = '✏️ Editando el pedido de ' + p.nombre; $('tabNuevo').textContent = '✏️ Editar pedido';
+  $('btnCancelarEdicion').classList.remove('oculto'); $('btnGuardar').textContent = '💾 Guardar cambios'; $('msg').classList.add('oculto');
+  document.querySelector('#tabs [data-tab="nuevo"]').click();
+}
+async function guardar() {
+  if ($('nombre').value.trim().length < 2) return VAO.msg('msg', TIPO === 'PROVEEDOR' ? 'Escribí el proveedor.' : 'Escribí el nombre del cliente.', 'error');
+  if (!$('fecha').value) return VAO.msg('msg', 'Elegí el día de entrega.', 'error');
+  if (TIPO === 'CLIENTE' && !ITEMS.length) return VAO.msg('msg', 'Elegí al menos un producto del inventario (un encargo se arma como una venta).', 'error');   // v9
+  const manoV9 = TIPO === 'CLIENTE' && ITEMS.find(x => x.mano); if (manoV9) return VAO.msg('msg', '«' + manoV9.nombre + '» no es del inventario: quitalo (✕) y elegí el producto del inventario.', 'error');
+  if (!ITEMS.length && $('detalle').value.trim().length < 2) return VAO.msg('msg', 'Elegí productos o escribí qué lleva el pedido.', 'error');
+  const sinPrecio = ITEMS.find(x => !(x.precio > 0)); if (sinPrecio && TIPO === 'CLIENTE') return VAO.msg('msg', 'Poné el precio de «' + sinPrecio.nombre + '».', 'error');   // v6
+  OP = OP || VAO.opId('PED'); VAO.operador($('operador').value.trim());
+  const datos = { opId: OP, tipo: TIPO, nombre: $('nombre').value, telefono: $('telefono').value, fecha: $('fecha').value, hora: $('hora').value, detalle: $('detalle').value,
+                  total: $('total').value ? VAO.num($('total').value) : '', sena: $('sena').value ? VAO.num($('sena').value) : '', modo: MODO, costoEnvio: $('costoEnvio').value ? VAO.num($('costoEnvio').value) : '',
+                  senaMedio: TIPO === 'CLIENTE' && $('sena').value ? $('senaMedio').value : '', senaNoReemb: TIPO === 'CLIENTE' && $('senaNoReemb').checked,   // v8
+                  direccion: $('direccion').value, quienRetira: $('quienRetira').value, observacion: $('obs').value, operador: $('operador').value.trim(),
+                  tipoTrabajo: TIPO === 'CLIENTE' ? TIPO_T : '', clienteId: TIPO === 'CLIENTE' ? CLI_SEL : '',   // v11
+                  items: ITEMS.map(x => ({ id: x.id || '', codigo: x.codigo || '', nombre: x.nombre, precio: Number(x.precio) || 0, cant: x.cant })) };   // v6: con productos el total lo calcula el servidor
+  if (ITEMS.length) datos.total = '';
+  if (EDITANDO) { datos.fila = EDITANDO.fila; datos.id = EDITANDO.id; }
+  const b = $('btnGuardar'); b.disabled = true;
+  try {
+    const r = await VAO.api('pedidoGuardar', datos);
+    if (r.success && datos.senaMedio && !(EDITANDO && EDITANDO.senaCaja)) r.mensaje += ' La seña (' + VAO.pesos(VAO.num($('sena').value)) + ') entró a la caja de hoy.';   // v8
+    if (!r.success) { VAO.msg('msg', r.error, 'error'); b.disabled = false; return; }
+    const p = r.pedido, eraEdicion = !!EDITANDO;
+    limpiarForm(); VAO.msg('msg', r.mensaje + (p && p.tipo === 'CLIENTE' && p.telefono && !eraEdicion ? ' Podés confirmárselo por WhatsApp desde la agenda.' : ''), 'ok');
+    if (p) { const i = PEDIDOS.findIndex(x => x.fila === p.fila); if (i >= 0) PEDIDOS[i] = p; else PEDIDOS.push(p); PEDIDOS.sort((a, b) => (a.fecha + (a.hora || '99')).localeCompare(b.fecha + (b.hora || '99'))); }
+    DIA = ''; dibujar();
+    setTimeout(() => document.querySelector('#tabs [data-tab="agenda"]').click(), 900);
+  } catch (e) { VAO.msg('msg', VAO.sinConexion + ' Tocá Guardar otra vez: no se duplica.', 'error'); }
+  b.disabled = false;
+}
+
+VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️', grupo: 'P3' }).then(ok => {
+  if (!ok) return;
+  $('operador').value = VAO.operador(); $('fecha').value = sumarDias(HOY, 1); setTipo(TIPO);   // v10
+  try { const d = JSON.parse(localStorage.getItem(BORRADOR) || 'null'); if (d) { CAMPOS.forEach(c => { if (d[c] != null) $(c).value = d[c]; }); ITEMS = Array.isArray(d.ITEMS) ? d.ITEMS : []; pintarItems(); TIPO_T = d.TIPO_T || ''; setTipo(d.TIPO || 'CLIENTE'); setModo(d.MODO || 'RETIRO'); if (ITEMS.length || CAMPOS.some(c => c !== 'fecha' && d[c])) $('borrador').textContent = '💾 Tenías un pedido a medio escribir: sigue acá.'; } } catch (e) {}
+  document.querySelectorAll('#tgTipo [data-v]').forEach(b => b.addEventListener('click', () => { setTipo(b.dataset.v); guardarBorrador(); }));
+  document.querySelectorAll('#tgModo [data-v]').forEach(b => b.addEventListener('click', () => { setModo(b.dataset.v); guardarBorrador(); }));
+  CAMPOS.forEach(c => $(c).addEventListener('input', () => { OP = null; saldo(); guardarBorrador(); }));
+  $('senaMedio').addEventListener('change', () => { OP = null; }); $('senaNoReemb').addEventListener('change', () => { OP = null; });   // v8
+  // v6: buscador común del inventario (el mismo de Salidas) · cliente = precio de venta · proveedor = último precio de compra
+  VAO.buscador('buscarProd', 'resProd', p => agregarItem({ id: p.id, codigo: p.codigo || '', nombre: p.name, precio: TIPO === 'PROVEEDOR' ? (Number(p.costo) || 0) : (Number(p.price) || 0), cant: 1, mano: false, stock: Number(p.stock) || 0 }),
+    p => VAO.pesos(TIPO === 'PROVEEDOR' ? (p.costo || 0) : p.price) + ' · ' + (p.stock > 0 ? 'stock ' + p.stock : 'sin stock hoy'));
+  $('btnAMano').addEventListener('click', () => { const n = $('buscarProd').value.trim(); if (n.length < 2) { VAO.toast('Escribí el nombre arriba y tocá «Agregar escrito a mano».', 'error'); $('buscarProd').focus(); return; }
+    $('buscarProd').value = ''; $('resProd').classList.add('oculto'); agregarItem({ id: '', codigo: '', nombre: n.slice(0, 80), precio: 0, cant: 1, mano: true, stock: 0 });
+    const ins = document.querySelectorAll('#itemsLista .itm input'); if (ins.length) ins[ins.length - 1].focus(); });
+  $('nombre').addEventListener('input', () => setTimeout(pintarCliV11, 0));   // v11
+  $('fecha').addEventListener('input', avisoV11); $('fecha').addEventListener('change', avisoV11);
+  $('tiposV11').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) elegirTipoV11(b.dataset.t); });
+  $('nombre').addEventListener('change', () => { const c = CLIENTES.find(x => x.nombre.toLowerCase() === $('nombre').value.trim().toLowerCase()); if (c && c.telefono && !$('telefono').value) { $('telefono').value = c.telefono; guardarBorrador(); } });
+  document.querySelectorAll('#filtros [data-f]').forEach(b => b.addEventListener('click', () => { FILTRO = b.dataset.f; document.querySelectorAll('#filtros [data-f]').forEach(x => x.classList.toggle('activo', x === b)); dibujar(); }));
+  $('verCerrados').addEventListener('change', cargar);
+  $('btnRefrescar').addEventListener('click', cargar); $('btnGuardar').addEventListener('click', guardar);
+  $('btnCancelarEdicion').addEventListener('click', () => { limpiarForm(); document.querySelector('#tabs [data-tab="agenda"]').click(); });
+  VAO.pestanas('tabs', () => {});
+  saldo(); cargar();
+  VAO.api('pedidoTiposListar', {}, true).then(r => { TIPOS = (r && r.tipos) || []; pintarTiposV11(); dibujar(); }).catch(() => {});   // v11
+  VAO.api('getClientes', {}, true).then(r => { CLIENTES = (r && r.clientes) || []; pintarCliV11(); $('listaClientes').innerHTML = CLIENTES.filter(c => c.activo !== false).map(c => '<option value="' + VAO.esc(c.nombre) + '">').join(''); }).catch(() => {});
+});
+</script>
+<!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
+<script>
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '11' };
+</script>
+<script src="vao-version.js"></script>
+</body>
+</html>

@@ -8,7 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v11 (29/12/2026): etapa A — TIPOS DE TRABAJO de cada comercio (🎨 Cuadro 3 semanas, 🎂 Torta 2 días…): al elegir uno la fecha se propone sola y se ve cuándo es el aviso; se crean y editan en «⚙️ Mis tipos de trabajo» (hoja TIPOS_PEDIDO_XX). El encargo queda vinculado al cliente de «Mis clientes» (o se lo agrega ahí mismo). Solo encargos de cliente. v10 (28/12/2026): al abrir, un encargo de cliente nuevo ya oculta «Agregar escrito a mano» (en v9 solo se ocultaba al cambiar de tipo). v9 (28/12/2026): etapa 2b parte 2 — un encargo de CLIENTE se arma solo con productos del inventario, como una venta (sin «escrito a mano»; los pedidos a proveedor siguen igual); cada encargo abierto y del inventario tiene «🛒 Cobrar en el POS», que abre el POS con sus productos y la seña ya pagada. v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v12 (29/12/2026): letra visible en modo oscuro en tipos de trabajo, aviso y editor; ejemplo de teléfono de Chile; hasta 2 teléfonos separados con coma («Agregarlo» y WhatsApp usan el primero). */
+/* pedidos.html v11 (29/12/2026): etapa A — TIPOS DE TRABAJO de cada comercio (🎨 Cuadro 3 semanas, 🎂 Torta 2 días…): al elegir uno la fecha se propone sola y se ve cuándo es el aviso; se crean y editan en «⚙️ Mis tipos de trabajo» (hoja TIPOS_PEDIDO_XX). El encargo queda vinculado al cliente de «Mis clientes» (o se lo agrega ahí mismo). Solo encargos de cliente. v10 (28/12/2026): al abrir, un encargo de cliente nuevo ya oculta «Agregar escrito a mano» (en v9 solo se ocultaba al cambiar de tipo). v9 (28/12/2026): etapa 2b parte 2 — un encargo de CLIENTE se arma solo con productos del inventario, como una venta (sin «escrito a mano»; los pedidos a proveedor siguen igual); cada encargo abierto y del inventario tiene «🛒 Cobrar en el POS», que abre el POS con sus productos y la seña ya pagada. v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -52,13 +53,14 @@ html, body { overscroll-behavior-y: contain; }
 .sena-op { display: flex; gap: 8px; margin: 6px 0; }
 .sena-op label { flex: 1; display: flex; gap: 6px; align-items: center; border: 2px solid var(--borde); border-radius: 12px; padding: 8px; font-weight: 700; background: var(--papel); }
 .tipos-v11 { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 6px; }
-.tipos-v11 button { border: 2px solid var(--borde); background: var(--papel); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .85rem; }
-.tipos-v11 button.activo { border-color: var(--grupo); background: var(--grupo-fondo); }
-.aviso-v11 { font-size: .82rem; font-weight: 700; color: #6D4C41; margin: -4px 0 8px; }
+.tipos-v11 button { border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: .85rem; }   /* v12: + color */
+.tipos-v11 button.activo { border-color: var(--grupo); background: var(--grupo-fondo); color: var(--grupo-tinta); }
+.aviso-v11 { font-size: .82rem; font-weight: 700; color: var(--grupo-tinta); margin: -4px 0 8px; }
 .cli-v11 { font-size: .8rem; margin: -6px 0 8px; }
-.cli-v11 .ok { color: #2E7D32; font-weight: 700; }
+.cli-v11 { color: var(--texto); }
+.cli-v11 .ok { color: var(--verde); font-weight: 700; }
 .tt-fila { display: grid; grid-template-columns: 3.2em 1fr 4.2em 4.2em auto; gap: 6px; align-items: center; margin-bottom: 6px; }
-.tt-fila input { width: 100%; min-width: 0; }
+.tt-fila input { width: 100%; min-width: 0; font: inherit; color: var(--texto); background: var(--papel); border: 2px solid var(--borde); border-radius: 8px; padding: 6px; }   /* v12 */
 .cancelar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #FDECEA; }
 .itm { display: flex; align-items: center; gap: 6px; background: var(--papel); border: 1px solid var(--borde); border-left: 4px solid #1E88E5; border-radius: 10px; padding: 7px 8px; margin-top: 6px; }   /* v6 */
 .itm.mano { border-left-color: #F9A825; } .itm .n { flex: 1; min-width: 0; font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; } .itm .n small { display: block; font-weight: 400; color: var(--suave); font-size: .72rem; }
@@ -106,7 +108,7 @@ html, body { overscroll-behavior-y: contain; }
       </div>
       <div class="vao-fila">
         <div class="vao-campo"><label for="nombre" id="lblNombre">Cliente</label><input id="nombre" maxlength="80" list="listaClientes" autocomplete="off" placeholder="Nombre"></div>
-        <div class="vao-campo"><label for="telefono">Teléfono</label><input id="telefono" inputmode="tel" maxlength="25" placeholder="Ej.: 294 4123456"></div>
+        <div class="vao-campo"><label for="telefono">Teléfono <small>(si tiene dos, separalos con coma)</small></label><input id="telefono" inputmode="tel" maxlength="45" placeholder="Ej.: +56 9 1234 5678"></div>
       </div>
       <datalist id="listaClientes"></datalist>
       <div class="cli-v11" id="cliV11"></div>
@@ -229,11 +231,12 @@ function pintarCliV11() {
   el.innerHTML = c ? '<span class="ok">✔ Cliente de «Mis clientes»</span>' : 'No está en «Mis clientes». <button type="button" class="vao-btn chico" id="btnCliNuevoV11">➕ Agregarlo</button>';
   const b = $('btnCliNuevoV11'); if (b) b.onclick = agregarCliV11;
 }
+const primerTelV12 = t => String(t || '').replace(/(\d)\s*\.\s*\+/g, '$1,+').split(/[,;\/]/)[0].trim();   // v12: «Mis clientes» y WhatsApp usan el primer número
 async function agregarCliV11() {
   const b = $('btnCliNuevoV11'); b.disabled = true; b.textContent = 'Agregando…';
   try {
-    const r = await VAO.api('agregarCliente', { nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim() });
-    if (r.success || r.clienteId) { CLIENTES.push({ nombre: r.nombre || $('nombre').value.trim(), telefono: r.telefono || $('telefono').value.trim(), clienteId: r.clienteId, activo: true }); $('nombre').value = r.nombre || $('nombre').value.trim(); VAO.toast(r.mensaje || 'Cliente agregado.', 'ok'); }
+    const r = await VAO.api('agregarCliente', { nombre: $('nombre').value.trim(), telefono: primerTelV12($('telefono').value) });   // v12
+    if (r.success || r.clienteId) { CLIENTES.push({ nombre: r.nombre || $('nombre').value.trim(), telefono: r.telefono || primerTelV12($('telefono').value), clienteId: r.clienteId, activo: true }); $('nombre').value = r.nombre || $('nombre').value.trim(); VAO.toast(r.mensaje || 'Cliente agregado.', 'ok'); }
     else VAO.toast(r.error || 'No se pudo agregar.', 'error');
   } catch (e) { VAO.toast(VAO.sinConexion, 'error'); }
   pintarCliV11();
@@ -278,7 +281,7 @@ function tarjeta(p) {
     mas += '<button class="vao-btn chico vao-escribe" data-a="EDITAR">✏️ Editar</button><button class="vao-btn chico peligro vao-escribe" data-a="CANCELAR">🔴 Cancelar</button>';
     acc += '</div><div class="acc mas oculto">' + mas;
   } else if (p.estado === 'ENTREGADO' && cli && p.telefono) acc += '<button class="vao-btn chico wa" data-a="WA_ENT">💬 Avisar que se entregó</button>';   // v5
-  const tt = p.tipoTrabajo ? tipoDe(p.tipoTrabajo) : null, tipoLin = p.tipoTrabajo ? '<div class="lin-items" style="font-weight:700;color:#6D4C41;">' + VAO.esc((tt && tt.icono ? tt.icono + ' ' : '') + p.tipoTrabajo) + (p.avisoFecha && abierto ? ' · 🔔 aviso ' + p.avisoFecha.slice(8, 10) + '/' + p.avisoFecha.slice(5, 7) : '') + (p.clienteId ? ' · 👤 en Mis clientes' : '') + '</div>' : (p.clienteId ? '<div class="lin-items">👤 en Mis clientes</div>' : '');   // v11
+  const tt = p.tipoTrabajo ? tipoDe(p.tipoTrabajo) : null, tipoLin = p.tipoTrabajo ? '<div class="lin-items" style="font-weight:700;color:var(--grupo-tinta);">' + VAO.esc((tt && tt.icono ? tt.icono + ' ' : '') + p.tipoTrabajo) + (p.avisoFecha && abierto ? ' · 🔔 aviso ' + p.avisoFecha.slice(8, 10) + '/' + p.avisoFecha.slice(5, 7) : '') + (p.clienteId ? ' · 👤 en Mis clientes' : '') + '</div>' : (p.clienteId ? '<div class="lin-items">👤 en Mis clientes</div>' : '');   // v11
   return '<div class="ped ' + p.estado + '" data-fila="' + p.fila + '"><div class="cab"><b>' + (cli ? '🧁 ' : '🚚 ') + VAO.esc(p.nombre) + '</b><span class="hora">' + (p.hora || '') + '</span></div>' + tipoLin +
     (p.items && p.items.length ? '<div class="lin-items">' + p.items.map(x => (x.cant === 1 ? '1× ' : x.cant + '× ') + VAO.esc(x.nombre) + (x.mano ? ' ✍️' : '') + ' · ' + VAO.pesos(x.precio * x.cant)).join('<br>') + '</div>' + (notaDe(p) ? '<div class="det">' + VAO.esc(notaDe(p)) + '</div>' : '') : '<div class="det">' + VAO.esc(p.detalle) + '</div>') + '<div class="chips"><span class="est ' + p.estado + '">' + EST[p.estado] + '</span><span class="vao-chip gris">' + modo + '</span>' + (p.telefono ? '<span class="vao-chip gris">📞 ' + VAO.esc(p.telefono) + '</span>' : '') + '</div>' +
     plata + (p.observacion ? '<div class="hist">📝 ' + VAO.esc(p.observacion) + '</div>' : '') + (acc ? '<div class="acc">' + acc + '</div>' : '') + '<div class="cancelar-ph"></div>' + (p.historial ? '<div class="hist">🕘 ' + VAO.esc(p.historial) + '</div>' : '') + '</div>';
@@ -328,7 +331,7 @@ function avisoEntregado(p) {   // v5: aviso verde arriba de la agenda; WhatsApp 
   const a = $('avisoEnt'); if (!p || p.tipo !== 'CLIENTE' || !p.telefono) { a.classList.add('oculto'); a.innerHTML = ''; return; }
   a.innerHTML = '✅ El pedido de ' + VAO.esc(p.nombre) + ' quedó entregado.<div class="acc"><button class="vao-btn chico wa" id="btnWaEnt">💬 Avisar por WhatsApp</button><button class="vao-btn chico" id="btnCerrarEnt">Cerrar</button></div>';
   a.classList.remove('oculto');
-  $('btnWaEnt').onclick = () => { VAO.whatsapp(textoEntregado(p), p.telefono); a.classList.add('oculto'); };
+  $('btnWaEnt').onclick = () => { VAO.whatsapp(textoEntregado(p), primerTelV12(p.telefono)); a.classList.add('oculto'); };
   $('btnCerrarEnt').onclick = () => { a.classList.add('oculto'); };
 }
 function textoListo(p) {
@@ -349,9 +352,9 @@ function accion(a, fila, boton) {
     return;
   }
   if (a === 'POS') { location.href = VAO.urlPos() + '&pedido=' + encodeURIComponent(p.fila + '.' + p.id); return; }   // v9: el POS carga el pedido y abre el cobro
-  if (a === 'WA_CONF') return VAO.whatsapp(textoConfirmar(p), p.telefono);
-  if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), p.telefono);
-  if (a === 'WA_ENT') return VAO.whatsapp(textoEntregado(p), p.telefono);   // v5
+  if (a === 'WA_CONF') return VAO.whatsapp(textoConfirmar(p), primerTelV12(p.telefono));
+  if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), primerTelV12(p.telefono));
+  if (a === 'WA_ENT') return VAO.whatsapp(textoEntregado(p), primerTelV12(p.telefono));   // v5
   if (a === 'EDITAR') return editar(p);
   if (a === 'MAS') { const m = boton.closest('.ped').querySelector('.mas'); const ab = m.classList.toggle('oculto') === false; boton.setAttribute('aria-expanded', ab); boton.textContent = ab ? '✕ Menos' : '⋯ Más'; return; }
   if (a === 'CANCELAR') {
@@ -511,7 +514,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '11' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '12' };
 </script>
 <script src="vao-version.js"></script>
 </body>
