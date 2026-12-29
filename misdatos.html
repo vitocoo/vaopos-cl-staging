@@ -171,8 +171,11 @@ async function datos() {
 async function cargarComercio() {
   if (_cargadoCom) return;
   _cargadoCom = true;
+  if (location.hash === '#catalogo') {   // v2.8: desde el botón 🛍️ Mi catálogo del POS: la tarjeta va primera y carga antes que lo demás
+    const tc = $('tarjetaCatalogo'), sec = tc && tc.closest('section'); if (sec) sec.insertBefore(tc, sec.firstElementChild);
+    await catalogo(); plan(); datos(); return;
+  }
   await Promise.all([plan(), datos(), catalogo()]);
-  if (location.hash === '#catalogo') try { $('tarjetaCatalogo').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
 }
 
 /* ═══ v2.6 · 🛍️ Mi catálogo ═══ */
@@ -443,7 +446,7 @@ VAO.iniciar({ modulo: null, titulo: 'Mis datos', icono: '🏪', grupo: 'P1' }).t
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.7' };   // 2.7: en el celular, la dirección del enlace arriba y el nombre abajo a lo ancho (antes quedaba cortado) · 2.6 (servidor v049.3): 🛍️ Mi catálogo (nombre del enlace, publicado sí/no, ver, compartir y copiar; aviso si el WhatsApp no está completo) · 2.5 (servidor v047.1): 🔒 Cambiar mi PIN · 2.4   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
+window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.8' };   // 2.8: entrando desde 🛍️ Mi catálogo, esa tarjeta va primera y carga primero · 2.7: en el celular, la dirección del enlace arriba y el nombre abajo a lo ancho (antes quedaba cortado) · 2.6 (servidor v049.3): 🛍️ Mi catálogo (nombre del enlace, publicado sí/no, ver, compartir y copiar; aviso si el WhatsApp no está completo) · 2.5 (servidor v047.1): 🔒 Cambiar mi PIN · 2.4   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
 </script>
 <script src="vao-version.js"></script>
 </body>
