@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="/">
+<meta name="theme-color" content="#1E88E5">
+<meta name="description" content="Catálogo en línea: mirá los productos y hacé tu pedido por WhatsApp.">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="stylesheet" href="vao-comun.css">
+<title>[STAGING] Catálogo · VAO POS</title>
+<style>
+/* catalogo.html v1 (29/12/2026) — 🛍️ Catálogo público de cada comercio (sin PIN). Un solo archivo para todos: el enlace es /c/nombre-del-comercio.
+   Muestra solo lo que el comercio publica (productos con stock; nunca cantidades ni costos). El pedido se manda por WhatsApp al comercio. */
+:root { --cat: #1E88E5; }
+html, body { overscroll-behavior-y: contain; }
+body { padding-bottom: 96px; }
+.cab { position: sticky; top: 0; z-index: 20; background: var(--cat); color: #fff; padding: 10px 12px 10px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.cab-fila { display: flex; align-items: center; gap: 10px; max-width: 1100px; margin: 0 auto; }
+.logo { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; overflow: hidden; flex: none; }
+.logo img { width: 100%; height: 100%; object-fit: cover; }
+.cab-txt { flex: 1; min-width: 0; }
+.cab-txt h1 { margin: 0; font-size: 1.12rem; line-height: 1.2; overflow-wrap: anywhere; }
+.cab-txt small { display: block; opacity: .9; font-size: .78rem; }
+.btn-ref { background: rgba(255,255,255,.2); border: 0; color: #fff; border-radius: 12px; min-width: 44px; min-height: 44px; font-size: 1.15rem; cursor: pointer; }
+.buscar { max-width: 1100px; margin: 8px auto 0; }
+.buscar input { width: 100%; box-sizing: border-box; min-height: 46px; border: 0; border-radius: 12px; padding: 10px 14px; font: inherit; font-size: 1rem; background: #fff; color: #1C2533; }
+.cats { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 4px; max-width: 1100px; margin: 0 auto; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
+.cats button { flex: none; border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 999px; padding: 7px 13px; font: 700 .84rem inherit; cursor: pointer; white-space: nowrap; }
+.cats button.activo { background: var(--cat); border-color: var(--cat); color: #fff; }
+.info { max-width: 1100px; margin: 4px auto 0; padding: 0 12px; color: var(--suave); font-size: .8rem; }
+.grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px 12px; max-width: 1100px; margin: 0 auto; }
+@media (min-width: 640px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .grilla { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.prod { background: var(--papel); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--sombra); }
+.foto { aspect-ratio: 1 / 1; background: var(--fondo); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: var(--suave); cursor: pointer; border: 0; padding: 0; width: 100%; }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.prod .cuerpo { padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.prod .nom { font-size: .84rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; flex: 1; }
+.prod .pre { font-size: 1.08rem; font-weight: 900; color: var(--texto); }
+.agregar { border: 0; border-radius: 10px; min-height: 42px; background: var(--cat); color: #fff; font: 800 .9rem inherit; cursor: pointer; }
+.cant { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: var(--fondo); border-radius: 10px; min-height: 42px; }
+.cant button { border: 0; background: var(--cat); color: #fff; width: 42px; min-height: 42px; border-radius: 10px; font: 900 1.2rem inherit; cursor: pointer; }
+.cant b { font-size: 1rem; }
+.mas { display: block; margin: 4px auto 14px; }
+.estado { max-width: 520px; margin: 40px auto; padding: 24px 18px; text-align: center; background: var(--papel); border-radius: 16px; box-shadow: var(--sombra); }
+.estado .ico { font-size: 3rem; }
+.esq { background: linear-gradient(90deg, var(--fondo), var(--borde), var(--fondo)); background-size: 200% 100%; animation: esq 1.2s infinite linear; border-radius: 14px; aspect-ratio: 3 / 4; }
+@keyframes esq { to { background-position: -200% 0; } }
+.barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--papel); border-top: 1px solid var(--borde); box-shadow: 0 -4px 14px rgba(0,0,0,.12); }
+.barra button { width: 100%; max-width: 560px; display: flex; margin: 0 auto; justify-content: space-between; align-items: center; gap: 10px; border: 0; border-radius: 14px; min-height: 54px; padding: 0 16px; background: #2E7D32; color: #fff; font: 800 1rem inherit; cursor: pointer; }
+.hoja { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.hoja > div { background: var(--papel); color: var(--texto); width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.hoja h2 { margin: 0 0 10px; font-size: 1.15rem; }
+.lin { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+.lin .n { font-weight: 700; font-size: .9rem; overflow-wrap: anywhere; }
+.lin .s { color: var(--suave); font-size: .8rem; }
+.lin .cant { min-width: 128px; }
+.total { display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 900; margin: 12px 0 6px; }
+.nota { font-size: .78rem; color: var(--suave); margin: 6px 0 10px; }
+.campo { margin: 8px 0; }
+.campo label { display: block; font-weight: 700; font-size: .85rem; margin-bottom: 4px; }
+.campo input, .campo textarea { width: 100%; box-sizing: border-box; font: inherit; color: var(--texto); background: var(--papel); border: 2px solid var(--borde); border-radius: 10px; padding: 10px; min-height: 44px; }
+.btn-wa { width: 100%; border: 0; border-radius: 14px; min-height: 54px; background: #2E7D32; color: #fff; font: 800 1.05rem inherit; cursor: pointer; margin-top: 6px; }
+.btn-sec { width: 100%; border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 14px; min-height: 46px; font: 700 .95rem inherit; cursor: pointer; margin-top: 8px; }
+.visor { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.85); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+.visor img { max-width: min(92vw, 700px); max-height: 70vh; border-radius: 12px; background: #fff; }
+.visor .t { color: #fff; font-weight: 800; margin: 12px 0 4px; text-align: center; max-width: 92vw; }
+.visor .p { color: #fff; font-size: 1.3rem; font-weight: 900; }
+.aviso { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60; max-width: min(88vw, 380px); padding: 14px 18px; border-radius: 14px; color: #fff; font-weight: 700; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.aviso.ok { background: #2E7D32; } .aviso.error { background: #C62828; }
+.pie { text-align: center; font-size: .75rem; color: var(--suave); padding: 10px 12px 20px; }
+.pie a { color: var(--suave); }
+.oculto { display: none !important; }
+</style>
+</head>
+<body>
+<header class="cab" id="cab">
+  <div class="cab-fila">
+    <div class="logo" id="logo">🛍️</div>
+    <div class="cab-txt"><h1 id="nomComercio">Catálogo</h1><small id="subComercio">Cargando…</small></div>
+    <button class="btn-ref" id="btnRef" type="button" aria-label="Actualizar el catálogo" title="Actualizar">🔄</button>
+  </div>
+  <div class="buscar"><input id="buscar" type="search" placeholder="🔍 Buscar producto…" autocomplete="off" aria-label="Buscar producto"></div>
+</header>
+<nav class="cats" id="cats" aria-label="Categorías"></nav>
+<div class="info" id="info"></div>
+<main id="contenido"><div class="grilla" id="grilla"></div></main>
+<div class="barra oculto" id="barra"><button type="button" id="btnBarra"><span id="barraTxt">🛒 Ver pedido</span><span id="barraTot">$0</span></button></div>
+<div class="pie">Catálogo hecho con <a href="planes.html" target="_blank" rel="noopener">VAO POS</a> · Los precios y el stock los confirma el comercio.</div>
+<div class="staging-badge">STAGING</div>
+<script>
+'use strict';
+const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';   // STAGING CL
+const POR_TANDA = 60;
+const $ = id => document.getElementById(id);
+const NOMBRE = (function () {   // /c/nombre (lo arma vercel.json) o ?c=nombre
+  const m = location.pathname.match(/\/c\/([^\/?#]+)/); let n = m ? decodeURIComponent(m[1]) : (new URLSearchParams(location.search).get('c') || '');
+  n = String(n).trim().toLowerCase(); return /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(n) ? n : '';
+})();
+const CLAVE_CARRO = 'vao_cat_carro_' + NOMBRE;
+let CAT = null, PRODS = [], PORCOD = {}, CATSEL = '', MOSTRAR = POR_TANDA, CARRO = {}, FOTOS = {}, PIDIENDO = {};
+
+// ── utilidades ──
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function pesos(n) { const cl = CAT && CAT.comercio.pais === 'CL'; return '$' + Number(n || 0).toLocaleString(cl ? 'es-CL' : 'es-AR', { maximumFractionDigits: cl ? 0 : 2 }); }
+function aviso(txt, tipo) { const v = document.querySelector('.aviso'); if (v) v.remove(); const d = document.createElement('div'); d.className = 'aviso ' + (tipo || 'ok'); d.setAttribute('role', 'status'); d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+async function api(action, data) {
+  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: action, data: data || {} }) });
+  return r.json();
+}
+// WhatsApp del comercio según su país (planilla): Chile = 56 + 9 números; Argentina = 549 + característica + número
+function telWa(t, pais) {
+  let d = String(t || '').replace(/\D/g, ''); if (!d) return '';
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (pais === 'CL') return d.length === 9 && /^[2-9]/.test(d) ? '56' + d : d;
+  if (d.indexOf('549') === 0 && d.length === 13) return d;
+  if (d.indexOf('54') === 0 && d.length === 12) return '549' + d.slice(2);
+  if (d.charAt(0) === '0') d = d.slice(1);
+  if (d.length === 12) { for (let k = 2; k <= 4; k++) if (d.substr(k, 2) === '15') { d = d.slice(0, k) + d.slice(k + 2); break; } }
+  if (d.length === 10) return '549' + d;
+  return d;
+}
+
+// ── carrito (queda guardado en este celular) ──
+function guardarCarro() { try { localStorage.setItem(CLAVE_CARRO, JSON.stringify({ t: Date.now(), items: CARRO })); } catch (e) {} }
+function leerCarro() { try { const g = JSON.parse(localStorage.getItem(CLAVE_CARRO) || 'null'); if (g && g.items && Date.now() - g.t < 7 * 864e5) CARRO = g.items; } catch (e) { CARRO = {}; } }
+function cantDe(c) { return CARRO[c] ? CARRO[c].q : 0; }
+function cambiar(c, d) {
+  const p = PORCOD[c]; if (!p) return;
+  const q = Math.max(0, Math.min(99, cantDe(c) + d));
+  if (q) CARRO[c] = { q: q }; else delete CARRO[c];
+  guardarCarro(); pintarBotones(c); pintarBarra();
+  if (!$('hojaPedido').classList.contains('oculto')) pintarPedido();
+}
+function lineas() { return Object.keys(CARRO).filter(c => PORCOD[c]).map(c => ({ p: PORCOD[c], q: CARRO[c].q })); }
+function total() { return lineas().reduce((s, l) => s + l.p.p * l.q, 0); }
+function pintarBarra() {
+  const ls = lineas(), n = ls.reduce((s, l) => s + l.q, 0);
+  $('barra').classList.toggle('oculto', !n);
+  $('barraTxt').textContent = '🛒 Ver pedido (' + n + (n === 1 ? ' producto)' : ' productos)');
+  $('barraTot').textContent = pesos(total());
+}
+
+// ── lista ──
+function filtrados() {
+  const palabras = norm($('buscar').value).split(/\s+/).filter(Boolean);
+  return PRODS.filter(p => (!CATSEL || p.cat === CATSEL) && (!palabras.length || palabras.every(w => p._n.indexOf(w) !== -1)));
+}
+function botonesHtml(p) {
+  const q = cantDe(p.c);
+  return q ? '<div class="cant"><button type="button" data-a="menos" aria-label="Uno menos">−</button><b>' + q + '</b><button type="button" data-a="mas" aria-label="Uno más">+</button></div>'
+           : '<button type="button" class="agregar" data-a="mas">+ Agregar</button>';
+}
+function tarjeta(p) {
+  const f = FOTOS[p.c];
+  return '<article class="prod" data-c="' + esc(p.c) + '">' +
+    '<button type="button" class="foto" data-a="ver" aria-label="Ver foto de ' + esc(p.n) + '">' + (f ? '<img alt="" src="data:image/jpeg;base64,' + f + '">' : (p.f ? '⏳' : '🛍️')) + '</button>' +
+    '<div class="cuerpo"><div class="nom">' + esc(p.n) + '</div><div class="pre">' + pesos(p.p) + '</div><div class="bot">' + botonesHtml(p) + '</div></div></article>';
+}
+function pintarLista() {
+  const fs = filtrados(), g = $('grilla');
+  g.innerHTML = fs.length ? fs.slice(0, MOSTRAR).map(tarjeta).join('') : '<div class="estado" style="grid-column:1/-1"><div class="ico">🔍</div><p>No encontramos productos con esa búsqueda.</p></div>';
+  const resto = fs.length - MOSTRAR;
+  let m = $('btnMas'); if (m) m.remove();
+  if (resto > 0) { m = document.createElement('button'); m.id = 'btnMas'; m.type = 'button'; m.className = 'vao-btn mas'; m.textContent = 'Ver más productos (' + resto + ')'; m.onclick = () => { MOSTRAR += POR_TANDA; pintarLista(); }; $('contenido').appendChild(m); }
+  $('info').textContent = fs.length + (fs.length === 1 ? ' producto' : ' productos') + (CATSEL ? ' en ' + CATSEL.toLowerCase() : '');
+  pedirFotos(fs.slice(0, MOSTRAR));
+}
+function pintarBotones(c) { document.querySelectorAll('.prod[data-c="' + CSS.escape(c) + '"] .bot').forEach(b => { b.innerHTML = botonesHtml(PORCOD[c]); }); }
+function pintarCats() {
+  const cnt = {}; PRODS.forEach(p => { cnt[p.cat] = (cnt[p.cat] || 0) + 1; });
+  const cs = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b));
+  $('cats').innerHTML = '<button type="button" data-cat="" class="' + (CATSEL ? '' : 'activo') + '">Todo</button>' + cs.map(c => '<button type="button" data-cat="' + esc(c) + '" class="' + (c === CATSEL ? 'activo' : '') + '">' + esc(c.charAt(0) + c.slice(1).toLowerCase()) + '</button>').join('');
+}
+// miniaturas: se piden de a 40, solo de lo que se ve
+async function pedirFotos(lista) {
+  const faltan = lista.filter(p => p.f && !FOTOS[p.c] && !PIDIENDO[p.c]).map(p => p.c);
+  for (let i = 0; i < faltan.length; i += 40) {
+    const tanda = faltan.slice(i, i + 40); tanda.forEach(c => { PIDIENDO[c] = true; });
+    try {
+      const r = await api('catalogoFotos', { nombre: NOMBRE, codigos: tanda });
+      if (r && r.success && r.fotos) Object.keys(r.fotos).forEach(c => {
+        FOTOS[c] = r.fotos[c].mini;
+        document.querySelectorAll('.prod[data-c="' + CSS.escape(c) + '"] .foto').forEach(b => { b.innerHTML = '<img alt="" src="data:image/jpeg;base64,' + FOTOS[c] + '">'; });
+      });
+    } catch (e) {}
+    tanda.forEach(c => { if (!FOTOS[c]) document.querySelectorAll('.prod[data-c="' + CSS.escape(c) + '"] .foto').forEach(b => { if (b.textContent === '⏳') b.textContent = '🛍️'; }); });
+  }
+}
+async function verFoto(c) {
+  const p = PORCOD[c]; if (!p) return;
+  const v = document.createElement('div'); v.className = 'visor'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', p.n);
+  v.innerHTML = (FOTOS[c] ? '<img alt="" id="visorImg" src="data:image/jpeg;base64,' + FOTOS[c] + '">' : '<div style="font-size:4rem">🛍️</div>') +
+    '<div class="t">' + esc(p.n) + '</div><div class="p">' + pesos(p.p) + '</div><button type="button" class="vao-btn" style="margin-top:14px;background:#fff;color:#1C2533">Cerrar</button>';
+  v.addEventListener('click', e => { if (e.target === v || e.target.tagName === 'BUTTON') v.remove(); });
+  document.body.appendChild(v);
+  if (!p.f) return;
+  try { const r = await api('catalogoFoto', { nombre: NOMBRE, codigo: c }); const im = v.querySelector('#visorImg'); if (r && r.success && r.imagen && im) im.src = 'data:' + (r.tipo || 'image/jpeg') + ';base64,' + r.imagen; } catch (e) {}
+}
+
+// ── pedido ──
+function pintarPedido() {
+  const ls = lineas(), c = $('hojaPedido').firstElementChild;
+  if (!ls.length) { cerrarPedido(); return; }
+  c.querySelector('#lineas').innerHTML = ls.map(l => '<div class="lin" data-c="' + esc(l.p.c) + '"><div><div class="n">' + esc(l.p.n) + '</div><div class="s">' + pesos(l.p.p) + ' c/u · ' + pesos(l.p.p * l.q) + '</div></div>' +
+    '<div class="cant"><button type="button" data-a="menos" aria-label="Uno menos">−</button><b>' + l.q + '</b><button type="button" data-a="mas" aria-label="Uno más">+</button></div></div>').join('');
+  c.querySelector('#totPedido').textContent = pesos(total());
+}
+function abrirPedido() {
+  if (!lineas().length) return;
+  $('hojaPedido').classList.remove('oculto'); pintarPedido();
+  try { $('nomCliente').value = localStorage.getItem('vao_cat_nombre') || ''; } catch (e) {}
+}
+function cerrarPedido() { $('hojaPedido').classList.add('oculto'); }
+function mandarPedido() {
+  const ls = lineas(); if (!ls.length) return;
+  const wa = telWa(CAT.comercio.whatsapp, CAT.comercio.pais);
+  if (!wa || wa.length < 8) { aviso('Este comercio todavía no cargó su WhatsApp. Avisale por otro medio.', 'error'); return; }
+  const nom = $('nomCliente').value.trim().slice(0, 60), obs = $('obsCliente').value.trim().slice(0, 300);
+  try { localStorage.setItem('vao_cat_nombre', nom); } catch (e) {}
+  const txt = '¡Hola ' + (CAT.comercio.nombre || '') + '! 👋 Quiero hacer este pedido desde tu catálogo:\n\n' +
+    ls.map(l => '• ' + l.q + ' × ' + l.p.n + ' — ' + pesos(l.p.p * l.q)).join('\n') +
+    '\n\n*Total: ' + pesos(total()) + '*' + (nom ? '\n\nA nombre de: ' + nom : '') + (obs ? '\nNota: ' + obs : '') +
+    '\n\n(Precios del catálogo; el comercio confirma stock y total.)';
+  window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  aviso('✅ Se abrió WhatsApp con tu pedido. Envialo desde ahí.', 'ok');
+}
+
+// ── carga ──
+function pintarComercio() {
+  const co = CAT.comercio;
+  document.documentElement.style.setProperty('--cat', co.color || '#1E88E5');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', co.color || '#1E88E5');
+  $('nomComercio').textContent = co.nombre || 'Catálogo';
+  $('subComercio').textContent = [co.slogan, co.ciudad].filter(Boolean).join(' · ') || 'Catálogo en línea · pedí por WhatsApp';
+  const ini = (co.nombre || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
+  $('logo').innerHTML = co.logo ? '<img alt="" src="' + esc(co.logo) + '">' : esc(ini || '🛍️');
+  document.title = '[STAGING] ' + (co.nombre || 'Catálogo') + ' · Catálogo';
+}
+function noDisponible(msg) {
+  $('cats').innerHTML = ''; $('info').textContent = ''; $('barra').classList.add('oculto'); $('subComercio').textContent = '';
+  $('grilla').innerHTML = '<div class="estado" style="grid-column:1/-1"><div class="ico">🛍️</div><h2>' + esc(msg || 'Este catálogo no está disponible.') + '</h2><p>Revisá el enlace o consultá directamente al comercio.</p></div>';
+}
+async function cargar(manual) {
+  if (!NOMBRE) { noDisponible('Este enlace no es de un catálogo.'); return; }
+  if (!CAT) $('grilla').innerHTML = Array.from({ length: 8 }, () => '<div class="esq"></div>').join('');
+  const b = $('btnRef'); b.disabled = true; b.textContent = '⏳';
+  try {
+    const r = await api('catalogoPublico', { nombre: NOMBRE });
+    if (!r || !r.success) { CAT = null; noDisponible(r && r.error); return; }
+    CAT = r; PRODS = r.productos.map(p => Object.assign(p, { _n: norm(p.n + ' ' + p.cat) })); PORCOD = {}; PRODS.forEach(p => { if (p.c) PORCOD[p.c] = p; });
+    Object.keys(CARRO).forEach(c => { if (!PORCOD[c]) delete CARRO[c]; }); guardarCarro();   // lo que ya no está, sale del pedido
+    pintarComercio(); pintarCats(); pintarLista(); pintarBarra();
+    if (manual) aviso('✅ Catálogo actualizado', 'ok');
+  } catch (e) {
+    if (!CAT) noDisponible('No pudimos cargar el catálogo. Revisá tu conexión y tocá 🔄.');
+    else aviso('No se pudo actualizar. Revisá tu conexión.', 'error');
+  } finally { b.disabled = false; b.textContent = '🔄'; }
+}
+
+// ── eventos ──
+let tBus = null;
+$('buscar').addEventListener('input', () => { clearTimeout(tBus); tBus = setTimeout(() => { MOSTRAR = POR_TANDA; pintarLista(); }, 180); });
+$('cats').addEventListener('click', e => { const b = e.target.closest('button[data-cat]'); if (!b) return; CATSEL = b.dataset.cat; MOSTRAR = POR_TANDA; pintarCats(); pintarLista(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('grilla').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const art = b.closest('.prod'); if (!art) return; const c = art.dataset.c;
+  if (b.dataset.a === 'mas') cambiar(c, 1); else if (b.dataset.a === 'menos') cambiar(c, -1); else if (b.dataset.a === 'ver') verFoto(c);
+});
+$('btnRef').addEventListener('click', () => cargar(true));
+$('btnBarra').addEventListener('click', abrirPedido);
+// hoja del pedido
+(function () {
+  const h = document.createElement('div'); h.className = 'hoja oculto'; h.id = 'hojaPedido'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Tu pedido');
+  h.innerHTML = '<div><h2>🛒 Tu pedido</h2><div id="lineas"></div><div class="total"><span>Total</span><span id="totPedido">$0</span></div>' +
+    '<div class="nota">Precios del catálogo. El comercio te confirma el stock y el total por WhatsApp.</div>' +
+    '<div class="campo"><label for="nomCliente">Tu nombre (opcional)</label><input id="nomCliente" maxlength="60" autocomplete="name"></div>' +
+    '<div class="campo"><label for="obsCliente">Nota para el comercio (opcional)</label><input id="obsCliente" maxlength="300" placeholder="Ej.: paso a retirar a las 18 h"></div>' +
+    '<button type="button" class="btn-wa" id="btnWa">📲 Pedir por WhatsApp</button><button type="button" class="btn-sec" id="btnSeguir">Seguir mirando</button>' +
+    '<button type="button" class="btn-sec" id="btnVaciar" style="color:#C62828">Vaciar el pedido</button></div>';
+  document.body.appendChild(h);
+  h.addEventListener('click', e => {
+    if (e.target === h) { cerrarPedido(); return; }
+    const b = e.target.closest('[data-a]'); if (b) { const l = b.closest('.lin'); if (l) cambiar(l.dataset.c, b.dataset.a === 'mas' ? 1 : -1); }
+  });
+  h.querySelector('#btnWa').onclick = mandarPedido;
+  h.querySelector('#btnSeguir').onclick = cerrarPedido;
+  h.querySelector('#btnVaciar').onclick = () => { if (!confirmarVaciar()) return; CARRO = {}; guardarCarro(); cerrarPedido(); pintarLista(); pintarBarra(); };
+})();
+function confirmarVaciar() { return window.confirm('¿Vaciar todo el pedido?'); }
+// salir sin perder el pedido: con productos en el pedido, el botón Atrás pide confirmación
+history.pushState({ cat: 1 }, '');
+window.addEventListener('popstate', () => {
+  const v = document.querySelector('.visor'); if (v) { v.remove(); history.pushState({ cat: 1 }, ''); return; }
+  if (!$('hojaPedido').classList.contains('oculto')) { cerrarPedido(); history.pushState({ cat: 1 }, ''); return; }
+  if (lineas().length && !window.confirm('Tenés un pedido armado (queda guardado en este celular). ¿Salir del catálogo?')) { history.pushState({ cat: 1 }, ''); return; }
+  history.back();
+});
+window.addEventListener('beforeunload', e => { if (lineas().length) { e.preventDefault(); e.returnValue = ''; } });
+
+leerCarro();
+cargar(false);
+window.VAO_PAGINA = { id: 'catalogo', nombre: 'Catálogo', version: '1' };
+</script>
+<script src="vao-version.js"></script>
+</body>
+</html>
