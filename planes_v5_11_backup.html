@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VAO POS · Probalo gratis 7 días</title>
+<meta name="description" content="VAO POS: ventas, stock, fiados y reportes para tu comercio, desde el celular. Probalo gratis 7 días, sin tarjeta.">
+<meta property="og:title" content="VAO POS · Tu comercio, organizado">
+<meta property="og:description" content="Probalo gratis 7 días. Sin tarjeta de crédito.">
+<meta property="og:image" content="https://vaopos-cl-staging.vercel.app/og-vao-pos-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<meta name="theme-color" content="#0D47A1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* planes.html v5.11-CL (29/11): prefijo telefónico +56 por defecto (CL); selector +54/+56/+1/otro · v5.8 (13/11): WhatsApp con el número internacional correcto (5492944907380) y primero WhatsApp Business · v5.7 (07/11): vista previa al compartir con el afiche nuevo (og-vao-pos-2.jpg) · v5.6 (07/11): Prueba gratis arriba de «Planes» y clickeable (lleva al formulario); marco que abraza P1 → plan elegido; tarjetas alineadas · v5.5 (07/11): cada tarjeta muestra solo sus herramientas con su etiqueta encima; «Incluye ✔ Todo P1 · ✔ Todo P2» en una línea · v5.4 (07/11): sin «lista de espera» — «Reservar mi prueba gratis», aviso amable con WhatsApp y sin «no hay fecha asegurada» · v5.3 (07/11): el rompecabezas une P1 + P2 + P3 PRO en una sola pieza (antes P3 quedaba separada) · v5.2: enlace Términos · v5 (STAGING · v044.1) — tres planes como composición envolvente: P1 es la base, P2 abraza a P1, P3 PRO abraza a P1 y P2 y suma el paquete PRO.
+   Complementos opcionales aparte (verdes). Íconos y nombres salen de la matriz central del servidor (catalogoV043.apps).
+   planes.html v4 (STAGING · v044) — «Armá tu plan» como rompecabezas: arrastrar y encajar, o tocar las piezas.
+   planes.html v3 (STAGING · v043) — página pública. Planes P1/P2, complementos P3 «Armá tu plan». Nombres, prestaciones y precios vienen del servidor (PLANES_VAO y COMPLEMENTOS_VAO). */
+:root {
+  --tinta:   #0D47A1;   /* azul VAO oscuro: títulos y texto fuerte */
+  --azul:    #1E88E5;   /* azul VAO: acciones */
+  --verde:   #2E8B1E;   /* verde VAO (más oscuro para contraste): gratis / listo */
+  --fondo:   #E9F1FA;   /* cielo frío detrás del ticket */
+  --papel:   #FFFFFF;
+  --texto:   #16263D;
+  --suave:   #4D6079;
+  --borde:   #C9D8EA;
+  --aviso:   #8A4B00;
+  --rojo:    #B3261E;
+  --radio:   14px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 400 17px/1.55 'Atkinson Hyperlegible', system-ui, sans-serif; }
+a { color: var(--azul); }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; border-radius: 6px; }
+.col { max-width: 620px; margin: 0 auto; padding: 0 16px; }
+h1, h2, h3 { color: var(--tinta); line-height: 1.15; margin: 0; }
+h2 { font-size: 1.55rem; margin-bottom: 14px; }
+section { padding: 36px 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 12px;
+       font: 700 1.05rem 'Atkinson Hyperlegible', sans-serif; cursor: pointer; text-decoration: none; }
+.btn-principal { background: var(--verde); color: #fff; width: 100%; font-size: 1.15rem; }
+.btn-azul { background: var(--azul); color: #fff; }
+.btn-claro { background: #fff; color: var(--tinta); border: 2px solid var(--borde); }
+.btn[disabled] { opacity: .55; cursor: wait; }
+.chico { font-size: .9rem; color: var(--suave); }
+
+/* ── encabezado y ticket ─────────────────────────────── */
+header { background: var(--tinta); color: #fff; padding: 28px 0 0; }
+.marca { font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; opacity: .9; }
+header h1 { color: #fff; font-size: clamp(2.3rem, 9vw, 3.2rem); margin-top: 6px; }
+header p.lema { font-size: 1.25rem; margin: 6px 0 22px; color: #D6E6FA; }
+.ranura { height: 14px; background: #082E6B; border-radius: 10px; margin: 0 -4px; position: relative; z-index: 2; box-shadow: inset 0 3px 4px rgba(0,0,0,.45); }
+.ticket { position: relative; z-index: 1; background: var(--papel); color: #1A1A1A; margin: -7px 10px 0; padding: 22px 20px 26px;
+          font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .95rem;
+          -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 6.5px, #000 7px) 0 0 / 18px 100% repeat-x;
+                  mask: radial-gradient(circle 7px at 50% 100%, transparent 6.5px, #000 7px) 0 0 / 18px 100% repeat-x; }
+.ticket .t-tit { text-align: center; font-weight: 600; font-size: 1.15rem; letter-spacing: .04em; }
+.ticket .t-sub { text-align: center; color: #555; font-size: .85rem; margin-bottom: 12px; }
+.ticket .linea { display: flex; gap: 6px; align-items: baseline; }
+.ticket .linea span:nth-child(2) { flex: 1; border-bottom: 2px dotted #999; transform: translateY(-4px); }
+.ticket .total { border-top: 2px dashed #888; margin-top: 10px; padding-top: 10px; font-weight: 600; font-size: 1.1rem; }
+.ticket .t-pie { text-align: center; margin-top: 12px; color: #444; font-size: .85rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .ticket { animation: imprimir 1.1s cubic-bezier(.2,.7,.2,1) .25s both; }
+  @keyframes imprimir { from { transform: translateY(-62%); } to { transform: translateY(0); } }
+}
+.hero-cta { padding: 26px 0 8px; }
+.hero-cta .chico { text-align: center; margin-top: 10px; }
+.aviso-espera { background: #FFF4E5; border: 1px solid #F0C27B; color: var(--aviso); border-radius: 12px; padding: 12px 14px; margin-top: 14px; font-size: .95rem; }
+
+/* ── qué hace ───────────────────────────────────────── */
+ul.hace { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+ul.hace li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+ul.hace .ic { font-size: 1.5rem; line-height: 1.2; }
+ul.hace b { color: var(--tinta); }
+
+/* ── planes ─────────────────────────────────────────── */
+.planes { display: grid; gap: 14px; }
+.plan { background: #fff; border: 2px solid var(--borde); border-radius: var(--radio); padding: 16px 16px 14px; }
+.plan.gratis { border-color: var(--verde); }
+.plan.prox { background: #F4F7FB; border-style: dashed; }
+.plan-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.plan h3 { font-size: 1.3rem; }
+.precio { font-size: 1.5rem; font-weight: 700; color: var(--texto); }
+.precio small { font-size: .9rem; font-weight: 400; color: var(--suave); }
+.oferta { display: inline-block; background: #E8F4E4; color: #1F6413; border-radius: 999px; padding: 3px 10px; font-size: .85rem; font-weight: 700; margin: 6px 0 2px; }
+.lineas-precio { margin: 6px 0 0; font-size: .98rem; }
+.lineas-precio div { display: flex; justify-content: space-between; gap: 10px; }
+.mods { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.mods li { background: #EEF4FB; color: var(--tinta); border-radius: 8px; padding: 2px 9px; font-size: .88rem; }
+.estado-carga { background: #fff; border-radius: var(--radio); padding: 18px; color: var(--suave); }
+/* v3: elegir plan y complementos */
+.plan.elegible { cursor: pointer; position: relative; }
+.plan.elegible:hover { border-color: var(--azul); }
+.plan.elegido { border-color: var(--azul); box-shadow: 0 0 0 3px #CFE3FA; }
+.plan .grupo { display: inline-block; background: var(--tinta); color: #fff; border-radius: 6px; padding: 1px 7px; font-size: .78rem; font-weight: 700; margin-right: 6px; }
+.plan .elegir { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--tinta); }
+.plan .elegir input { width: 22px; height: 22px; margin: 0; }
+.mods li.base { background: #F1F1F1; color: #333; }
+.mods li.g2 { background: #E3EEFB; }
+.comp { background: #fff; border: 2px solid var(--borde); border-radius: var(--radio); padding: 14px 16px; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+.comp input { width: 24px; height: 24px; margin: 3px 0 0; }
+.comp.no { opacity: .55; }
+.comp b { color: var(--tinta); }
+/* v4: rompecabezas. P1 y P2 = misma familia (azul / violeta); P3 = complementos verdes */
+.rompe { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 760px) { .rompe { grid-template-columns: 1fr 1.15fr; } }
+.bandeja, .tablero { background: #fff; border: 2px solid var(--borde); border-radius: var(--radio); padding: 12px; }
+.tablero { border-style: dashed; background: #F7FAFE; }
+.bandeja h4, .tablero h4 { margin: 4px 0 8px; color: var(--tinta); font-size: .95rem; }
+.piezas { display: flex; flex-wrap: wrap; gap: 10px 18px; min-height: 52px; }
+.pieza { position: relative; border: 0; border-radius: 10px; padding: 10px 14px; min-height: 48px; font: 700 .95rem 'Atkinson Hyperlegible', sans-serif; color: #fff; cursor: grab; text-align: left; touch-action: manipulation; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.pieza::after { content: ''; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: inherit; }   /* la «pestaña» que encaja */
+.pieza small { display: block; font-weight: 400; font-size: .78rem; opacity: .95; }
+.pieza.p1 { background: #1E88E5; } .pieza.p2 { background: #7E57C2; } .pieza.p3 { background: #2E8B57; }
+.pieza:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.pieza.arrastrando { opacity: .5; }
+.pieza.no { background: #9E9E9E; cursor: not-allowed; }
+.encaje { border: 2px dashed #9DB6D3; border-radius: 12px; padding: 12px; min-height: 64px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; color: var(--suave); font-size: .9rem; transition: background .15s; }
+.encaje.sobre { background: #E3F2FD; border-color: var(--azul); }
+.encaje.base { border-color: #1E88E5; }
+.encaje.p3 { border-color: #2E8B57; margin-top: 10px; }
+.encaje.p3.sobre { background: #E8F5E9; }
+.encastre { display: flex; align-items: stretch; }
+/* v5.3: P1 + P2 + P3 PRO forman UNA pieza: solo los extremos se redondean y cada pestaña queda encima de la pieza siguiente */
+.encastre .pieza { border-radius: 0; }
+.encastre .pieza:first-child { border-radius: 10px 0 0 10px; } .encastre .pieza:last-child { border-radius: 0 10px 10px 0; }
+.encastre .pieza:only-child { border-radius: 10px; }
+.encastre .pieza + .pieza { padding-left: 20px; }
+.encastre .pieza:not(:last-child)::after { z-index: 1; }
+/* v5: tarjetas envolventes */
+.planes5 { display: grid; gap: 16px; grid-template-columns: 1fr; }
+@media (min-width: 1000px) { .planes5 { grid-template-columns: 1fr 1.2fr 1.45fr; align-items: stretch; width: min(1180px, calc(100vw - 40px)); margin-left: calc((100% - min(1180px, calc(100vw - 40px))) / 2); } }   /* sale de la columna para que las tres tarjetas respiren */
+@media (min-width: 640px) and (max-width: 999px) { .planes5 .iconos { gap: 6px; } }
+.p5 { position: relative; border-radius: 20px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 10px; cursor: pointer; border: 3px solid transparent; transition: transform .15s, box-shadow .15s; }
+.p5:hover { transform: translateY(-2px); }
+.p5.BASICO { border-color: #1E88E5; } .p5.PRO { border-color: #7E57C2; }
+.p5.PLUS { border: 3px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #8A5A00, #D4A017 45%, #F3D27A 70%, #8A5A00) border-box; box-shadow: 0 8px 26px rgba(176,125,18,.25); }
+.p5.elegido { box-shadow: 0 0 0 4px #CFE3FA, 0 8px 22px rgba(13,71,161,.18); } .p5.PLUS.elegido { box-shadow: 0 0 0 4px #F6E3B0, 0 8px 26px rgba(176,125,18,.35); }
+.p5-cab { display: flex; align-items: center; gap: 10px; }
+.p5-sello { font-weight: 900; color: #fff; border-radius: 10px; padding: 6px 10px; font-size: .95rem; }
+.BASICO .p5-sello, .env.e1 > .env-tit { background: #1E88E5; } .PRO .p5-sello, .env.e2 > .env-tit { background: #7E57C2; } .PLUS .p5-sello { background: linear-gradient(135deg, #8A5A00, #D4A017); color: #241800; }
+.p5 h3 { margin: 0; font-size: 1.25rem; color: var(--tinta); }
+.p5-precio { white-space: nowrap; font-size: 1.7rem; font-weight: 800; color: var(--tinta); font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.p5-precio small { font-size: .85rem; font-weight: 400; color: var(--suave); }
+.env { border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.env-tit { align-self: flex-start; color: #fff; font-weight: 800; font-size: .74rem; border-radius: 6px; padding: 2px 7px; }
+.env.e1 { background: #E3F2FD; border: 2px solid #1E88E5; }
+.env.e2 { background: #F5F0FC; border: 2px solid #7E57C2; }   /* la línea violeta abraza a P1 */
+.env.e3 { background: #FFFBEF; border: 2px solid #D4A017; }
+.env.e3 > .env-tit { background: linear-gradient(135deg, #8A5A00, #D4A017); color: #241800; }
+/* v5.5: «Incluye ✔ Todo P1 · ✔ Todo P2» en una línea (no se repiten los botones de los planes anteriores) */
+.inc5 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.inc5-t { font-size: .78rem; font-weight: 800; color: var(--suave); }
+.inc5-p { font-size: .8rem; font-weight: 800; color: #fff; border-radius: 999px; padding: 4px 10px; }
+.inc5-p small { font-weight: 400; opacity: .9; }
+.inc5-p.e1 { background: #1E88E5; } .inc5-p.e2 { background: #7E57C2; }
+.iconos { display: flex; flex-wrap: wrap; gap: 5px; }
+.ic5 { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,.85); border-radius: 999px; padding: 3px 8px; font-size: .8rem; font-weight: 700; color: #1C2533; }
+.p5 .elegir { margin-top: auto; display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--tinta); background: #F4F7FB; border-radius: 12px; padding: 10px; }
+.p5 .elegir input { width: 22px; height: 22px; margin: 0; }
+.p5.PRO { box-shadow: 0 10px 30px rgba(126,87,194,.28); }
+/* v5.6: tarjetas alineadas (P2 ya no va elevada); el marco abraza P1 → plan elegido */
+.planes5 { position: relative; }
+.p5 { z-index: 1; }
+.marco5 { position: absolute; z-index: 0; display: none; border-radius: 26px; border: 4px solid #1E88E5; background: rgba(30,136,229,.08); box-shadow: 0 0 0 6px rgba(30,136,229,.15); pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
+.marco5.PRO { border-color: #7E57C2; background: rgba(126,87,194,.08); box-shadow: 0 0 0 6px rgba(126,87,194,.15); }
+.marco5.PLUS { border-color: #D4A017; background: rgba(212,160,23,.10); box-shadow: 0 0 0 6px rgba(212,160,23,.20); }
+.p5.incluida { background-color: #FAFCFF; }
+.p5.elegido { transform: none; }
+.p5.BASICO.elegido, .p5.BASICO:hover { border-color: #1E88E5; } .p5.PRO.elegido, .p5.PRO:hover { border-color: #7E57C2; } .p5.PLUS.elegido, .p5.PLUS:hover { border-color: transparent; }   /* cada tarjeta conserva su color (la regla vieja .plan.elegido la pintaba de azul) */
+.prueba5 { display: block; text-decoration: none; color: inherit; cursor: pointer; margin: 6px 0 18px; border-width: 3px; transition: transform .15s, box-shadow .15s; }
+.prueba5:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(46,125,50,.2); }
+.prueba5 h3 { margin: 0; }
+.prueba5-ir { display: inline-block; margin-top: 10px; background: var(--verde); color: #fff; font-weight: 800; border-radius: 999px; padding: 8px 16px; }
+.p5 .tag.reco { background: #7E57C2; color: #fff; }
+.p5 .tag { position: absolute; top: -12px; right: 14px; background: linear-gradient(135deg, #8A5A00, #D4A017); color: #241800; font-weight: 900; font-size: .75rem; border-radius: 999px; padding: 3px 10px; }
+.siempre { font-size: .9rem; color: var(--suave); margin: 0 0 12px; }
+.pieza.p3pro { background: linear-gradient(135deg, #8A5A00, #D4A017); color: #241800; }
+.pieza.p3 { background: #2E8B57; }
+.resumen { background: #fff; border: 2px solid var(--tinta); border-radius: var(--radio); padding: 16px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .95rem; }
+.resumen .linea { display: flex; justify-content: space-between; gap: 10px; }
+.resumen .total { border-top: 2px dashed #888; margin-top: 8px; padding-top: 8px; font-weight: 600; font-size: 1.05rem; }
+.resumen .cond { font-family: 'Atkinson Hyperlegible', sans-serif; font-size: .9rem; color: var(--suave); margin-top: 10px; }
+
+/* ── registro ───────────────────────────────────────── */
+#empezar { background: #fff; }
+.pasos { display: flex; gap: 6px; margin-bottom: 18px; }
+.pasos div { flex: 1; height: 6px; border-radius: 4px; background: var(--borde); }
+.pasos div.hecho { background: var(--verde); }
+.campo { margin-bottom: 14px; }
+.campo label { display: block; font-weight: 700; margin-bottom: 4px; }
+.campo input { width: 100%; min-height: 50px; border: 2px solid var(--borde); border-radius: 10px; padding: 10px 12px; font: inherit; background: #fff; color: var(--texto); }
+.campo input:focus { border-color: var(--azul); outline: none; }
+.campo .ayuda { font-size: .85rem; color: var(--suave); margin-top: 3px; }
+.campo.mal input { border-color: var(--rojo); }
+.trampa { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
+.condiciones { border: 2px solid var(--borde); border-radius: 10px; padding: 10px 12px; max-height: 190px; overflow-y: auto; font-size: .9rem; white-space: pre-line; background: #FAFCFF; }
+.check { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; margin: 12px 0 16px; font-weight: 700; }
+.check input { width: 24px; height: 24px; margin: 2px 0 0; }
+.msg { border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; font-size: .97rem; }
+.msg.error { background: #FDECEA; color: var(--rojo); }
+.msg.ok { background: #E8F4E4; color: #1F6413; }
+.msg.info { background: #EEF4FB; color: var(--tinta); }
+input.codigo { font-family: 'IBM Plex Mono', monospace; font-size: 1.8rem; letter-spacing: .45em; text-align: center; }
+.fila-btn { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.fila-btn .btn { flex: 1 1 160px; }
+.pin { font-family: 'IBM Plex Mono', monospace; font-size: 2.4rem; font-weight: 600; letter-spacing: .25em; text-align: center; background: #F2F7EF; border: 2px dashed var(--verde); border-radius: 12px; padding: 10px; margin: 8px 0; color: #1A1A1A; }
+ol.instr { padding-left: 22px; margin: 10px 0; }
+ol.instr li { margin-bottom: 6px; }
+
+/* ── preguntas y compartir ──────────────────────────── */
+details { background: #fff; border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--borde); }
+summary { cursor: pointer; padding: 14px 16px; font-weight: 700; color: var(--tinta); list-style-position: outside; }
+details p { margin: 0; padding: 0 16px 14px; }
+.compartir { display: grid; gap: 10px; }
+.qr-caja { background: #fff; border-radius: var(--radio); padding: 18px; text-align: center; border: 2px solid var(--borde); }
+#qr { display: inline-block; padding: 12px; background: #fff; }
+#qr img, #qr canvas { width: 220px !important; height: 220px !important; image-rendering: pixelated; }
+.wa { background: #1E8E4E; color: #fff; }
+footer { padding: 26px 0 40px; font-size: .88rem; color: var(--suave); }
+.oculto { display: none !important; }
+@media (min-width: 720px) { body { font-size: 18px; } .ticket { margin: -7px 40px 0; } }
+.p5-desc { margin: 4px 0 8px; font-size: .86rem; line-height: 1.35; color: #455A64; }   /* 5.10: descripción del plan (PLANES_VAO) */
+/* v5.8-CL: prefijo teléfono */
+.tel-fila { display: flex; gap: 6px; }
+.tel-prefijo { flex: 0 0 auto; min-height: 50px; border: 2px solid var(--borde); border-radius: 10px; padding: 10px 8px; font: inherit; background: #fff; color: var(--texto); font-size: .97rem; cursor: pointer; }
+.tel-prefijo:focus { border-color: var(--azul); outline: none; }
+.campo.mal .tel-prefijo, .campo.mal input { border-color: var(--rojo); }
+.tel-numero { flex: 1 1 auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="col">
+    <div class="marca">VAO Sistemas</div>
+    <h1>VAO POS</h1>
+    <p class="lema">Tu comercio, organizado.</p>
+    <div class="ranura" aria-hidden="true"></div>
+    <div class="ticket" role="img" aria-label="Prueba gratis de 7 días, más 3 días de gracia, total 0 pesos, sin tarjeta de crédito">
+      <div class="t-tit">PROBALO GRATIS 7 DÍAS</div>
+      <div class="t-sub" id="tSub">Todas las funciones disponibles</div>
+      <div class="linea"><span>Prueba completa</span><span></span><span><span id="tDias">7</span> días</span></div>
+      <div class="linea"><span>Días de gracia</span><span></span><span>+ <span id="tGracia">3</span></span></div>
+      <div class="linea"><span>Tarjeta de crédito</span><span></span><span>no</span></div>
+      <div class="linea total"><span>TOTAL</span><span></span><span>$0</span></div>
+      <div class="t-pie">¡Gracias por elegirnos!</div>
+    </div>
+  </div>
+</header>
+
+<div class="col hero-cta">
+  <a class="btn btn-principal" id="ctaPrincipal" href="#empezar">Empezar mi prueba gratis</a>
+  <div class="chico" id="ctaSub">Sin tarjeta de crédito. Se crea al instante con tu correo.</div>
+  <div class="aviso-espera oculto" id="avisoEspera">Ahora mismo están completos los lugares de prueba. Dejá tus datos y <b>te escribimos por correo apenas se libere uno</b>. ¿Tenés apuro? <a href="https://wa.me/5492944907380?text=Hola%20VAO%20Sistemas%2C%20quiero%20probar%20VAO%20POS" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</div>
+</div>
+
+<section>
+  <div class="col">
+    <h2>Lo que hacés con VAO POS</h2>
+    <ul class="hace">
+      <li><span class="ic" aria-hidden="true">🛒</span><span><b>Vendés más rápido.</b> Buscás el producto, cobrás en efectivo, transferencia o Mercado Pago y mandás el ticket por WhatsApp.</span></li>
+      <li><span class="ic" aria-hidden="true">📦</span><span><b>Sabés qué tenés.</b> El stock se descuenta solo con cada venta y cargás la mercadería que entra.</span></li>
+      <li><span class="ic" aria-hidden="true">📒</span><span><b>Llevás los fiados.</b> Quién te debe, cuánto y desde cuándo, con sus pagos a cuenta.</span></li>
+      <li><span class="ic" aria-hidden="true">📊</span><span><b>Ves cómo te fue.</b> Resumen del día y reportes de ventas.</span></li>
+      <li><span class="ic" aria-hidden="true">📱</span><span><b>Desde el celular.</b> Funciona en el navegador, sin instalar nada. Tus datos son tuyos y los podés descargar cuando quieras.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section style="padding-top:8px;">
+  <div class="col">
+    <div id="pruebaArriba"></div>
+    <h2>Planes</h2>
+    <p class="siempre oculto" id="siempre">En todos los planes: ventas con efectivo, transferencia, débito, crédito o QR, y 🏪 Mis datos (tus registros son tuyos).</p>
+    <div id="planes" class="planes"><div class="estado-carga">Cargando los planes…</div></div>
+    <p class="chico" id="notaPlanes" style="margin-top:12px;">Los precios son mensuales, en pesos argentinos. Para pasar a un plan pago, VAO Sistemas te envía el contrato y sus condiciones antes de cobrarte.</p>
+  </div>
+</section>
+
+<!-- v3: P3 · Armá tu plan (complementos que se suman a P1 o P2) + resumen de la elección -->
+<section id="armaTuPlan" class="oculto" style="padding-top:8px;">
+  <div class="col">
+    <h2>Armá tu plan</h2>
+    <p>Arrastrá las piezas al tablero (o tocalas). Primero tu plan: <b>P1</b>, <b>P2</b> o <b style="color:#8A5A00">P3 PRO</b>. Después, si querés, sumá <b style="color:#2E8B57">complementos</b>.</p>
+    <div class="rompe">
+      <div class="bandeja" id="bandeja" aria-label="Piezas disponibles"><h4>Piezas</h4><div class="piezas" id="piezasBase"></div><h4 style="margin-top:12px;">Complementos opcionales</h4><div class="piezas" id="piezasP3"></div></div>
+      <div class="tablero" aria-label="Tu plan"><h4>Tu plan</h4>
+        <div class="encaje base" id="ranuraBase" data-zona="base" aria-label="Lugar del plan base"></div>
+        <div class="encaje p3" id="ranuraP3" data-zona="p3" aria-label="Lugar de los complementos"></div>
+      </div>
+    </div>
+    <div id="complementos" class="oculto"></div>
+    <h3 style="margin:18px 0 8px;">Tu elección</h3>
+    <div class="resumen" id="resumen" aria-live="polite"></div>
+    <div id="msgEleccion" class="msg oculto" role="status" aria-live="polite" style="margin-top:12px;"></div>
+    <a class="btn btn-principal" href="#empezar" style="margin-top:14px;">Empezar con la prueba gratis</a>
+  </div>
+</section>
+
+<section id="empezar">
+  <div class="col">
+    <h2 id="tituloRegistro">Empezá tu prueba gratis</h2>
+    <div class="pasos" aria-hidden="true"><div id="p1" class="hecho"></div><div id="p2"></div><div id="p3"></div></div>
+    <div id="msg" class="msg oculto" role="status" aria-live="polite"></div>
+
+    <!-- Paso 1: datos -->
+    <form id="formDatos" novalidate>
+      <div class="campo" id="c_comercio"><label for="comercio">Nombre del comercio</label><input id="comercio" maxlength="60" autocomplete="organization" required></div>
+      <div class="campo" id="c_responsable"><label for="responsable">Tu nombre y apellido</label><input id="responsable" maxlength="60" autocomplete="name" required></div>
+      <div class="campo" id="c_telefono"><label for="telefono">Teléfono / WhatsApp</label>
+        <div class="tel-fila">
+          <select id="telPrefijo" class="tel-prefijo" aria-label="Código de país">
+            <option value="+56" selected>🇨🇱 +56</option>
+            <option value="+54">🇦🇷 +54</option>
+            <option value="+1">🇺🇸 +1</option>
+            <option value="">otro</option>
+          </select>
+          <input id="telefono" class="tel-numero" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="9 1234 5678" required>
+        </div>
+        <div class="ayuda" id="ayudaTel">Sin el 0. Ej.: 9 1234 5678</div></div>
+      <div class="campo" id="c_correo"><label for="correo">Correo electrónico</label><input id="correo" type="email" inputmode="email" maxlength="100" autocomplete="email" required>
+        <div class="ayuda">Te mandamos un código para confirmarlo.</div></div>
+      <div class="trampa" aria-hidden="true"><label>Sitio web <input id="web" tabindex="-1" autocomplete="off"></label></div>
+      <div class="campo"><label>Condiciones de la prueba</label><div class="condiciones" id="condiciones">Cargando…</div></div>
+      <label class="check" id="c_acepta"><input type="checkbox" id="acepta"><span>Leí y acepto las condiciones de la prueba y el uso de mis datos.</span></label>
+      <button class="btn btn-principal" id="btnCodigo" type="submit">Enviarme el código</button>
+    </form>
+
+    <!-- Paso 2: código -->
+    <form id="formCodigo" class="oculto" novalidate>
+      <p id="textoCodigo">Te enviamos un código de 6 números.</p>
+      <div class="campo"><label for="codigo">Código</label><input id="codigo" class="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}"></div>
+      <button class="btn btn-principal" id="btnConfirmar" type="submit">Crear mi prueba</button>
+      <div class="fila-btn">
+        <button class="btn btn-claro" id="btnReenviar" type="button" disabled>Reenviar código</button>
+        <button class="btn btn-claro" id="btnCambiar" type="button">Cambiar mis datos</button>
+      </div>
+    </form>
+
+    <!-- Paso 3: listo -->
+    <div id="listo" class="oculto">
+      <p class="msg ok" id="textoListo">¡Tu prueba está lista!</p>
+      <div id="bloquePin">
+        <div>Tu PIN para entrar:</div>
+        <div class="pin" id="pin">······</div>
+        <p class="chico">Guardalo. También te lo mandamos por correo. Quien tenga el PIN puede operar tu POS.</p>
+      </div>
+      <ol class="instr">
+        <li>Tocá <b>Entrar a mi POS</b> y guardá esa página en el inicio del celular.</li>
+        <li>Poné tu PIN.</li>
+        <li>Cargá tus primeros productos desde <b>Ingresar mercadería</b> y hacé tu primera venta.</li>
+      </ol>
+      <p class="chico" id="textoVence"></p>
+      <a class="btn btn-principal" id="btnPos" href="#">Entrar a mi POS</a>
+    </div>
+
+    <!-- Lista de espera -->
+    <div id="espera" class="oculto">
+      <p class="msg info" id="textoEspera"></p>
+      <p class="chico">No hace falta que vuelvas a anotarte. Si tenés apuro, <a href="https://wa.me/5492944907380?text=Hola%20VAO%20Sistemas%2C%20reservé%20mi%20prueba%20de%20VAO%20POS" target="_blank" rel="noopener">escribinos por WhatsApp</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Necesito tarjeta de crédito?</summary><p>No. La prueba es gratis y no te pedimos ningún medio de pago.</p></details>
+    <details><summary>¿Qué pasa cuando terminan los 7 días?</summary><p>Tenés 3 días de gracia en los que podés seguir usándolo. Después no se pueden registrar ventas nuevas, pero tus datos quedan guardados y los podés consultar y descargar.</p></details>
+    <details><summary>¿Los datos son míos?</summary><p>Sí. Podés descargar tus registros hoja por hoja desde el primer día. Nadie más ve los datos de tu comercio.</p></details>
+    <details><summary>¿Tengo que instalar algo?</summary><p>No. Se usa desde el navegador del celular o de la computadora.</p></details>
+    <details><summary>¿Puedo probarlo más de una vez?</summary><p>No. La prueba gratis es una sola vez por comercio, teléfono o correo.</p></details>
+    <details><summary>¿Cómo paso a un plan pago?</summary><p>Elegís el plan (y los complementos, si querés) acá arriba y empezás con la prueba gratis. Tu elección queda anotada. Al terminar la prueba, VAO Sistemas te envía el contrato y las condiciones; el plan se activa cuando VAO Sistemas confirma tu pago (transferencia o Mercado Pago).</p></details>
+    <details><summary>¿Qué diferencia hay entre P1 y P2?</summary><p>P1 Esencial tiene lo del día a día: ventas, caja del día, ingreso de mercadería y fiado sencillo (se fía la compra completa y se cobra completa). P2 Gestión suma ajuste de stock, revisión de inventario, reportes y la gestión completa de fiados: pagos parciales, ficha de cada cliente, cobros recientes y anulaciones.</p></details>
+    <details><summary>¿Puedo cambiar de plan después?</summary><p>Sí. El cambio se hace al renovar, cuando VAO Sistemas registra el pago del plan nuevo. Tus ventas, fiados y pagos nunca se borran al cambiar de plan.</p></details>
+  </div>
+</section>
+
+<section style="padding-top:8px;">
+  <div class="col">
+    <h2>Recomendá VAO POS</h2>
+    <p>¿Conocés a otro comerciante al que le sirva? Pasale el enlace o mostrale el código QR.</p>
+    <div class="compartir">
+      <a class="btn wa" id="btnWhatsApp" href="#" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      <button class="btn btn-claro" id="btnCopiar" type="button">Copiar enlace</button>
+      <div class="qr-caja">
+        <div id="qr" aria-label="Código QR de la página de VAO POS"></div>
+        <div class="chico" id="qrUrl" style="word-break:break-all;"></div>
+        <div class="fila-btn"><button class="btn btn-azul" id="btnBajarQR" type="button">Descargar QR</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="col">VAO POS es un servicio de VAO Sistemas · <a href="terminos.html" style="color:inherit">Términos de uso</a>. Página de pruebas (STAGING).</div></footer>
+
+<script>
+// planes.html v5 (v044.1) — STAGING. v4 (v044) / v3 (v043): Todo lo comercial (precios, oferta, condiciones, cupos) lo decide el servidor.
+const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
+const URL_PUBLICA = location.origin + location.pathname;
+const LS_SOL = 'vao_registro_solicitud';
+const T0 = Date.now();
+let CONDICIONES = null, solicitudId = null, reenviarTimer = null;
+// v3: catálogo P1/P2/P3 y elección (se guarda en este teléfono y se anota en el servidor junto a la solicitud de prueba)
+const LS_ELEC = 'vao_eleccion_plan';
+let CATALOGO = null, PLANES = [], PROMO = null, ELECCION = { plan: '', complementos: [] };
+try { const e = JSON.parse(localStorage.getItem(LS_ELEC) || 'null'); if (e && typeof e.plan === 'string' && Array.isArray(e.complementos)) ELECCION = e; } catch (e) {}
+function guardarEleccion() { try { localStorage.setItem(LS_ELEC, JSON.stringify(ELECCION)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+
+// v5.8-CL: actualizar placeholder/ayuda al cambiar prefijo
+(function() {
+  const pref = $('telPrefijo'); if (!pref) return;
+  const ayudas = { '+56': 'Sin el 0. Ej.: 9 1234 5678', '+54': 'Sin 0 ni 15. Ej.: 2944 123456', '+1': 'Ej.: 212 555 1234', '': 'Con código de país completo' };
+  const ph = { '+56': '9 1234 5678', '+54': '2944 123456', '+1': '212 555 1234', '': '+XX ...' };
+  pref.addEventListener('change', function() {
+    const v = pref.value;
+    $('telefono').placeholder = ph[v] || ph[''];
+    $('ayudaTel').textContent = ayudas[v] || ayudas[''];
+  });
+})();
+
+function _telCL_(prefijo, numero) {
+  // Si el usuario ya escribió el prefijo completo (ej: +569...) no duplicar
+  var n = String(numero || '').trim();
+  if (!prefijo) return n; // "otro": tal cual
+  var digits = n.replace(/\D/g, '');
+  var prefDigits = prefijo.replace(/\D/g, '');
+  // Si ya empieza con el prefijo, no agregar
+  if (digits.indexOf(prefDigits) === 0) return n;
+  return prefijo + n;
+}
+const pesos = n => '$' + Number(n).toLocaleString('es-AR');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function guardarSol(id) { try { id ? localStorage.setItem(LS_SOL, id) : localStorage.removeItem(LS_SOL); } catch (e) {} }
+function leerSol() { try { return localStorage.getItem(LS_SOL); } catch (e) { return null; } }
+
+async function api(action, data) {
+  const url = API_URL + '?action=' + action + '&data=' + encodeURIComponent(JSON.stringify(data || {}));
+  const r = await fetch(url, { redirect: 'follow' });
+  return r.json();
+}
+
+function mensaje(texto, tipo) {
+  const m = $('msg');
+  if (!texto) { m.classList.add('oculto'); return; }
+  m.className = 'msg ' + (tipo || 'info'); m.textContent = texto;
+}
+function paso(n) {
+  ['formDatos', 'formCodigo', 'listo', 'espera'].forEach(id => $(id).classList.add('oculto'));
+  $({ 1: 'formDatos', 2: 'formCodigo', 3: 'listo', 4: 'espera' }[n]).classList.remove('oculto');
+  $('p2').classList.toggle('hecho', n >= 2); $('p3').classList.toggle('hecho', n >= 3 && n !== 4);
+}
+
+// ── planes (desde el servidor) ──────────────────────────────────────
+function htmlPlan(p, promo) {
+  const mods = (p.modulos || []).length ? '<ul class="mods">' + p.modulos.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul>' : '';
+  if (p.codigo === 'PRUEBA') {
+    return '<div class="plan gratis"><div class="plan-cab"><h3>' + esc(p.nombre) + '</h3><div class="precio">Gratis</div></div>' +
+      '<div class="lineas-precio">7 días + 3 de gracia. Todas las funciones.</div>' + mods + '</div>';
+  }
+  if (p.proximamente) {
+    return '<div class="plan prox"><div class="plan-cab"><h3>' + esc(p.nombre) + '</h3><div class="precio"><small>Próximamente</small></div></div>' +
+      '<div class="lineas-precio chico">Todavía no se puede contratar.</div></div>';
+  }
+  if (p.cotizacion) {
+    return '<div class="plan"><div class="plan-cab"><h3>' + esc(p.nombre) + '</h3><div class="precio"><small>Cotización individual</small></div></div>' +
+      '<div class="lineas-precio chico">Armamos el plan con los módulos que necesites.</div></div>';
+  }
+  let precio = '';
+  if (p.precioRegular === null || p.precioRegular === undefined) precio = '<div class="lineas-precio chico">Precio a confirmar.</div>';
+  else if (p.conPromo && promo) {
+    precio = '<span class="oferta">🚀 OFERTA DE LANZAMIENTO</span>' +
+      '<div class="lineas-precio"><div><span>Precio regular</span><span>' + pesos(p.precioRegular) + '/mes</span></div>' +
+      '<div><b>Precio de lanzamiento</b><b>' + pesos(p.precioLanzamiento) + '/mes</b></div>' +
+      '<div class="chico">Durante los primeros ' + promo.meses + ' meses de la contratación paga.</div></div>';
+  } else precio = '<div class="lineas-precio"><div><span>Precio</span><b>' + pesos(p.precioRegular) + '/mes</b></div></div>';
+  return '<div class="plan"><div class="plan-cab"><h3>' + esc(p.nombre) + '</h3></div>' + precio + mods + '</div>';
+}
+
+// ── v3: P1 / P2 elegibles y P3 complementos ─────────────────────────
+const BASE_SIEMPRE = ['Ventas con efectivo, transferencia, débito, crédito o Mercado Pago (un medio por venta)', 'Mis datos: descargar tus registros e historial de cambios'];
+function precioTxt(reg, lanz, conPromo) {
+  if (reg === null || reg === undefined) return 'Precio a confirmar';
+  return (conPromo && PROMO && lanz !== null && lanz !== undefined) ? pesos(lanz) + '/mes (lanzamiento; luego ' + pesos(reg) + ')' : pesos(reg) + '/mes';
+}
+function precioNum(reg, lanz, conPromo) { if (reg === null || reg === undefined) return null; return (conPromo && PROMO && lanz !== null && lanz !== undefined) ? Number(lanz) : Number(reg); }
+function htmlPlanV3(p) {
+  const pres = (p.prestaciones || []).filter(x => x.grupo !== 'P3');
+  const items = BASE_SIEMPRE.map(t => '<li class="base">' + esc(t) + '</li>').join('') +
+    pres.map(x => '<li class="' + (x.grupo === 'P2' ? 'g2' : '') + '"><span class="grupo">' + esc(x.grupo) + '</span>' + esc(x.nombre) + '</li>').join('');
+  const grupo = p.codigo === 'PRO' ? 'P2' : 'P1';
+  const el = ELECCION.plan === p.codigo;
+  let precio;
+  if (p.precioRegular === null || p.precioRegular === undefined) precio = '<div class="lineas-precio chico">Precio a confirmar.</div>';
+  else if (p.conPromo && PROMO) precio = '<span class="oferta">🚀 OFERTA DE LANZAMIENTO</span><div class="lineas-precio"><div><span>Precio regular</span><span>' + pesos(p.precioRegular) + '/mes</span></div><div><b>Precio de lanzamiento</b><b>' + pesos(p.precioLanzamiento) + '/mes</b></div><div class="chico">Durante los primeros ' + PROMO.meses + ' meses de la contratación paga.</div></div>';
+  else precio = '<div class="lineas-precio"><div><span>Precio</span><b>' + pesos(p.precioRegular) + '/mes</b></div></div>';
+  return '<div class="plan elegible' + (el ? ' elegido' : '') + '" data-plan="' + esc(p.codigo) + '"><div class="plan-cab"><h3><span class="grupo">' + grupo + '</span>' + esc(p.nombre) + '</h3></div>' + precio +
+    (p.codigo === 'PRO' ? '<div class="chico" style="margin-top:6px;">Todo lo de P1 Esencial, más:</div>' : '') +
+    '<ul class="mods">' + items + '</ul>' +
+    '<label class="elegir"><input type="radio" name="planElegido" value="' + esc(p.codigo) + '"' + (el ? ' checked' : '') + '> Elegir ' + esc(p.nombre) + '</label></div>';
+}
+const NOM5 = { BASICO: 'P1', PRO: 'P2', PLUS: 'P3' }, BASES5 = ['BASICO', 'PRO', 'PLUS'];
+function grupoNom510(g) { const n = CATALOGO && CATALOGO.grupos && CATALOGO.grupos[g]; return n || { P1: 'P1 Esencial', P2: 'P2 Gestión', P3: 'P3 PRO' }[g] || g; }   // 5.10: nombres desde PLANES_VAO
+function iconos5(g) { const apps = (CATALOGO && CATALOGO.apps) || []; return '<div class="iconos">' + apps.filter(a => a.grupo === g).map(a => '<span class="ic5" title="' + esc(a.descripcion) + '">' + esc(a.icono) + ' ' + esc(a.nombre) + '</span>').join('') + '</div>'; }
+function env5(n, tit, g) { return '<div class="env e' + n + '"><span class="env-tit">' + esc(tit) + '</span>' + iconos5(g) + '</div>'; }
+function htmlPlanV5(p) {
+  const el = ELECCION.plan === p.codigo, n = { BASICO: 1, PRO: 2, PLUS: 3 }[p.codigo];
+  const precio = p.precioRegular === null || p.precioRegular === undefined ? '<div class="p5-precio"><small>Precio a confirmar</small></div>'
+    : '<div class="p5-precio">' + pesos(p.conPromo && PROMO && p.precioLanzamiento ? p.precioLanzamiento : p.precioRegular) + '<small> /mes' + (p.conPromo && PROMO && p.precioLanzamiento ? ' · lanzamiento (luego ' + pesos(p.precioRegular) + ')' : '') + '</small></div>';
+  // composición envolvente: cada plan contiene al anterior dentro de su propia línea
+  // v5.5: cada tarjeta muestra SOLO sus herramientas, con su etiqueta encima; lo que trae de los planes anteriores va en una línea de pastillas
+  const cant = g => ((CATALOGO && CATALOGO.apps) || []).filter(a => a.grupo === g).length;
+  const inc = n >= 2 ? '<div class="inc5"><span class="inc5-t">Incluye</span>' + [grupoNom510('P1'), grupoNom510('P2')].slice(0, n - 1).map((t, i) => '<span class="inc5-p e' + (i + 1) + '">✔ Todo ' + esc(t) + ' <small>· ' + cant('P' + (i + 1)) + '</small></span>').join('') + '</div>' : '';
+  const cuerpo = inc + env5(n, (n === 1 ? '' : '+ ') + grupoNom510('P' + n), 'P' + n);
+  return '<div class="p5 plan elegible ' + p.codigo + (el ? ' elegido' : '') + '" data-plan="' + esc(p.codigo) + '">' + (n === 3 ? '<span class="tag">COMPLETO</span>' : n === 2 ? '<span class="tag reco">⭐ RECOMENDADO</span>' : '') +
+    '<div class="p5-cab"><span class="p5-sello">' + NOM5[p.codigo] + '</span><h3>' + esc(p.nombre) + '</h3></div>' + precio + (p.descripcion ? '<p class="p5-desc">' + esc(p.descripcion) + '</p>' : '') + cuerpo +
+    '<label class="elegir"><input type="radio" name="planElegido" value="' + esc(p.codigo) + '"' + (el ? ' checked' : '') + '> Elegir ' + esc(p.nombre) + '</label></div>';
+}
+function pintarPlanesV3() {
+  if (CATALOGO && CATALOGO.apps) {   // v5: tarjetas envolventes desde la matriz central
+    const prueba = PLANES.find(p => p.codigo === 'PRUEBA'), pagos = BASES5.map(c => PLANES.find(p => p.codigo === c)).filter(Boolean);
+    $('siempre').classList.remove('oculto');
+    // v5.6: la Prueba va ARRIBA de «Planes» y toda la tarjeta lleva al formulario
+    $('pruebaArriba').innerHTML = prueba ? '<a class="plan gratis prueba5" href="#empezar" aria-label="Empezar mi prueba gratis"><div class="plan-cab"><h3>🎁 ' + esc(prueba.nombre) + ' gratis</h3><div class="precio">Gratis</div></div><div class="lineas-precio">' + esc($('tDias').textContent) + ' días + ' + esc($('tGracia').textContent) + ' de gracia, con P1 y P2 completos. Sin tarjeta.</div><span class="prueba5-ir">' + esc($('ctaPrincipal').textContent || 'Empezar mi prueba gratis') + ' →</span></a>' : '';
+    $('planes').innerHTML = '<div class="planes5"><div class="marco5" aria-hidden="true"></div>' + pagos.map(htmlPlanV5).join('') + '</div>' + (PROMO ? '<p class="chico">' + esc(PROMO.condiciones) + '</p>' : '');
+    $('planes').querySelectorAll('.plan.elegible').forEach(card => card.addEventListener('click', ev => {
+      const cod = card.dataset.plan; if (ELECCION.plan === cod && ev.target.tagName !== 'INPUT') return;
+      ELECCION.plan = cod; guardarEleccion(); pintarPlanesV3(); pintarComplementos(); if (solicitudId) anotarEleccion(false);
+    }));
+    marcoV56(); requestAnimationFrame(marcoV56);
+    return;
+  }
+  pintarPlanesV4viejo();
+}
+// v5.6: el marco abraza desde P1 hasta el plan elegido (P1 · P1+P2 · P1+P2+P3), en la computadora (fila) y en el celular (columna)
+function marcoV56() {
+  const cont = document.querySelector('.planes5'), m = cont && cont.querySelector('.marco5'); if (!m) return;
+  const orden = BASES5.filter(c => cont.querySelector('.p5.' + c)), hasta = orden.indexOf(ELECCION.plan);
+  cont.querySelectorAll('.p5').forEach(c => c.classList.remove('incluida'));
+  if (hasta === -1) { m.className = 'marco5'; m.style.display = 'none'; return; }
+  const cards = orden.slice(0, hasta + 1).map(c => cont.querySelector('.p5.' + c)), base = cont.getBoundingClientRect();
+  cards.slice(0, -1).forEach(c => c.classList.add('incluida'));
+  const rs = cards.map(c => c.getBoundingClientRect()), PAD = 9;
+  const L = Math.min(...rs.map(r => r.left)), T = Math.min(...rs.map(r => r.top)), R = Math.max(...rs.map(r => r.right)), B = Math.max(...rs.map(r => r.bottom));
+  Object.assign(m.style, { display: 'block', left: (L - base.left - PAD) + 'px', top: (T - base.top - PAD) + 'px', width: (R - L + 2 * PAD) + 'px', height: (B - T + 2 * PAD) + 'px' });
+  m.className = 'marco5 ' + ELECCION.plan;
+}
+window.addEventListener('resize', () => marcoV56());
+function pintarPlanesV4viejo() {
+  const prueba = PLANES.find(p => p.codigo === 'PRUEBA');
+  const pagos = PLANES.filter(p => p.codigo === 'BASICO' || p.codigo === 'PRO');
+  const otros = PLANES.filter(p => ['PRUEBA', 'BASICO', 'PRO'].indexOf(p.codigo) === -1);
+  let h = '';
+  if (prueba) {
+    const g = [...new Set((prueba.prestaciones || []).map(x => x.grupo))].sort().join(' + ');
+    h += '<div class="plan gratis"><div class="plan-cab"><h3>' + esc(prueba.nombre) + '</h3><div class="precio">Gratis</div></div><div class="lineas-precio">' + esc($('tDias').textContent) + ' días + ' + esc($('tGracia').textContent) + ' de gracia. Incluye ' + esc(g || 'todo') + '.</div></div>';
+  }
+  h += pagos.map(htmlPlanV3).join('') + otros.map(p => htmlPlan(p, PROMO)).join('') + (PROMO ? '<p class="chico">' + esc(PROMO.condiciones) + '</p>' : '');
+  $('planes').innerHTML = h;
+  $('planes').querySelectorAll('.plan.elegible').forEach(card => card.addEventListener('click', ev => {
+    const cod = card.dataset.plan; if (ELECCION.plan === cod && ev.target.tagName !== 'INPUT') return;
+    ELECCION.plan = cod; guardarEleccion(); pintarPlanesV3(); pintarComplementos(); if (solicitudId) anotarEleccion(false);
+  }));
+}
+// v4: rompecabezas — arrastrar y encajar (computadora) o tocar (celular, teclado). Misma elección que las tarjetas de arriba.
+function piezaHTML(cls, clave, titulo, sub, extra) { return '<button type="button" class="pieza ' + cls + '" draggable="true" data-pieza="' + esc(clave) + '"' + (extra || '') + '>' + esc(titulo) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>'; }
+function aplicarPieza(clave, accion) {
+  const lista = (CATALOGO && CATALOGO.complementos) || [];
+  if (BASES5.indexOf(clave) !== -1) { ELECCION.plan = accion === 'quitar' ? '' : clave; }
+  else {
+    const c = lista.find(x => x.clave === clave); if (!c) return;
+    ELECCION.complementos = ELECCION.complementos.filter(k => k !== clave);
+    if (accion !== 'quitar') { if (ELECCION.plan && c.planesBase.indexOf(ELECCION.plan) === -1) { const m = $('msgEleccion'); m.className = 'msg info'; m.textContent = c.nombre + ' no se puede sumar al plan elegido.'; return; } ELECCION.complementos.push(clave); }
+  }
+  guardarEleccion(); pintarPlanesV3(); pintarComplementos(); if (solicitudId) anotarEleccion(false);
+}
+function pintarComplementos() {
+  const lista = (CATALOGO && CATALOGO.complementos) || [];
+  ELECCION.complementos = ELECCION.complementos.filter(k => lista.some(c => c.clave === k && (!ELECCION.plan || c.planesBase.indexOf(ELECCION.plan) !== -1)));
+  guardarEleccion();
+  const p1 = PLANES.find(p => p.codigo === 'BASICO'), p2 = PLANES.find(p => p.codigo === 'PRO'), p3 = PLANES.find(p => p.codigo === 'PLUS');
+  const nom = (p, d) => p ? p.nombre : d, pre = p => p ? precioTxt(p.precioRegular, p.precioLanzamiento, p.conPromo) : '';
+  // bandeja: lo que no está en el tablero
+  $('piezasBase').innerHTML = (ELECCION.plan !== 'BASICO' && p1 ? piezaHTML('p1', 'BASICO', nom(p1, 'P1 Esencial'), 'Lo de todos los días · ' + pre(p1), ' aria-label="Agregar ' + esc(nom(p1, 'P1')) + ' a tu plan"') : '') +
+    (ELECCION.plan !== 'PRO' && p2 ? piezaHTML('p2', 'PRO', nom(p2, 'P2 Gestión'), 'Incluye P1 + gestión · ' + pre(p2), ' aria-label="Agregar ' + esc(nom(p2, 'P2')) + ' a tu plan"') : '') +
+    (ELECCION.plan !== 'PLUS' && p3 ? piezaHTML('p3pro', 'PLUS', nom(p3, 'P3 PRO'), 'P1 + P2 + paquete PRO · ' + pre(p3), ' aria-label="Agregar ' + esc(nom(p3, 'P3')) + ' a tu plan"') : '') || '<span class="chico">El plan ya está en el tablero.</span>';
+  $('piezasP3').innerHTML = lista.filter(c => ELECCION.complementos.indexOf(c.clave) === -1).map(c => {
+    const ok = !ELECCION.plan || c.planesBase.indexOf(ELECCION.plan) !== -1;
+    return piezaHTML('p3' + (ok ? '' : ' no'), c.clave, c.nombre, precioTxt(c.precioRegular, c.precioLanzamiento, !!PROMO), ' title="' + esc(c.descripcion) + '" aria-label="Sumar ' + esc(c.nombre) + '"' + (ok ? '' : ' disabled'));
+  }).join('') || (lista.length ? '<span class="chico">Sumaste todos los complementos.</span>' : '<span class="chico">Por ahora no hay complementos para sumar.</span>');
+  // tablero
+  $('ranuraBase').innerHTML = !ELECCION.plan ? 'Arrastrá acá tu plan: P1, P2 o P3 PRO (o tocá la pieza)'
+    : ELECCION.plan === 'PLUS' ? '<span class="encastre">' + piezaHTML('p1', 'PLUS', 'P1', 'incluido', ' tabindex="-1" aria-hidden="true"') + piezaHTML('p2', 'PLUS', '+ P2', 'incluido', ' tabindex="-1" aria-hidden="true"') + piezaHTML('p3pro', 'PLUS', '+ PRO', nom(p3, 'P3 PRO') + ' · tocá para quitar', ' aria-label="Quitar ' + esc(nom(p3, 'P3')) + '"') + '</span>'
+    : ELECCION.plan === 'BASICO' ? piezaHTML('p1', 'BASICO', nom(p1, 'P1 Esencial'), 'tocá para quitar', ' aria-label="Quitar ' + esc(nom(p1, 'P1')) + '"')
+    : '<span class="encastre">' + piezaHTML('p1', 'PRO', 'P1 Esencial', 'incluido en P2', ' aria-label="Quitar ' + esc(nom(p2, 'P2')) + '" tabindex="-1"') + piezaHTML('p2', 'PRO', '+ Gestión', nom(p2, 'P2 Gestión') + ' · tocá para quitar', ' aria-label="Quitar ' + esc(nom(p2, 'P2')) + '"') + '</span>';
+  $('ranuraP3').innerHTML = ELECCION.complementos.length ? lista.filter(c => ELECCION.complementos.indexOf(c.clave) !== -1).map(c => piezaHTML('p3', c.clave, c.nombre, 'tocá para quitar', ' aria-label="Quitar ' + esc(c.nombre) + '"')).join('') : 'Sumá acá los complementos que quieras (opcional)';
+  // tocar = poner / sacar
+  $('bandeja').querySelectorAll('.pieza:not([disabled])').forEach(b => b.onclick = () => aplicarPieza(b.dataset.pieza, 'poner'));
+  document.querySelectorAll('#ranuraBase .pieza, #ranuraP3 .pieza').forEach(b => b.onclick = () => aplicarPieza(b.dataset.pieza, 'quitar'));
+  // arrastrar y encajar
+  document.querySelectorAll('.rompe .pieza').forEach(b => {
+    b.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', b.dataset.pieza + '|' + (b.closest('.encaje') ? 'tablero' : 'bandeja')); e.dataTransfer.effectAllowed = 'move'; b.classList.add('arrastrando'); });
+    b.addEventListener('dragend', () => b.classList.remove('arrastrando'));
+  });
+  pintarResumen();
+}
+function prepararZonas() {
+  const zona = (el, alSoltar) => {
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('sobre'); });
+    el.addEventListener('dragleave', () => el.classList.remove('sobre'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('sobre'); const [clave, desde] = String(e.dataTransfer.getData('text/plain')).split('|'); if (clave) alSoltar(clave, desde); });
+  };
+  zona($('ranuraBase'), (k, desde) => { if (BASES5.indexOf(k) !== -1) aplicarPieza(k, 'poner'); });
+  zona($('ranuraP3'), (k, desde) => { if (BASES5.indexOf(k) === -1) aplicarPieza(k, 'poner'); });
+  zona($('bandeja'), (k, desde) => { if (desde === 'tablero') aplicarPieza(k, 'quitar'); });
+}
+function pintarResumen() {
+  const r = $('resumen');
+  const p = PLANES.find(x => x.codigo === ELECCION.plan);
+  if (!p) { r.innerHTML = '<div>Todavía no elegiste un plan. Tocá P1, P2 o P3 PRO.</div><div class="cond">Igual podés empezar la prueba gratis: el plan se elige antes de pagar.</div>'; return; }
+  const comps = ((CATALOGO && CATALOGO.complementos) || []).filter(c => ELECCION.complementos.indexOf(c.clave) !== -1);
+  let total = precioNum(p.precioRegular, p.precioLanzamiento, p.conPromo);
+  comps.forEach(c => { const n = precioNum(c.precioRegular, c.precioLanzamiento, !!PROMO); total = (total === null || n === null) ? null : total + n; });
+  const lin = (a, b) => '<div class="linea"><span>' + esc(a) + '</span><span>' + esc(b) + '</span></div>';
+  r.innerHTML = lin(p.nombre, precioTxt(p.precioRegular, p.precioLanzamiento, p.conPromo)) + comps.map(c => lin('+ ' + c.nombre, precioTxt(c.precioRegular, c.precioLanzamiento, !!PROMO))).join('') +
+    '<div class="linea total"><span>TOTAL MENSUAL</span><span>' + (total === null ? 'a confirmar' : pesos(total)) + '</span></div>' + sugProHTML511(p, comps, total) +
+    '<div class="cond">Empezás con la prueba gratis (sin tarjeta). Tu elección queda anotada con tu solicitud. Al terminar la prueba, VAO Sistemas te envía el contrato con estas condiciones y el plan se activa cuando confirma tu pago. ' +
+    (total === null ? 'Algún precio todavía no está publicado: te lo confirmamos antes de cobrar. ' : '') + 'Podés cambiar la elección cuando quieras antes de pagar.</div>';
+}
+// 5.11: recomendación de P3 PRO. Costo con P3 = precio de P3 + los complementos elegidos que P3 no incluye. Si falta un precio, no se muestra.
+function sugProHTML511(p, comps, total) {
+  if (!p || (p.codigo !== 'BASICO' && p.codigo !== 'PRO') || total === null || !comps.length) return '';
+  if (comps.some(c => typeof c.incluidoEnP3 !== 'boolean')) return '';   // servidor anterior: no se sabe qué incluye P3
+  const p3 = PLANES.find(x => x.codigo === 'PLUS'); if (!p3 || p3.contratable === false) return '';
+  let conP3 = precioNum(p3.precioRegular, p3.precioLanzamiento, p3.conPromo);
+  comps.filter(c => !c.incluidoEnP3).forEach(c => { const n = precioNum(c.precioRegular, c.precioLanzamiento, !!PROMO); conP3 = (conP3 === null || n === null) ? null : conP3 + n; });
+  if (conP3 === null || total < conP3) return '';
+  const msg = total === conP3 ? 'Por el mismo precio puedes tener el plan PRO con todas sus funciones. ¿Quieres conocerlo?'
+                              : 'Con el plan PRO pagarías ' + pesos(total - conP3) + ' menos por mes y tendrías todas sus funciones. ¿Quieres conocerlo?';
+  return '<div class="sugpro511" style="margin-top:10px;padding:12px;border-radius:12px;background:#FFF8E1;border:1.5px solid #D4A017;color:#3E2A00;">' +
+    '<div style="font-weight:800;">💡 ' + esc(msg) + '</div><div class="cond" style="margin:4px 0 8px;">Con ' + esc(p3.nombre) + ': ' + pesos(conP3) + ' por mes. No se cambia nada solo: elegís vos.</div>' +
+    '<button type="button" class="btn btn-claro" onclick="conocerP3_511()">Conocer ' + esc(p3.nombre) + '</button></div>';
+}
+function conocerP3_511() {   // lleva a la comparación de planes existente (tarjeta P3 PRO)
+  const c = document.querySelector('#planes [data-plan="PLUS"]'); if (!c) return;
+  c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.style.boxShadow = '0 0 0 3px #D4A017'; setTimeout(() => { c.style.boxShadow = ''; }, 2500);
+}
+async function anotarEleccion(silencioso) {
+  if (!solicitudId || !ELECCION.plan || !CATALOGO) return;
+  try {
+    const r = await api('registrarInteresPlan', { solicitudId, plan: ELECCION.plan, complementos: ELECCION.complementos });
+    if (!silencioso) { const m = $('msgEleccion'); m.className = 'msg ' + (r.success ? 'ok' : 'info'); m.textContent = r.success ? r.mensaje : (r.error || 'No se pudo anotar la elección.'); }
+  } catch (e) { /* no frena la prueba */ }
+}
+
+async function cargarPlanes() {
+  try {
+    const r = await api('getPlanesPublicos', {});
+    if (!r.success) throw new Error(r.error || 'sin datos');
+    $('tDias').textContent = r.prueba.dias; $('tGracia').textContent = r.prueba.gracia;
+    PLANES = r.planes; PROMO = r.promo;
+    CATALOGO = (r.catalogoV043 && r.catalogoV043.migrado) ? r.catalogoV043 : null;   // servidor anterior o planes sin migrar: como antes
+    if (CATALOGO) {
+      if (ELECCION.plan && !PLANES.some(p => p.codigo === ELECCION.plan)) ELECCION.plan = '';
+      if (!ELECCION.plan && !ELECCION._vista && PLANES.some(p => p.codigo === 'PRO')) { ELECCION.plan = 'PRO'; ELECCION._vista = true; guardarEleccion(); }   // v5: P2 elegido de entrada; si la persona lo cambia o lo quita, se respeta
+      const pr = PLANES.find(p => p.codigo === 'PRUEBA'); if (pr && pr.prestaciones) $('tSub').textContent = 'Incluye ' + [...new Set(pr.prestaciones.map(x => CATALOGO.grupos[x.grupo] || x.grupo))].join(' + ');
+      pintarPlanesV3(); $('armaTuPlan').classList.remove('oculto'); if (!window._zonasListas) { prepararZonas(); window._zonasListas = true; } pintarComplementos();
+    } else {
+      $('planes').innerHTML = r.planes.map(p => htmlPlan(p, r.promo)).join('') +
+        (r.promo ? '<p class="chico">' + esc(r.promo.condiciones) + '</p>' : '');
+    }
+    CONDICIONES = r.condicionesPrueba;
+    $('condiciones').textContent = CONDICIONES.texto;
+    if (r.inscripcion === 'LISTA_ESPERA') {
+      $('avisoEspera').classList.remove('oculto');
+      $('ctaPrincipal').textContent = 'Reservar mi prueba gratis';   // v5.4: sin «lista de espera» (sonaba a rechazo)
+      $('tituloRegistro').textContent = 'Reservá tu prueba gratis';
+      $('ctaSub').textContent = 'Sin tarjeta de crédito y sin compromiso.';
+    }
+  } catch (e) {
+    $('planes').innerHTML = '<div class="estado-carga">No pudimos cargar los planes. Revisá tu conexión y volvé a intentar. <button class="btn btn-claro" style="margin-top:10px;width:100%" onclick="cargarPlanes()">Reintentar</button></div>';
+    $('condiciones').textContent = 'No pudimos cargar las condiciones. Recargá la página para continuar.';
+  }
+}
+
+// ── registro ────────────────────────────────────────────────────────
+function marcar(campo) {
+  ['comercio', 'responsable', 'telefono', 'correo', 'acepta'].forEach(c => { const el = $('c_' + c); if (el) el.classList.toggle('mal', c === campo); });
+  if (campo && $(campo)) $(campo).focus();
+}
+function iniciarReenvio() {
+  let s = 60; const b = $('btnReenviar'); b.disabled = true;
+  clearInterval(reenviarTimer);
+  reenviarTimer = setInterval(() => { s--; b.textContent = s > 0 ? 'Reenviar código (' + s + ')' : 'Reenviar código'; if (s <= 0) { clearInterval(reenviarTimer); b.disabled = false; } }, 1000);
+}
+function mostrarResultado(r) {
+  if (r.listaEspera) { $('textoEspera').textContent = '✅ ¡Listo, tu prueba quedó reservada! Te escribimos al correo que confirmaste apenas se libere un lugar, con el enlace para empezar.'; paso(4); mensaje(''); return; }   // v5.4: texto propio (el del servidor decía «no hay una fecha asegurada»)
+  if (r.creado || r.yaCreado) {
+    $('btnPos').href = r.posUrl;
+    if (r.pin) { $('pin').textContent = r.pin; $('bloquePin').classList.remove('oculto'); $('textoListo').textContent = '¡Tu prueba está lista! Tu comercio quedó creado.'; }
+    else { $('bloquePin').classList.add('oculto'); $('textoListo').textContent = r.mensaje || 'Tu prueba ya está creada. El PIN te lo enviamos por correo.'; }
+    $('textoVence').textContent = r.venceTxt ? 'Tu prueba dura hasta el ' + r.venceTxt + ', con gracia hasta el ' + r.finGraciaTxt + '.' : '';
+    paso(3); mensaje(''); return;
+  }
+  if (r.esperaCodigo) { solicitudId = r.solicitudId; $('textoCodigo').textContent = r.mensaje; paso(2); return; }
+}
+
+$('formDatos').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (!CONDICIONES) { mensaje('Todavía no cargaron las condiciones. Recargá la página.', 'error'); return; }
+  if (!$('acepta').checked) { mensaje('Para seguir tenés que leer y aceptar las condiciones de la prueba.', 'error'); marcar('acepta'); return; }
+  const btn = $('btnCodigo'); btn.disabled = true; btn.textContent = 'Enviando…'; mensaje('');
+  // v5.8-CL: concatenar prefijo + número
+  const prefijo = $('telPrefijo') ? $('telPrefijo').value : '';
+  const telefonoFinal = _telCL_(prefijo, $('telefono').value);
+  try {
+    const r = await api('registroSolicitarCodigo', {
+      comercio: $('comercio').value, responsable: $('responsable').value, telefono: telefonoFinal, correo: $('correo').value,
+      acepta: true, condicionesVersion: CONDICIONES.version, web: $('web').value, t: Date.now() - T0 });
+    if (r.success && r.solicitudId && !r.listaEspera && !r.yaCreado) {
+      solicitudId = r.solicitudId; guardarSol(solicitudId);
+      $('textoCodigo').textContent = r.mensaje; paso(2); iniciarReenvio(); $('codigo').focus();
+      anotarEleccion(false);
+    } else if (r.success) { guardarSol(r.solicitudId); mostrarResultado(r); }
+    else { mensaje(r.error || 'No pudimos enviar el código.', 'error'); marcar(r.campo || null); }
+  } catch (e) { mensaje('Sin conexión. Revisá internet y volvé a intentar.', 'error'); }
+  btn.disabled = false; btn.textContent = 'Enviarme el código';
+});
+
+$('formCodigo').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const cod = $('codigo').value.replace(/\D/g, '');
+  if (cod.length !== 6) { mensaje('El código tiene 6 números.', 'error'); return; }
+  const btn = $('btnConfirmar'); btn.disabled = true; btn.textContent = 'Creando tu prueba…'; mensaje('');
+  try {
+    const r = await api('registroConfirmar', { solicitudId, codigo: cod });
+    if (r.success) { mostrarResultado(r); anotarEleccion(true); }
+    else {
+      mensaje(r.error || 'No pudimos verificar el código.', 'error');
+      if (r.codigoVencido) { $('btnReenviar').disabled = false; $('btnReenviar').textContent = 'Pedir un código nuevo'; }
+    }
+  } catch (e) {
+    // Sin respuesta: puede haberse creado igual. Se consulta el estado; nunca se crea dos veces.
+    try { const s = await api('registroEstado', { solicitudId }); if (s.success && (s.yaCreado || s.listaEspera)) { mostrarResultado(s); } else mensaje('Sin conexión. Volvé a tocar "Crear mi prueba": no se va a crear dos veces.', 'error'); }
+    catch (e2) { mensaje('Sin conexión. Volvé a tocar "Crear mi prueba": no se va a crear dos veces.', 'error'); }
+  }
+  btn.disabled = false; btn.textContent = 'Crear mi prueba';
+});
+
+$('btnReenviar').addEventListener('click', async () => {
+  const b = $('btnReenviar'); b.disabled = true;
+  try {
+    const r = await api('registroSolicitarCodigo', { solicitudId, t: Date.now() - T0 });
+    if (r.success && r.solicitudId) { mensaje(r.mensaje, 'info'); iniciarReenvio(); }
+    else if (r.success) mostrarResultado(r);
+    else { mensaje(r.error, 'error'); b.disabled = false; }
+  } catch (e) { mensaje('Sin conexión.', 'error'); b.disabled = false; }
+});
+$('btnCambiar').addEventListener('click', () => { solicitudId = null; guardarSol(null); mensaje(''); paso(1); });
+$('codigo').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
+
+// Retomar: ?s=<solicitud> (invitación de VAO) o una solicitud guardada en este teléfono.
+async function retomar() {
+  const q = new URLSearchParams(location.search).get('s');
+  const id = q || leerSol();
+  if (!id) return;
+  try {
+    const r = await api('registroEstado', { solicitudId: id });
+    if (r.error && !r.enRevision) { if (!q) guardarSol(null); else mensaje(r.error, 'error'); return; }
+    solicitudId = id;
+    anotarEleccion(true);
+    if (r.enRevision) { mensaje(r.error, 'info'); return; }
+    if (r.esperaCodigo) {
+      paso(2); $('textoCodigo').textContent = r.mensaje;
+      // v2: invitación de Admin o alta cortada → el código nuevo se pide y llega al correo verificado
+      $('btnReenviar').disabled = false; $('btnReenviar').textContent = (r.habilitada || r.reanudar) ? 'Enviarme el código' : 'Reenviar código';
+      $('btnCambiar').classList.toggle('oculto', !!r.reanudar);
+      if (q) location.hash = 'empezar';
+      return;
+    }
+    mostrarResultado(r);
+  } catch (e) {}
+}
+
+
+// ===== V45.2 — REGLA DE ORO (dueño, 13/11/2026): WhatsApp abre PRIMERO WhatsApp Business; si no está, WhatsApp común =====
+// · Número en formato internacional argentino: 54 + 9 + característica + número (sin 0 ni 15). Ej.: «0294 15 4907380» → 5492944907380.
+// · Android: se pide WhatsApp Business (com.whatsapp.w4b); si no está instalado, el mismo pedido sigue por el enlace web,
+//   que abre WhatsApp común. iPhone y computadora: enlace web (ahí no se puede elegir la aplicación).
+function _telWaVAO_(t) {
+    var d = String(t || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf('549') === 0 && d.length === 13) return d;
+    if (d.indexOf('54') === 0 && d.length === 12) return '549' + d.slice(2);   // celular argentino sin el 9
+    if (d.charAt(0) === '0') d = d.slice(1);
+    if (d.length === 12) { for (var k = 2; k <= 4; k++) if (d.substr(k, 2) === '15') { d = d.slice(0, k) + d.slice(k + 2); break; } }   // característica + 15 + número
+    if (d.length === 10) return '549' + d;
+    return d;   // otro país (por ejemplo Chile 569…): tal cual
+}
+function _urlWaVAO_(tel, texto) { var n = _telWaVAO_(tel); return 'https://wa.me/' + n + (texto ? '?text=' + encodeURIComponent(texto) : ''); }
+function abrirWhatsAppVAO(tel, texto) {
+    var web = _urlWaVAO_(tel, texto);
+    if (/Android/i.test(navigator.userAgent || '')) {
+        var n = _telWaVAO_(tel), q = (n ? 'phone=' + n : '') + (texto ? (n ? '&' : '') + 'text=' + encodeURIComponent(texto) : '');
+        window.open('intent://send/?' + q + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=' + encodeURIComponent(web) + ';end', '_blank');
+        return;
+    }
+    window.open(web, '_blank', 'noopener');
+}
+// Cualquier enlace https://wa.me/… de la página pasa por la misma regla.
+document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="https://wa.me/"]') : null; if (!a) return;
+    e.preventDefault(); var u = new URL(a.href); abrirWhatsAppVAO(u.pathname.replace(/\//g, ''), u.searchParams.get('text') || '');
+}, true);
+// ── compartir y QR ──────────────────────────────────────────────────
+function prepararCompartir() {
+  const texto = 'Te recomiendo VAO POS para organizar tu comercio (ventas, stock y fiados desde el celular). Probalo gratis 7 días: ' + URL_PUBLICA;
+  $('btnWhatsApp').href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+  $('qrUrl').textContent = URL_PUBLICA;
+  try { new QRCode($('qr'), { text: URL_PUBLICA, width: 512, height: 512, colorDark: '#0D47A1', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
+  catch (e) { $('qr').textContent = 'No se pudo dibujar el QR. Usá "Copiar enlace".'; }
+}
+$('btnCopiar').addEventListener('click', async () => {
+  const b = $('btnCopiar');
+  try { await navigator.clipboard.writeText(URL_PUBLICA); }
+  catch (e) { const t = document.createElement('textarea'); t.value = URL_PUBLICA; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+  b.textContent = 'Enlace copiado'; setTimeout(() => { b.textContent = 'Copiar enlace'; }, 2000);
+});
+$('btnBajarQR').addEventListener('click', () => {
+  const lienzo = $('qr').querySelector('canvas');
+  if (!lienzo) return;
+  // Con margen blanco alrededor, para que se escanee bien impreso.
+  const m = 48, c = document.createElement('canvas'); c.width = lienzo.width + m * 2; c.height = lienzo.height + m * 2;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(lienzo, m, m);
+  const a = document.createElement('a'); a.download = 'vao-pos-qr.png'; a.href = c.toDataURL('image/png'); a.click();
+});
+
+prepararCompartir();
+cargarPlanes().then(retomar);
+</script>
+<!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
+<script>
+window.VAO_PAGINA = { id: 'planes', nombre: 'Planes', version: '5.11-CL' };   // 5.11 (servidor v046.8): si P1/P2 + complementos cuesta igual o más que P3 PRO, se recomienda P3 en el resumen ·   // 5.10: nombres y descripción de cada plan desde la planilla (PLANES_VAO)
+</script>
+<script src="vao-version.js"></script>
+</body>
+</html>

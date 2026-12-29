@@ -457,6 +457,10 @@ function mensaje(texto, tipo) {
   const m = $('msg');
   if (!texto) { m.classList.add('oculto'); return; }
   m.className = 'msg ' + (tipo || 'info'); m.textContent = texto;
+  if (tipo === 'error') {   // 5.12-CL (pedido del dueño 29/12): el aviso de error queda arriba; se lleva la pantalla hasta él y se resalta
+    try { m.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { m.scrollIntoView(); }
+    m.style.transition = 'box-shadow .3s'; m.style.boxShadow = '0 0 0 4px rgba(198,40,40,.35)'; setTimeout(() => { m.style.boxShadow = ''; }, 1800);
+  }
 }
 function paso(n) {
   ['formDatos', 'formCodigo', 'listo', 'espera'].forEach(id => $(id).classList.add('oculto'));
@@ -854,7 +858,7 @@ cargarPlanes().then(retomar);
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'planes', nombre: 'Planes', version: '5.11-CL' };   // 5.11 (servidor v046.8): si P1/P2 + complementos cuesta igual o más que P3 PRO, se recomienda P3 en el resumen ·   // 5.10: nombres y descripción de cada plan desde la planilla (PLANES_VAO)
+window.VAO_PAGINA = { id: 'planes', nombre: 'Planes', version: '5.12-CL' };   // 5.12-CL: el aviso de error se muestra solo (la pantalla va hasta él) ·   // 5.11 (servidor v046.8): si P1/P2 + complementos cuesta igual o más que P3 PRO, se recomienda P3 en el resumen ·   // 5.10: nombres y descripción de cada plan desde la planilla (PLANES_VAO)
 </script>
 <script src="vao-version.js"></script>
 </body>
