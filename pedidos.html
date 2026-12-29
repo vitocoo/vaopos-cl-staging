@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -44,6 +44,13 @@ html, body { overscroll-behavior-y: contain; }
 .toggle button { flex: 1; border: 2px solid var(--borde); border-radius: 14px; padding: 11px 6px; font-family: inherit; font-weight: 800; font-size: .95rem; background: var(--papel); color: inherit; cursor: pointer; min-height: 50px; }
 .toggle button.activo { border-color: var(--grupo); background: var(--grupo-fondo); color: var(--grupo-tinta); }
 .saldo-vivo { font-weight: 900; font-size: 1rem; margin: 2px 0 10px; }
+.vao-chip.verde { background: #E8F5E9; color: #1B5E20; }
+.sena-caja { margin: -4px 0 10px; padding: 10px; border-radius: 12px; background: var(--grupo-fondo); }
+.sena-caja select { width: 100%; }
+.sena-caja label.chk { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; margin-top: 8px; }
+.sena-caja label.chk input { width: 22px; height: 22px; flex: none; }
+.sena-op { display: flex; gap: 8px; margin: 6px 0; }
+.sena-op label { flex: 1; display: flex; gap: 6px; align-items: center; border: 2px solid var(--borde); border-radius: 12px; padding: 8px; font-weight: 700; background: var(--papel); }
 .cancelar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #FDECEA; }
 .itm { display: flex; align-items: center; gap: 6px; background: var(--papel); border: 1px solid var(--borde); border-left: 4px solid #1E88E5; border-radius: 10px; padding: 7px 8px; margin-top: 6px; }   /* v6 */
 .itm.mano { border-left-color: #F9A825; } .itm .n { flex: 1; min-width: 0; font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; } .itm .n small { display: block; font-weight: 400; color: var(--suave); font-size: .72rem; }
@@ -106,6 +113,11 @@ html, body { overscroll-behavior-y: contain; }
         <div class="vao-campo"><label for="total" id="lblTotal">Total ($, opcional)</label><input id="total" inputmode="decimal" placeholder="Ej.: 25.000"></div>
         <div class="vao-campo"><label for="sena">Seña ($, opcional)</label><input id="sena" inputmode="decimal" placeholder="Ej.: 10.000"></div>
       </div>
+      <div class="sena-caja oculto" id="senaCajaBox">
+        <div id="senaCajaInfo"></div>
+        <div class="vao-campo" id="senaMedioCampo"><label for="senaMedio">¿Cómo pagó la seña? (entra a la caja de hoy)</label><select id="senaMedio"><option value="EFECTIVO">💵 Efectivo</option><option value="TRANSFERENCIA">🏦 Transferencia</option><option value="DEBITO">💳 Débito</option><option value="QR_POSNET">📱 QR / Posnet</option></select></div>
+        <label class="chk"><input type="checkbox" id="senaNoReemb"> Si el cliente cancela, pierde la seña</label>
+      </div>
       <div class="saldo-vivo" id="saldoVivo"></div>
       <div class="toggle" id="tgModo">
         <button type="button" data-v="RETIRO" class="activo">🏪 Retira en el local</button>
@@ -166,10 +178,15 @@ function dibujarSemana() {
   $('semana').innerHTML = h;
   $('semana').querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { DIA = DIA === b.dataset.d ? '' : b.dataset.d; dibujar(); }));
 }
+function senaEstado(p) {   // v8
+  const c = p.senaCaja; if (!c) return p.sena ? '<small>(anotada)</small>' : '';
+  return { EN_CAJA: '<small class="vao-chip verde">✔ en caja</small>', DEVUELTA: '<small class="vao-chip">↩ devuelta</small>', QUEDA: '<small class="vao-chip">quedó al comercio</small>', APLICADA: '<small class="vao-chip">✔ aplicada</small>' }[c.estado] || '';
+}
+const MEDIOS_TXT = { EFECTIVO: '💵 Efectivo', TRANSFERENCIA: '🏦 Transferencia', DEBITO: '💳 Débito', QR_POSNET: '📱 QR / Posnet' };
 function tarjeta(p) {
   const abierto = p.estado === 'PENDIENTE' || p.estado === 'LISTO', cli = p.tipo === 'CLIENTE';
   const modo = p.modo === 'ENVIO' ? '🚚 Envío' + (p.costoEnvio ? ' ' + VAO.pesos(p.costoEnvio) : '') + (p.direccion ? ' · ' + VAO.esc(p.direccion) : '') : '🏪 Retira en el local' + (p.quienRetira ? ': ' + VAO.esc(p.quienRetira) : '');
-  const plata = (p.total || p.sena) ? '<div class="plata">' + (p.total ? '<span>Total <b>' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + '</b></span>' : '') + (p.sena ? '<span>Seña <b>' + VAO.pesos(p.sena) + '</b></span>' : '') + (p.total ? '<span>Falta cobrar <b>' + VAO.pesos(p.saldo) + '</b></span>' : '') + '</div>' : '';
+  const plata = (p.total || p.sena) ? '<div class="plata">' + (p.total ? '<span>Total <b>' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + '</b></span>' : '') + (p.sena ? '<span>Seña <b>' + VAO.pesos(p.sena) + '</b> ' + senaEstado(p) + '</span>' : '') + (p.total ? '<span>Falta cobrar <b>' + VAO.pesos(p.saldo) + '</b></span>' : '') + '</div>' : '';
   let acc = '';
   if (abierto) {   // v2: a la vista solo el paso que sigue (+ avisar por WhatsApp cuando está listo); lo demás en «⋯ Más»
     acc += p.estado === 'PENDIENTE' ? '<button class="vao-btn chico azul vao-escribe" data-a="LISTO">🔵 Está listo</button>' : '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
@@ -203,12 +220,12 @@ function dibujar() {
   $('agenda').querySelectorAll('.ped [data-a]').forEach(b => b.addEventListener('click', () => accion(b.dataset.a, +b.closest('.ped').dataset.fila, b)));
 }
 function pedido(fila) { return PEDIDOS.find(p => p.fila === fila); }
-async function cambiarEstado(p, estado, motivo, boton) {
+async function cambiarEstado(p, estado, motivo, boton, extra) {
   if (boton) { boton.disabled = true; }
   try {
-    const r = await VAO.api('pedidoEstado', { fila: p.fila, id: p.id, estado, motivo: motivo || '', operador: VAO.operador() || '' });
+    const r = await VAO.api('pedidoEstado', Object.assign({ fila: p.fila, id: p.id, estado, motivo: motivo || '', operador: VAO.operador() || '' }, extra || {}));   // v8: + seña
     if (!r.success) { VAO.toast(r.error, 'error'); if (boton) boton.disabled = false; return; }
-    VAO.toast(r.mensaje, estado === 'CANCELADO' ? 'error' : 'ok');
+    VAO.toast(r.mensaje, estado === 'CANCELADO' && !/seña/.test(r.mensaje) ? 'error' : 'ok');
     const i = PEDIDOS.findIndex(x => x.fila === p.fila); if (i >= 0 && r.pedido) PEDIDOS[i] = r.pedido; dibujar();
     if (estado === 'ENTREGADO') avisoEntregado(r.pedido || p);   // v5
   } catch (e) { VAO.toast(VAO.sinConexion, 'error'); if (boton) boton.disabled = false; }
@@ -218,6 +235,7 @@ function textoConfirmar(p) {
   let t = 'Hola ' + p.nombre + '! Te confirmo tu pedido en ' + com + ':\n• ' + p.detalle + '\n🗓️ Entrega: ' + nombreDia(p.fecha).replace('Hoy', 'hoy').replace('Mañana', 'mañana') + (p.fecha === HOY || p.fecha === sumarDias(HOY, 1) ? ' ' + ddmm(p.fecha) : '') + (p.hora ? ' a las ' + p.hora : '') + '\n';
   t += p.modo === 'ENVIO' ? '🚚 Te lo enviamos' + (p.direccion ? ' a ' + p.direccion : '') + (p.costoEnvio ? ' (envío ' + VAO.pesos(p.costoEnvio) + ')' : '') + '\n' : '🏪 Retiro en el local' + (p.quienRetira ? ' (retira ' + p.quienRetira + ')' : '') + '\n';
   if (p.total) t += 'Total ' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)) + (p.sena ? ' · Seña ' + VAO.pesos(p.sena) : '') + ' · Falta ' + VAO.pesos(p.saldo) + '\n';
+  if (p.sena && p.senaNoReemb) t += 'Importante: si cancelás el pedido, la seña no se devuelve.\n';   // v8
   return t + '¡Gracias!';
 }
 function textoEntregado(p) {   // v5: sin montos (el saldo todavía no se cobra desde Pedidos)
@@ -243,7 +261,7 @@ function accion(a, fila, boton) {
     if (ph.dataset.a === a && ph.innerHTML) { ph.innerHTML = ''; ph.dataset.a = ''; return; }
     const ent = a === 'ENTREGADO';
     ph.dataset.a = a;
-    ph.innerHTML = '<div class="confirmar-box"><p>' + (ent ? '¿Marcar como entregado el pedido de ' + VAO.esc(p.nombre) + '? Después no se puede cambiar.' : '¿El pedido de ' + VAO.esc(p.nombre) + ' ya está listo?') + '</p>' +
+    ph.innerHTML = '<div class="confirmar-box"><p>' + (ent ? '¿Marcar como entregado el pedido de ' + VAO.esc(p.nombre) + '? Después no se puede cambiar.' + (p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? '<br><b>La seña (' + VAO.pesos(p.senaCaja.monto) + ') ya está en la caja:</b> cobrá en el POS el total; la seña se descuenta de la caja sola.' : '') : '¿El pedido de ' + VAO.esc(p.nombre) + ' ya está listo?') + '</p>' +
       '<div class="acc"><button class="vao-btn chico si-c">' + (ent ? 'Sí, entregado' : 'Sí, está listo') + '</button><button class="vao-btn chico volver-c">Volver</button></div></div>';
     ph.querySelector('.volver-c').onclick = () => { ph.innerHTML = ''; ph.dataset.a = ''; };
     ph.querySelector('.si-c').onclick = (ev) => cambiarEstado(p, a, '', ev.target);
@@ -258,17 +276,40 @@ function accion(a, fila, boton) {
     const ph = boton.closest('.ped').querySelector('.cancelar-ph');
     if (ph.innerHTML && ph.dataset.a === 'CANCELAR') { ph.innerHTML = ''; ph.dataset.a = ''; return; }
     ph.dataset.a = 'CANCELAR';
-    ph.innerHTML = '<div class="cancelar-box"><div class="vao-campo"><label>Motivo de la cancelación (obligatorio)</label><input maxlength="120" class="motivo-c" placeholder="Ej.: el cliente avisó que no lo necesita"></div>' +
+    const c = p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? p.senaCaja : null;   // v8
+    const senaHtml = !c ? '' : '<p><b>Este pedido tiene una seña de ' + VAO.pesos(c.monto) + ' en la caja.</b>' + (p.senaNoReemb ? ' Se acordó que si cancela, pierde la seña.' : '') + '</p>' +
+      '<div class="sena-op"><label><input type="radio" name="sa' + p.fila + '" value="DEVOLVER"' + (p.senaNoReemb ? '' : ' checked') + '> ↩ Devolver la seña</label><label><input type="radio" name="sa' + p.fila + '" value="QUEDA"' + (p.senaNoReemb ? ' checked' : '') + '> El comercio se la queda</label></div>' +
+      '<div class="vao-campo medio-dev' + (p.senaNoReemb ? ' oculto' : '') + '"><label>¿Cómo se devuelve? (sale de la caja de hoy)</label><select class="medio-c">' + Object.keys(MEDIOS_TXT).map(k => '<option value="' + k + '"' + (k === c.medio ? ' selected' : '') + '>' + MEDIOS_TXT[k] + '</option>').join('') + '</select></div>' +
+      '<div class="vao-campo"><label>¿Quién autoriza? (supervisor, obligatorio)</label><input maxlength="40" class="sup-c" placeholder="Nombre"></div>';
+    ph.innerHTML = '<div class="cancelar-box"><div class="vao-campo"><label>Motivo de la cancelación (obligatorio)</label><input maxlength="120" class="motivo-c" placeholder="Ej.: el cliente avisó que no lo necesita"></div>' + senaHtml +
       '<div class="acc"><button class="vao-btn chico peligro conf-c">🔴 Confirmar cancelación</button><button class="vao-btn chico volver-c">Volver</button></div><p class="hist">El pedido no se borra: queda en el historial como cancelado.</p></div>';
     ph.querySelector('.volver-c').onclick = () => { ph.innerHTML = ''; };
-    ph.querySelector('.conf-c').onclick = (ev) => { const m = ph.querySelector('.motivo-c').value.trim(); if (m.length < 3) { VAO.toast('Escribí el motivo (al menos 3 letras).', 'error'); return; } cambiarEstado(p, 'CANCELADO', m, ev.target); };
+    if (c) ph.querySelectorAll('.sena-op input').forEach(r => r.addEventListener('change', () => ph.querySelector('.medio-dev').classList.toggle('oculto', r.value === 'QUEDA' && r.checked)));
+    ph.querySelector('.conf-c').onclick = (ev) => {
+      const m = ph.querySelector('.motivo-c').value.trim(); if (m.length < 3) { VAO.toast('Escribí el motivo (al menos 3 letras).', 'error'); return; }
+      let extra = null;
+      if (c) {   // v8
+        const acc = (ph.querySelector('.sena-op input:checked') || {}).value, sup = ph.querySelector('.sup-c').value.trim();
+        if (!acc) { VAO.toast('Elegí qué pasa con la seña.', 'error'); return; }
+        if (sup.length < 2) { VAO.toast('Escribí quién autoriza.', 'error'); return; }
+        extra = { senaAccion: acc, supervisor: sup, senaMedio: ph.querySelector('.medio-c').value };
+      }
+      cambiarEstado(p, 'CANCELADO', m, ev.target, extra);
+    };
     ph.querySelector('.motivo-c').focus();
   }
 }
 
 // ---------- Formulario ----------
+function senaCaja(s) {   // v8: solo encargos de cliente
+  const box = $('senaCajaBox'), c = EDITANDO && EDITANDO.senaCaja;
+  box.classList.toggle('oculto', TIPO !== 'CLIENTE' || !(s > 0 || c));
+  $('sena').readOnly = !!c;
+  $('senaMedioCampo').classList.toggle('oculto', !!c);
+  $('senaCajaInfo').innerHTML = c ? '✔ La seña de ' + VAO.pesos(c.monto) + ' ya está en la caja (' + (MEDIOS_TXT[c.medio] || c.medio) + '). Su monto no se cambia.' : (EDITANDO && EDITANDO.sena ? 'Esta seña estaba solo anotada: al guardar, entra a la caja de hoy.' : '');
+}
 function setToggle(id, v) { document.querySelectorAll('#' + id + ' [data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === v)); }
-function setTipo(v) { TIPO = v; setToggle('tgTipo', v); $('lblNombre').textContent = v === 'PROVEEDOR' ? 'Proveedor' : 'Cliente'; $('nombre').placeholder = v === 'PROVEEDOR' ? 'Ej.: Distribuidora Sur' : 'Nombre'; $('nombre').setAttribute('list', v === 'CLIENTE' ? 'listaClientes' : ''); }
+function setTipo(v) { TIPO = v; setTimeout(saldo, 0); setToggle('tgTipo', v); $('lblNombre').textContent = v === 'PROVEEDOR' ? 'Proveedor' : 'Cliente'; $('nombre').placeholder = v === 'PROVEEDOR' ? 'Ej.: Distribuidora Sur' : 'Nombre'; $('nombre').setAttribute('list', v === 'CLIENTE' ? 'listaClientes' : ''); }
 function setModo(v) { MODO = v; setToggle('tgModo', v); $('bloqueRetiro').classList.toggle('oculto', v !== 'RETIRO'); $('bloqueEnvio').classList.toggle('oculto', v !== 'ENVIO'); saldo(); }
 // ===== v6: productos del pedido (formato carrito) =====
 function resumenItems(l) { return l.map(x => (x.cant === 1 ? '' : x.cant + '× ') + x.nombre).join(', '); }   // igual que el servidor (_resumenItemsV0481_)
@@ -303,6 +344,7 @@ function agregarItem(it) {
 }
 function saldo() {
   const t = VAO.num($('total').value) || 0, s = VAO.num($('sena').value) || 0, e = MODO === 'ENVIO' ? (VAO.num($('costoEnvio').value) || 0) : 0;
+  senaCaja(s);   // v8
   $('saldoVivo').innerHTML = t ? 'Falta cobrar: ' + VAO.pesos(Math.max(0, t + e - s)) + (e ? ' <small>(incluye el envío)</small>' : '') + (s > t + e ? ' <span class="vao-chip rojo">la seña es mayor que el total</span>' : '') : '';
 }
 const CAMPOS = ['nombre', 'telefono', 'fecha', 'hora', 'detalle', 'total', 'sena', 'quienRetira', 'costoEnvio', 'direccion', 'obs'];
@@ -311,12 +353,12 @@ function guardarBorrador() {
   try { const d = { TIPO, MODO, ITEMS }; CAMPOS.forEach(c => d[c] = $(c).value); localStorage.setItem(BORRADOR, JSON.stringify(d)); $('borrador').textContent = (ITEMS.length || CAMPOS.some(c => c !== 'fecha' && d[c])) ? '💾 Borrador guardado en este equipo (si se cierra, sigue acá).' : ''; } catch (e) {}
 }
 function limpiarForm() {
-  CAMPOS.forEach(c => $(c).value = ''); ITEMS = []; $('buscarProd').value = ''; pintarItems(); $('fecha').value = sumarDias(HOY, 1); setTipo('CLIENTE'); setModo('RETIRO'); OP = null; EDITANDO = null;
+  CAMPOS.forEach(c => $(c).value = ''); $('senaMedio').value = 'EFECTIVO'; $('senaNoReemb').checked = false; ITEMS = []; $('buscarProd').value = ''; pintarItems(); $('fecha').value = sumarDias(HOY, 1); setTipo('CLIENTE'); setModo('RETIRO'); OP = null; EDITANDO = null;
   $('tituloForm').textContent = 'Nuevo pedido'; $('tabNuevo').textContent = '➕ Nuevo pedido'; $('btnCancelarEdicion').classList.add('oculto'); $('btnGuardar').textContent = '💾 Guardar pedido';
   try { localStorage.removeItem(BORRADOR); } catch (e) {} $('borrador').textContent = ''; saldo();
 }
 function editar(p) {
-  EDITANDO = p; OP = null;
+  EDITANDO = p; OP = null; $('senaMedio').value = (p.senaCaja && p.senaCaja.medio) || 'EFECTIVO'; $('senaNoReemb').checked = !!p.senaNoReemb;   // v8
   ITEMS = (p.items || []).map(x => Object.assign({}, x, { stock: null })); pintarItems();   // v7: el stock real sale del inventario cargado
   VAO.productos().then(ps => { if (EDITANDO !== p) return; ITEMS.forEach(x => { if (!x.mano) { const q = ps.find(y => String(y.id) === String(x.id)); x.stock = q ? (Number(q.stock) || 0) : 0; } }); pintarItems(); }).catch(() => {});
   $('nombre').value = p.nombre; $('telefono').value = p.telefono; $('fecha').value = p.fecha; $('hora').value = p.hora; $('detalle').value = notaDe(p);
@@ -333,6 +375,7 @@ async function guardar() {
   OP = OP || VAO.opId('PED'); VAO.operador($('operador').value.trim());
   const datos = { opId: OP, tipo: TIPO, nombre: $('nombre').value, telefono: $('telefono').value, fecha: $('fecha').value, hora: $('hora').value, detalle: $('detalle').value,
                   total: $('total').value ? VAO.num($('total').value) : '', sena: $('sena').value ? VAO.num($('sena').value) : '', modo: MODO, costoEnvio: $('costoEnvio').value ? VAO.num($('costoEnvio').value) : '',
+                  senaMedio: TIPO === 'CLIENTE' && $('sena').value ? $('senaMedio').value : '', senaNoReemb: TIPO === 'CLIENTE' && $('senaNoReemb').checked,   // v8
                   direccion: $('direccion').value, quienRetira: $('quienRetira').value, observacion: $('obs').value, operador: $('operador').value.trim(),
                   items: ITEMS.map(x => ({ id: x.id || '', codigo: x.codigo || '', nombre: x.nombre, precio: Number(x.precio) || 0, cant: x.cant })) };   // v6: con productos el total lo calcula el servidor
   if (ITEMS.length) datos.total = '';
@@ -340,6 +383,7 @@ async function guardar() {
   const b = $('btnGuardar'); b.disabled = true;
   try {
     const r = await VAO.api('pedidoGuardar', datos);
+    if (r.success && datos.senaMedio && !(EDITANDO && EDITANDO.senaCaja)) r.mensaje += ' La seña (' + VAO.pesos(VAO.num($('sena').value)) + ') entró a la caja de hoy.';   // v8
     if (!r.success) { VAO.msg('msg', r.error, 'error'); b.disabled = false; return; }
     const p = r.pedido, eraEdicion = !!EDITANDO;
     limpiarForm(); VAO.msg('msg', r.mensaje + (p && p.tipo === 'CLIENTE' && p.telefono && !eraEdicion ? ' Podés confirmárselo por WhatsApp desde la agenda.' : ''), 'ok');
@@ -357,6 +401,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
   document.querySelectorAll('#tgTipo [data-v]').forEach(b => b.addEventListener('click', () => { setTipo(b.dataset.v); guardarBorrador(); }));
   document.querySelectorAll('#tgModo [data-v]').forEach(b => b.addEventListener('click', () => { setModo(b.dataset.v); guardarBorrador(); }));
   CAMPOS.forEach(c => $(c).addEventListener('input', () => { OP = null; saldo(); guardarBorrador(); }));
+  $('senaMedio').addEventListener('change', () => { OP = null; }); $('senaNoReemb').addEventListener('change', () => { OP = null; });   // v8
   // v6: buscador común del inventario (el mismo de Salidas) · cliente = precio de venta · proveedor = último precio de compra
   VAO.buscador('buscarProd', 'resProd', p => agregarItem({ id: p.id, codigo: p.codigo || '', nombre: p.name, precio: TIPO === 'PROVEEDOR' ? (Number(p.costo) || 0) : (Number(p.price) || 0), cant: 1, mano: false, stock: Number(p.stock) || 0 }),
     p => VAO.pesos(TIPO === 'PROVEEDOR' ? (p.costo || 0) : p.price) + ' · ' + (p.stock > 0 ? 'stock ' + p.stock : 'sin stock hoy'));
@@ -375,7 +420,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '7' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '8' };
 </script>
 <script src="vao-version.js"></script>
 </body>
