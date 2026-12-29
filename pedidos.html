@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
+<style>/* pedidos.html v9 (28/12/2026): etapa 2b parte 2 — un encargo de CLIENTE se arma solo con productos del inventario, como una venta (sin «escrito a mano»; los pedidos a proveedor siguen igual); cada encargo abierto y del inventario tiene «🛒 Cobrar en el POS», que abre el POS con sus productos y la seña ya pagada. v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
 .semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 2px 0 10px; }
@@ -178,6 +178,7 @@ function dibujarSemana() {
   $('semana').innerHTML = h;
   $('semana').querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { DIA = DIA === b.dataset.d ? '' : b.dataset.d; dibujar(); }));
 }
+function cobrablePOS(p) { return p.tipo === 'CLIENTE' && p.items && p.items.length && !p.items.some(x => x.mano) && !(p.modo === 'ENVIO' && p.costoEnvio > 0); }   // v9: igual que el servidor (_pedidoParaCobroV0486_)
 function senaEstado(p) {   // v8
   const c = p.senaCaja; if (!c) return p.sena ? '<small>(anotada)</small>' : '';
   return { EN_CAJA: '<small class="vao-chip verde">✔ en caja</small>', DEVUELTA: '<small class="vao-chip">↩ devuelta</small>', QUEDA: '<small class="vao-chip">quedó al comercio</small>', APLICADA: '<small class="vao-chip">✔ aplicada</small>' }[c.estado] || '';
@@ -191,6 +192,7 @@ function tarjeta(p) {
   if (abierto) {   // v2: a la vista solo el paso que sigue (+ avisar por WhatsApp cuando está listo); lo demás en «⋯ Más»
     acc += p.estado === 'PENDIENTE' ? '<button class="vao-btn chico azul vao-escribe" data-a="LISTO">🔵 Está listo</button>' : '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
     if (cli && p.telefono && p.estado === 'LISTO') acc += '<button class="vao-btn chico wa" data-a="WA_LISTO">📣 Avisar que está listo</button>';
+    if (cli) acc += cobrablePOS(p) ? '<button class="vao-btn chico primario vao-escribe" data-a="POS">🛒 Cobrar en el POS</button>' : '';   // v9
     acc += '<button class="vao-btn chico" data-a="MAS" aria-expanded="false">⋯ Más</button>';
     let mas = '';
     if (p.estado === 'PENDIENTE') mas += '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
@@ -261,12 +263,13 @@ function accion(a, fila, boton) {
     if (ph.dataset.a === a && ph.innerHTML) { ph.innerHTML = ''; ph.dataset.a = ''; return; }
     const ent = a === 'ENTREGADO';
     ph.dataset.a = a;
-    ph.innerHTML = '<div class="confirmar-box"><p>' + (ent ? '¿Marcar como entregado el pedido de ' + VAO.esc(p.nombre) + '? Después no se puede cambiar.' + (p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? '<br><b>La seña (' + VAO.pesos(p.senaCaja.monto) + ') ya está en la caja:</b> cobrá en el POS el total; la seña se descuenta de la caja sola.' : '') : '¿El pedido de ' + VAO.esc(p.nombre) + ' ya está listo?') + '</p>' +
+    ph.innerHTML = '<div class="confirmar-box"><p>' + (ent ? '¿Marcar como entregado el pedido de ' + VAO.esc(p.nombre) + '? Después no se puede cambiar.' + (cobrablePOS(p) ? '<br>Si todavía no lo cobraste, mejor tocá <b>«🛒 Cobrar en el POS»</b>: cobra y lo entrega en un solo paso.' : '') + (p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? '<br><b>La seña (' + VAO.pesos(p.senaCaja.monto) + ') ya está en la caja:</b> cobrá en el POS el total; la seña se descuenta de la caja sola.' : '') : '¿El pedido de ' + VAO.esc(p.nombre) + ' ya está listo?') + '</p>' +
       '<div class="acc"><button class="vao-btn chico si-c">' + (ent ? 'Sí, entregado' : 'Sí, está listo') + '</button><button class="vao-btn chico volver-c">Volver</button></div></div>';
     ph.querySelector('.volver-c').onclick = () => { ph.innerHTML = ''; ph.dataset.a = ''; };
     ph.querySelector('.si-c').onclick = (ev) => cambiarEstado(p, a, '', ev.target);
     return;
   }
+  if (a === 'POS') { location.href = VAO.urlPos() + '&pedido=' + encodeURIComponent(p.fila + '.' + p.id); return; }   // v9: el POS carga el pedido y abre el cobro
   if (a === 'WA_CONF') return VAO.whatsapp(textoConfirmar(p), p.telefono);
   if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), p.telefono);
   if (a === 'WA_ENT') return VAO.whatsapp(textoEntregado(p), p.telefono);   // v5
@@ -309,7 +312,7 @@ function senaCaja(s) {   // v8: solo encargos de cliente
   $('senaCajaInfo').innerHTML = c ? '✔ La seña de ' + VAO.pesos(c.monto) + ' ya está en la caja (' + (MEDIOS_TXT[c.medio] || c.medio) + '). Su monto no se cambia.' : (EDITANDO && EDITANDO.sena ? 'Esta seña estaba solo anotada: al guardar, entra a la caja de hoy.' : '');
 }
 function setToggle(id, v) { document.querySelectorAll('#' + id + ' [data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === v)); }
-function setTipo(v) { TIPO = v; setTimeout(saldo, 0); setToggle('tgTipo', v); $('lblNombre').textContent = v === 'PROVEEDOR' ? 'Proveedor' : 'Cliente'; $('nombre').placeholder = v === 'PROVEEDOR' ? 'Ej.: Distribuidora Sur' : 'Nombre'; $('nombre').setAttribute('list', v === 'CLIENTE' ? 'listaClientes' : ''); }
+function setTipo(v) { TIPO = v; setTimeout(saldo, 0); $('btnAMano').classList.toggle('oculto', v === 'CLIENTE'); $('lblDetalle').textContent = v === 'CLIENTE' ? 'Nota (opcional)' : 'Nota o detalle (si no elegís productos, escribí acá qué lleva)'; /* v9 */ setToggle('tgTipo', v); $('lblNombre').textContent = v === 'PROVEEDOR' ? 'Proveedor' : 'Cliente'; $('nombre').placeholder = v === 'PROVEEDOR' ? 'Ej.: Distribuidora Sur' : 'Nombre'; $('nombre').setAttribute('list', v === 'CLIENTE' ? 'listaClientes' : ''); }
 function setModo(v) { MODO = v; setToggle('tgModo', v); $('bloqueRetiro').classList.toggle('oculto', v !== 'RETIRO'); $('bloqueEnvio').classList.toggle('oculto', v !== 'ENVIO'); saldo(); }
 // ===== v6: productos del pedido (formato carrito) =====
 function resumenItems(l) { return l.map(x => (x.cant === 1 ? '' : x.cant + '× ') + x.nombre).join(', '); }   // igual que el servidor (_resumenItemsV0481_)
@@ -370,6 +373,8 @@ function editar(p) {
 async function guardar() {
   if ($('nombre').value.trim().length < 2) return VAO.msg('msg', TIPO === 'PROVEEDOR' ? 'Escribí el proveedor.' : 'Escribí el nombre del cliente.', 'error');
   if (!$('fecha').value) return VAO.msg('msg', 'Elegí el día de entrega.', 'error');
+  if (TIPO === 'CLIENTE' && !ITEMS.length) return VAO.msg('msg', 'Elegí al menos un producto del inventario (un encargo se arma como una venta).', 'error');   // v9
+  const manoV9 = TIPO === 'CLIENTE' && ITEMS.find(x => x.mano); if (manoV9) return VAO.msg('msg', '«' + manoV9.nombre + '» no es del inventario: quitalo (✕) y elegí el producto del inventario.', 'error');
   if (!ITEMS.length && $('detalle').value.trim().length < 2) return VAO.msg('msg', 'Elegí productos o escribí qué lleva el pedido.', 'error');
   const sinPrecio = ITEMS.find(x => !(x.precio > 0)); if (sinPrecio && TIPO === 'CLIENTE') return VAO.msg('msg', 'Poné el precio de «' + sinPrecio.nombre + '».', 'error');   // v6
   OP = OP || VAO.opId('PED'); VAO.operador($('operador').value.trim());
@@ -420,7 +425,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '8' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '9' };
 </script>
 <script src="vao-version.js"></script>
 </body>

@@ -1548,6 +1548,16 @@ body::before { content: 'SISTEMA DE PRUEBAS · STAGING'; flex: none; order: -1; 
             </div>
             <div id="dcBloque" style="display:none;margin:8px 20px 0;padding:10px 12px;border:2px solid #e65100;border-radius:12px;background:#fff3e0;"></div>
         </div>
+        <!-- V43.91: ENTREGAR UN PEDIDO — sus productos se suman a esta venta y la seña ya pagada se descuenta -->
+        <div id="pedWrapV4391" style="display:none;">
+            <div id="pedCardV4391" onclick="_pedToggleV4391_()" style="margin:8px 20px 4px;background:linear-gradient(135deg,#1565c0,#1e88e5);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <span style="font-size:1.5rem;">🗓️</span>
+                <div style="flex:1;"><div style="font-size:0.85rem;font-weight:900;color:white;">Entregar un pedido</div><div style="font-size:0.72rem;color:rgba(255,255,255,0.85);">Sus productos se suman a esta venta y la seña se descuenta</div></div>
+                <span id="pedFlechaV4391" style="font-size:1.1rem;color:rgba(255,255,255,0.7);">›</span>
+            </div>
+            <div id="pedPanelV4391" style="display:none;margin:6px 20px 0;padding:10px;border:1.5px solid #90caf9;border-radius:12px;background:#f3f8ff;"></div>
+            <div id="pedBloqueV4391" style="display:none;margin:8px 20px 0;padding:10px 12px;border:2px solid #1565c0;border-radius:12px;background:#e3f2fd;"></div>
+        </div>
         <div style="padding:0 20px;"><div class="mx-previa" id="mxPrevia"></div></div>
 
         <!-- PANEL FIADO -->
@@ -1827,7 +1837,8 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.90';   // V43.90 · «Mi plan»: si el período de hoy es un 🎁 regalo de meses, dice «Regalo de VAO hasta el …» y el precio queda como «después $…/mes» (antes «Total mensual» parecía un cobro; pedido de Victor 28/12) ·   // V43.89 · botón Atrás del celular: en una rama (Ventas, Productos, Clientes, Plata) o en Vender vuelve al Inicio; el aviso «para salir, tocá Atrás otra vez» queda solo en el Inicio. El freno extra se crea en el mismo toque que abre la rama (la 43.88 lo creaba al tocar Atrás y Chrome lo ignoraba: salía sin aviso; pedido de Victor 28/12) ·   // V43.87 · Caja de hoy muestra los premios del juego entregados hoy (no es plata; pedido de Victor 25/12) ·   // V43.86 · 📣 Recomendar comparte el afiche vertical para celular con el menú de 4 botones (og-vao-pos-celular.jpg; aprobado por Victor 25/12) ·   // V43.85 · Flyers desde 📣 Promociones en el celular: el POS se da cuenta de que sale a otra página en el mismo toque (antes el Chrome del celular avisaba tarde y el «atrás» automático cancelaba la página; aviso de Victor 11/12) · V43.84 · desde una ventanita (📣 Promociones) Flyers y Juegos ya no se cancelan: al cerrar la ventanita, el «atrás» automático de la protección de salida cancelaba la página nueva y se volvía al menú; ahora, si el POS ya está saliendo hacia otra página, ese «atrás» no se hace (aviso de Victor 11/12) · V43.83 · «↺ Comenzar de nuevo» (antes «🗑 Limpiar») a la vista: en el cartel «Venta en curso» del Inicio, en la franja «🛒 En la venta» y dentro del carrito; carrito de la barra verde con productos y gris vacío (pedido de Victor 11/12) · V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
+const APP_VERSION_TXT = '43.91';   // V43.91 · 🗓️ Entregar un pedido (Code.gs v048.6, pedido del dueño 28/12): en el cobro, debajo de «Cobrar deuda del cliente», o desde Pedidos con «🛒 Cobrar en el POS»; sus productos se suman a la venta con el precio del pedido, la seña que ya está en la caja cuenta como pagada («Seña −$…») y se cobra solo lo que falta; al cobrar, el pedido queda ENTREGADO. La venta común no cambia.
+// V43.90 (anterior):   // V43.90 · «Mi plan»: si el período de hoy es un 🎁 regalo de meses, dice «Regalo de VAO hasta el …» y el precio queda como «después $…/mes» (antes «Total mensual» parecía un cobro; pedido de Victor 28/12) ·   // V43.89 · botón Atrás del celular: en una rama (Ventas, Productos, Clientes, Plata) o en Vender vuelve al Inicio; el aviso «para salir, tocá Atrás otra vez» queda solo en el Inicio. El freno extra se crea en el mismo toque que abre la rama (la 43.88 lo creaba al tocar Atrás y Chrome lo ignoraba: salía sin aviso; pedido de Victor 28/12) ·   // V43.87 · Caja de hoy muestra los premios del juego entregados hoy (no es plata; pedido de Victor 25/12) ·   // V43.86 · 📣 Recomendar comparte el afiche vertical para celular con el menú de 4 botones (og-vao-pos-celular.jpg; aprobado por Victor 25/12) ·   // V43.85 · Flyers desde 📣 Promociones en el celular: el POS se da cuenta de que sale a otra página en el mismo toque (antes el Chrome del celular avisaba tarde y el «atrás» automático cancelaba la página; aviso de Victor 11/12) · V43.84 · desde una ventanita (📣 Promociones) Flyers y Juegos ya no se cancelan: al cerrar la ventanita, el «atrás» automático de la protección de salida cancelaba la página nueva y se volvía al menú; ahora, si el POS ya está saliendo hacia otra página, ese «atrás» no se hace (aviso de Victor 11/12) · V43.83 · «↺ Comenzar de nuevo» (antes «🗑 Limpiar») a la vista: en el cartel «Venta en curso» del Inicio, en la franja «🛒 En la venta» y dentro del carrito; carrito de la barra verde con productos y gris vacío (pedido de Victor 11/12) · V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
 // V43.73 (anterior):   // V43.73: cartel de confirmación en moneda extranjera simplificado (pedido de Victor 10/12): «¿Confirmás el cobro en pesos chilenos?» con tres números en pesos del comercio: Recibís (equivalente) · Total de la venta · Vuelto, y «Valores expresados en pesos argentinos». Sin importes en CLP ni desglose en el cartel. Mismos números de siempre: cálculo, cotización, registro y servidor sin cambios.
@@ -3635,14 +3646,14 @@ function limpiarVenta() {
         // V11: con una venta enviada sin confirmar, Limpiar = descartarla conscientemente.
         if (!confirm('Hay una venta enviada sin confirmar (' + enCurso.ventaId + ').\n\nSi ya se registró en el servidor, quedará registrada.\n\n¿Descartarla?')) return;
         localStorage.removeItem(_ventaEnCursoKey());
-        ventaActual = [];
+        ventaActual = []; _pedV4391 = null; _pedGuardarV4391_();   // V43.91
         guardarCarrito(); renderVenta();
         cbReset();   // V43.32
         mostrarToast('🗑 Venta en curso descartada', 'rojo');
         return;
     }
     if (ventaActual.length && !confirm('¿Comenzar de nuevo?\n\nSe ' + (ventaActual.length === 1 ? 'quita el producto' : 'quitan los ' + ventaActual.length + ' productos') + ' de esta venta (no se cobró nada).')) return;   // V43.83 (antes «¿Limpiar la venta actual?»)
-    ventaActual = [];
+    ventaActual = []; _pedV4391 = null; _pedGuardarV4391_();   // V43.91
     _borrarBorrador('fiado'); // V22: limpiar también descarta el cliente del fiado escrito
     cbReset();   // V43.32: también lo cargado en el pago mixto y la deuda sumada
     guardarCarrito(); renderVenta();
@@ -4382,7 +4393,7 @@ function _cbEqCts(l, cot) {
 }
 function _cbCalcular() {
     const cot = _pmCot(), eq = _mxLineas.map(l => _cbEqCts(l, cot));
-    const totalCts = ventaActual.reduce((s, i) => s + Math.round(Number(i.price) * 100) * Number(i.qty), 0) + Math.round(_dcMonto() * 100);   // V43.50: + deuda sumada (cobro único)
+    const totalCts = ventaActual.reduce((s, i) => s + Math.round(Number(i.price) * 100) * Number(i.qty), 0) + Math.round(_dcMonto() * 100) - _pedSenaCtsV4391_();   // V43.50: + deuda sumada (cobro único) · V43.91: − seña del pedido ya pagada
     return { eq: eq, totalCts: totalCts, pagadoCts: eq.reduce((s, x) => s + (isNaN(x) ? 0 : x), 0), sinCot: eq.some(x => isNaN(x)) };
 }
 // V43.50: COBRO ÚNICO — con cobro avanzado (todos los planes desde Code.gs v045.8) el mixto ES el cobro.
@@ -4470,7 +4481,7 @@ function mxAbrir() {
     if (enCurso && enCurso.metodoPago === 'mixto' && enCurso.op && !enCurso.simple) {
         // Cobro enviado sin confirmar: se muestra tal cual se envió, congelado.
         const op = enCurso.op, esp = op.esperado || {};
-        _mxLineas = (op.pagos || []).map(p => ({ _id: _pmSeq++, medio: p.medio, moneda: p.moneda || 'ARS', monto: Number(p.monto) }));
+        _mxLineas = (op.pagos || []).filter(p => !p.senaPedido).map(p => ({ _id: _pmSeq++, medio: p.medio, moneda: p.moneda || 'ARS', monto: Number(p.monto) }));   // V43.91: la seña del pedido no es una línea
         if (op.fiado) _mxLineas.push({ _id: _pmSeq++, medio: 'FIADO', moneda: 'ARS', monto: Number(esp.fiado) || 0, cliente: op.fiado.cliente, telefono: op.fiado.telefono || '' });
         _vd = op.deuda && op.deuda.modo === 'VUELTO' ? { cliente: op.deuda.cliente, telefono: op.deuda.telefono || '', deuda: 0, fiados: [], monto: Number(op.deuda.monto) || 0 } : null;
         if (op.deuda && op.deuda.modo === 'SUMAR') _dc = { cliente: op.deuda.cliente, telefono: op.deuda.telefono || '', deuda: 0, fiados: [], monto: Number(op.deuda.monto) || 0, activo: true };   // V43.50
@@ -4714,7 +4725,7 @@ function mxCambio() {
 function _pmBoton(r) {
     const b = document.getElementById('btnOkConfirm');
     if (!b || /Procesando|Revisando|Confirmado/.test(b.textContent)) return;
-    if (!_mxLineas.length) { b.disabled = true; b.textContent = _cbRapidoActivoV4366_() ? 'Elegí cómo paga' : 'Cargá cuánto paga'; }
+    if (!_mxLineas.length && !(_pedSenaCtsV4391_() > 0 && r.falta === 0)) { b.disabled = true; b.textContent = _cbRapidoActivoV4366_() ? 'Elegí cómo paga' : 'Cargá cuánto paga'; }   // V43.91: si la seña cubre todo no hace falta otro pago
     else if (r.falta > 0) { b.disabled = true; b.textContent = 'Falta ' + _mxFmt(r.falta / 100); }
     else { b.disabled = false; b.textContent = document.getElementById('modalConfirm').classList.contains('cb-unico') ? 'Cobrar ' + _mxFmt(r.c.totalCts / 100) : '🔎 Revisar cobro'; }   // V43.67: después viene la confirmación
 }
@@ -5094,6 +5105,7 @@ function _cbPintarModo(metodo) {
     const dw = document.getElementById('dcWrap'); if (dw) dw.style.display = (av && !_cobroOcultoV4363_('cobro_deuda_venta') && (!mixto || _cbUnico()) && !enCurso) || _dcMonto() > 0 ? 'block' : 'none';   // V43.63: respeta «deuda con la venta» oculta   // V43.50: en el cobro único la deuda se suma dentro del mixto
     const dcCard = document.getElementById('dcCard'); if (dcCard) dcCard.style.display = enCurso ? 'none' : 'flex';
     _dcRefrescar();
+    _pedRenderV4391_();   // V43.91
     if (metodo === 'efectivo') cbPagaConCambio();
     else if (!mixto && !enCurso) { const b = document.getElementById('btnOkConfirm'); if (b && !/Procesando|Confirmado/.test(b.textContent)) { b.disabled = false; b.textContent = _dcMonto() > 0 ? '🔎 Revisar cobro' : '✅ Confirmar'; } }
 }
@@ -5146,6 +5158,10 @@ function _mxArmarOp(opId) {
         const fl = _pmFiadoLinea(); if (fl) op.fiado = { cliente: fl.cliente, telefono: fl.telefono || '' };
         if (_dcMonto() > 0) op.deuda = { cliente: _dc.cliente, telefono: _dc.telefono || '', modo: 'SUMAR', monto: _dcMonto() };   // V43.50
         else if (_vd) op.deuda = { cliente: _vd.cliente, telefono: _vd.telefono || '', modo: 'VUELTO', monto: Number(_vd.monto) || 0 };
+        if (_pedV4391) {   // V43.91: la seña que ya está en la caja va como un pago marcado (el servidor controla medio y monto)
+            op.pedido = { fila: _pedV4391.fila, id: _pedV4391.id };
+            if (_pedSenaCtsV4391_() > 0) op.pagos.push({ medio: _pedV4391.medio, moneda: 'ARS', monto: Number(_pedV4391.sena), senaPedido: true });
+        }
     } else if (_dcMonto() > 0) {
         const need = _cbACobrar(), pc = Number(document.getElementById('cbPagaCon').value) || 0;
         const monto = metodoPagoActual === 'efectivo' && pc > need ? pc : need;
@@ -5477,7 +5493,105 @@ function _cbUnMedioV4366_() {
     _cbDetalleV4366 = false; _cbRapidoClaveV4366 = ''; _pmError(''); mxRender(false);
 }
 
+// ===== V43.91 (Code.gs v048.6): 🗓️ ENTREGAR UN PEDIDO =====
+// Los productos del pedido se suman a la venta con el precio del pedido. La seña que ya está en la caja va al servidor como
+// un pago marcado (senaPedido) con su medio y su monto; el servidor lo controla contra el pedido. En pantalla baja lo que falta cobrar.
+var PEDIDO_KEY_V4391 = 'vao_pedido_' + PREFIJO;
+var _pedV4391 = (function () { try { return JSON.parse(localStorage.getItem(PEDIDO_KEY_V4391) || 'null'); } catch (e) { return null; } })();
+function _pedGuardarV4391_() { try { if (_pedV4391) localStorage.setItem(PEDIDO_KEY_V4391, JSON.stringify(_pedV4391)); else localStorage.removeItem(PEDIDO_KEY_V4391); } catch (e) {} }
+function _pedSenaCtsV4391_() { return _pedV4391 && Number(_pedV4391.sena) > 0 ? Math.round(Number(_pedV4391.sena) * 100) : 0; }
+function _pedHabilitadoV4391_() { return !!(PRESTACIONES_ACTUAL && PRESTACIONES_ACTUAL.modulos && PRESTACIONES_ACTUAL.modulos.extra_lista_compras === true) && _cbUnico(); }
+function _pedCobrableV4391_(p) { return p.tipo === 'CLIENTE' && (p.estado === 'PENDIENTE' || p.estado === 'LISTO') && p.items && p.items.length && !p.items.some(x => x.mano) && !(p.modo === 'ENVIO' && p.costoEnvio > 0); }
+function _pedMotivoV4391_(p) { return p.items && p.items.some(x => x.mano) ? 'tiene productos que no son del inventario: editalo en Pedidos' : !(p.items && p.items.length) ? 'no tiene productos del inventario: editalo en Pedidos' : p.costoEnvio > 0 ? 'tiene costo de envío: marcalo entregado en Pedidos' : 'no está abierto'; }
+var MEDIOS_TXT_V4391 = { EFECTIVO: 'efectivo', TRANSFERENCIA: 'transferencia', DEBITO: 'débito', QR_POSNET: 'QR / posnet' };
+function _pedFaltanV4391_() {   // productos del pedido que ya no están (completos) en la venta
+    if (!_pedV4391) return [];
+    return (_pedV4391.items || []).filter(x => ventaActual.filter(i => String(i.id) === String(x.id)).reduce((s, i) => s + Number(i.qty), 0) < Number(x.cant)).map(x => x.nombre);
+}
+function _pedCargarV4391_(p) {   // suma los productos del pedido a la venta; devuelve true si quedó cargado
+    if (_leerVentaEnCurso()) { mostrarToast('Hay un cobro enviado sin confirmar: terminalo primero', 'rojo'); return false; }
+    if (_pedV4391 && _pedV4391.id === p.id) return true;
+    if (_pedV4391) { mostrarToast('Ya hay un pedido en esta venta (' + _pedV4391.nombre + '): cobralo o quitalo primero', 'rojo'); return false; }
+    if (!_pedCobrableV4391_(p)) { mostrarToast('Ese pedido no se cobra en el POS: ' + _pedMotivoV4391_(p), 'rojo'); return false; }
+    const lineas = [], malos = [];
+    p.items.forEach(x => {
+        const pr = productos.find(q => String(q.id) === String(x.id));
+        if (!pr || String(pr.name).toUpperCase() !== String(x.nombre).toUpperCase()) { malos.push(x.nombre + ' (cambió en el inventario)'); return; }
+        if (Number(pr.stock) < Number(x.cant)) { malos.push(x.nombre + ' (stock ' + pr.stock + ')'); return; }
+        lineas.push({ id: pr.id, codigo: pr.codigo || '', name: pr.name, price: Number(x.precio), qty: Number(x.cant), stockDisponible: pr.stock, precioModificado: Number(x.precio) !== Number(pr.price), precioOriginal: Number(pr.price) || 0, _pedido: p.id });
+    });
+    if (malos.length) { mostrarToast('No se cargó el pedido: ' + malos.join(', '), 'rojo'); return false; }
+    const c = p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? p.senaCaja : null;
+    ventaActual = ventaActual.concat(lineas);
+    _pedV4391 = { fila: p.fila, id: p.id, nombre: p.nombre, sena: c ? Number(c.monto) : 0, medio: c ? c.medio : '', items: p.items.map(x => ({ id: x.id, nombre: x.nombre, cant: Number(x.cant) })) };
+    _pedGuardarV4391_(); guardarCarrito(); renderVenta();
+    mostrarToast('🗓️ Pedido de ' + p.nombre + ' cargado' + (c ? ' · seña ' + _mxFmt(c.monto) + ' ya pagada' : ''), 'verde');
+    return true;
+}
+function _pedQuitarV4391_() {
+    if (!_pedV4391 || _leerVentaEnCurso()) return;
+    const id = _pedV4391.id; _pedV4391 = null; _pedGuardarV4391_();
+    ventaActual = ventaActual.filter(i => i._pedido !== id); guardarCarrito(); renderVenta();
+    if (!ventaActual.length) { cerrarConfirm(); mostrarToast('Pedido quitado de la venta', 'naranja'); return; }
+    abrirConfirm();
+}
+function _pedToggleV4391_() {
+    const pn = document.getElementById('pedPanelV4391'), fl = document.getElementById('pedFlechaV4391');
+    if (pn.style.display === 'block') { pn.style.display = 'none'; fl.textContent = '›'; return; }
+    pn.style.display = 'block'; fl.textContent = '⌄'; pn.innerHTML = '<div style="font-size:0.82rem;color:#555;">⏳ Buscando pedidos abiertos…</div>';
+    _llamarAPI('pedidosListar', { token: _tokenActual() }).then(r => {
+        if (!r || !r.success) { pn.innerHTML = '<div style="font-size:0.82rem;color:#c62828;">' + _escH((r && r.error) || 'No se pudieron leer los pedidos.') + '</div>'; return; }
+        const l = (r.pedidos || []).filter(p => p.tipo === 'CLIENTE' && (p.estado === 'PENDIENTE' || p.estado === 'LISTO'));
+        window._pedListaV4391 = l;
+        pn.innerHTML = !l.length ? '<div style="font-size:0.82rem;color:#555;">No hay encargos de clientes abiertos.</div>' : l.map((p, i) => {
+            const ok = _pedCobrableV4391_(p), c = p.senaCaja && p.senaCaja.estado === 'EN_CAJA' ? p.senaCaja : null;
+            return '<div style="padding:8px 0;border-bottom:1px solid #dbe8f7;"><div style="font-weight:800;font-size:0.88rem;">' + _escH(p.nombre) + ' · ' + _escH(String(p.fecha).slice(8, 10) + '/' + String(p.fecha).slice(5, 7)) + (p.hora ? ' ' + _escH(p.hora) : '') + '</div>' +
+                '<div style="font-size:0.78rem;color:#444;">' + _escH((p.items || []).map(x => x.cant + '× ' + x.nombre).join(', ') || p.detalle) + '</div>' +
+                '<div style="font-size:0.78rem;color:#1565c0;font-weight:700;">Total ' + _mxFmt(p.total) + (c ? ' · seña ' + _mxFmt(c.monto) + ' ya pagada' : p.sena ? ' · seña anotada (no está en la caja)' : '') + '</div>' +
+                (ok ? '<button type="button" onclick="_pedElegirV4391_(' + i + ')" style="width:100%;margin-top:6px;padding:10px;border:none;border-radius:10px;background:#1565c0;color:white;font-weight:800;font-size:0.88rem;cursor:pointer;">🗓️ Entregar este pedido</button>'
+                    : '<div style="font-size:0.76rem;color:#c62828;margin-top:4px;">No se cobra acá: ' + _escH(_pedMotivoV4391_(p)) + '.</div>') + '</div>';
+        }).join('');
+    }).catch(() => { pn.innerHTML = '<div style="font-size:0.82rem;color:#c62828;">Sin conexión: probá de nuevo.</div>'; });
+}
+function _pedElegirV4391_(i) {
+    const p = (window._pedListaV4391 || [])[i]; if (!p) return;
+    if (_pedCargarV4391_(p)) abrirConfirm();
+}
+function _pedRenderV4391_() {
+    const w = document.getElementById('pedWrapV4391'); if (!w) return;
+    const enCurso = _leerVentaEnCurso(), card = document.getElementById('pedCardV4391'), bl = document.getElementById('pedBloqueV4391'), pn = document.getElementById('pedPanelV4391');
+    const ver = (_pedHabilitadoV4391_() && !enCurso && metodoPagoActual === 'mixto') || !!_pedV4391;
+    w.style.display = ver ? 'block' : 'none';
+    card.style.display = !_pedV4391 && !enCurso ? 'flex' : 'none';
+    if (_pedV4391) { pn.style.display = 'none'; document.getElementById('pedFlechaV4391').textContent = '›'; }
+    if (!_pedV4391) { bl.style.display = 'none'; bl.innerHTML = ''; return; }
+    bl.style.display = 'block';
+    bl.innerHTML = '<div style="font-weight:900;color:#0d47a1;font-size:0.9rem;">🗓️ Entrega del pedido de ' + _escH(_pedV4391.nombre) + '</div>' +
+        (_pedSenaCtsV4391_() ? '<div style="font-size:0.85rem;font-weight:800;color:#2e7d32;margin-top:4px;">Seña −' + _mxFmt(_pedV4391.sena) + ' ya pagada (' + _escH(MEDIOS_TXT_V4391[_pedV4391.medio] || _pedV4391.medio) + ')</div>' : '<div style="font-size:0.8rem;color:#555;margin-top:4px;">Sin seña en la caja: se cobra el total.</div>') +
+        '<div style="font-size:0.75rem;color:#555;margin-top:2px;">Al cobrar, el pedido queda entregado.</div>' +
+        (enCurso ? '' : '<button type="button" onclick="_pedQuitarV4391_()" style="width:100%;margin-top:8px;padding:9px;border:1.5px solid #bbb;border-radius:10px;background:#fff;color:#555;font-weight:700;font-size:0.85rem;cursor:pointer;">✕ Quitar el pedido de la venta</button>');
+}
+// Desde Pedidos («🛒 Cobrar en el POS»): pos.html?p=XX&pedido=FILA.ID → se carga el pedido y se abre el cobro
+(function () {
+    const q = new URLSearchParams(window.location.search).get('pedido'); if (!q) return;
+    const m = /^(\d+)\.(.+)$/.exec(q); if (!m) return;
+    try { history.replaceState(history.state, '', window.location.pathname + '?p=' + encodeURIComponent(PREFIJO)); } catch (e) {}
+    let n = 0;
+    const t = setInterval(() => {
+        n++;
+        if (n > 240) { clearInterval(t); return; }   // 2 minutos (por si hay que poner el PIN)
+        if (!(productos && productos.length) || !_tokenActual() || !PRESTACIONES_ACTUAL) return;
+        clearInterval(t);
+        _llamarAPI('pedidosListar', { token: _tokenActual() }).then(r => {
+            const p = r && r.success && (r.pedidos || []).find(x => String(x.fila) === m[1] && x.id === m[2]);
+            if (!p) { mostrarToast('No se encontró ese pedido abierto', 'rojo'); return; }
+            if (!_pedHabilitadoV4391_()) { mostrarToast('Entregar un pedido necesita Pedidos y el cobro combinado', 'rojo'); return; }
+            if (_pedCargarV4391_(p)) abrirConfirm();
+        }).catch(() => mostrarToast('Sin conexión: no se pudo cargar el pedido', 'rojo'));
+    }, 500);
+})();
 function _cbRutaSimple() {
+    if (_pedV4391) return null;   // V43.91: entregar un pedido va siempre por el motor («cobrar»)
     if (!_cbUnico() || !_pmAbierto() || _dcMonto() > 0 || _vd || _pmFiadoLinea() || !_mxLineas.length) return null;
     const medios = [...new Set(_mxLineas.map(l => l.medio === 'QR_POSNET' ? 'DEBITO' : l.medio))];
     if (medios.length !== 1 || _mxLineas.some(l => (l.moneda || 'ARS') !== 'ARS')) return null;
@@ -5489,10 +5603,11 @@ async function confirmarVentaMixto() {
     let enCurso = _leerVentaEnCurso();
     if (!enCurso) {
         if (!ventaActual.length) { mostrarToast('Agregá productos primero', 'rojo'); return; }
+        if (_pedV4391 && _pedFaltanV4391_().length) { _pmAviso('⚠️ Faltan productos del pedido', 'En la venta faltan productos del pedido de ' + _escH(_pedV4391.nombre) + ': ' + _escH(_pedFaltanV4391_().join(', ')) + '. Volvé a agregarlos o tocá «✕ Quitar el pedido».', '#e65100'); return; }   // V43.91
         if (_dcLeyendoSinSumar()) { _pmAviso('⚠️ Deuda leída sin sumar', 'Tenés una deuda leída sin sumar al cobro. Tocá «Sumar … al cobro» o cerrá la tarjeta naranja para poder cobrar.', '#e65100'); return; }
         if (_pmAbierto()) {
             const r = _pmRenderResumen();
-            if (!_mxLineas.length) { _pmError('⚠️ Cargá al menos un pago (efectivo, tarjeta, transferencia, fiado…) o tocá «✕ cerrar» para cobrar normal.'); return; }
+            if (!_mxLineas.length && !(_pedSenaCtsV4391_() > 0 && r.falta === 0)) { _pmError('⚠️ Cargá al menos un pago (efectivo, tarjeta, transferencia, fiado…) o tocá «✕ cerrar» para cobrar normal.'); return; }
             if (r.falta > 0) { _pmError('⚠️ Todavía falta cubrir ' + _mxFmt(r.falta / 100) + ' — agregá otro medio o Fiado antes de confirmar.'); return; }
             if (_pmFiadoLinea() && r.vuelto > 0) { _pmError('⚠️ Con fiado no puede haber vuelto: tocá ✕ en el fiado y cargalo por ' + _mxFmt((_pmFiadoLinea().monto * 100 - r.vuelto) / 100) + '.'); return; }
             if (_pmFiadoLinea() && (_vd || _dcMonto() > 0)) { _pmAviso('⛔ No disponible', PM_NO_REFINANCIA, '#c62828'); return; }
@@ -5578,6 +5693,7 @@ async function confirmarVentaMixto() {
         if (items.length) guardarVentaDia({ items, total, hora, metodoPago: 'mixto' });
         ventaActual = []; localStorage.removeItem(CARRITO_KEY); renderVenta(); cargarProductos();
         _mxLineas = []; _mxRevisado = null; _vd = null; _dc = null; _vdResetUI(); _dcResetUI();   // la próxima venta empieza limpia
+        if (enCurso.op.pedido) { const pn = _pedV4391 ? _pedV4391.nombre : ''; _pedV4391 = null; _pedGuardarV4391_(); _pedRenderV4391_(); setTimeout(() => mostrarToast('🗓️ ' + (resp.pedido && resp.pedido.estado === 'ENTREGADO' ? 'El pedido de ' + (resp.pedido.nombre || pn) + ' quedó entregado' : 'Revisá el pedido en Pedidos'), resp.pedido && resp.pedido.estado === 'ENTREGADO' ? 'verde' : 'naranja'), 2500); }   // V43.91
         _cbPasosFin(rs, Date.now() - tIni, resp.yaExistia);   // V43.46: cada paso tildado, con el tiempo medido por el servidor
         if (items.length) { document.getElementById('btnTicketWA').style.display = 'block'; _tkBoton(); }
         _nuevaVentaV4379_(btn);   // V43.79 (antes: btn.textContent = '✅ Confirmado')
