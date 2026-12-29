@@ -8,7 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v14 (29/12/2026): sugerencias de «Mis clientes» propias debajo del campo Cliente (funcionan igual en cualquier celular): por cualquier palabra del nombre sin tildes ni mayúsculas, o por parte del teléfono; al tocar uno se completan nombre y teléfono. Se quita la lista del navegador (datalist). */
+<style>/* pedidos.html v15 (29/12/2026): el cuadro «Motivo de la cancelación» se lee en modo oscuro (fondo y letra propios en los dos modos). */
+/* pedidos.html v14 (29/12/2026): sugerencias de «Mis clientes» propias debajo del campo Cliente (funcionan igual en cualquier celular): por cualquier palabra del nombre sin tildes ni mayúsculas, o por parte del teléfono; al tocar uno se completan nombre y teléfono. Se quita la lista del navegador (datalist). */
 .sug-cli-v14 { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: var(--papel); border: 2px solid var(--borde); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); max-height: 280px; overflow: auto; margin-top: 2px; }
 .sug-cli-v14 .sug-item { display: block; width: 100%; text-align: left; padding: 11px 12px; border: none; border-bottom: 1px solid var(--borde); background: none; color: var(--texto); font: inherit; cursor: pointer; }
 .sug-cli-v14 .sug-item:last-child { border-bottom: none; }
@@ -68,7 +69,9 @@ html, body { overscroll-behavior-y: contain; }
 .cli-v11 .ok { color: var(--verde); font-weight: 700; }
 .tt-fila { display: grid; grid-template-columns: 3.2em 1fr 4.2em 4.2em auto; gap: 6px; align-items: center; margin-bottom: 6px; }
 .tt-fila input { width: 100%; min-width: 0; font: inherit; color: var(--texto); background: var(--papel); border: 2px solid var(--borde); border-radius: 8px; padding: 6px; }   /* v12 */
-.cancelar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #FDECEA; }
+.cancelar-box { margin-top: 8px; padding: 10px; border-radius: 12px; background: #FDECEA; color: #7F1D1D; }
+.cancelar-box label { color: #8E2A2A; }   /* v15 */
+@media (prefers-color-scheme: dark) { .cancelar-box { background: #3A1A1A; color: #F3D6D6; } .cancelar-box label { color: #F4B6B6; } }   /* v15: modo oscuro */
 .itm { display: flex; align-items: center; gap: 6px; background: var(--papel); border: 1px solid var(--borde); border-left: 4px solid #1E88E5; border-radius: 10px; padding: 7px 8px; margin-top: 6px; }   /* v6 */
 .itm.mano { border-left-color: #F9A825; } .itm .n { flex: 1; min-width: 0; font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; } .itm .n small { display: block; font-weight: 400; color: var(--suave); font-size: .72rem; }
 .itm .q { display: flex; align-items: center; gap: 4px; } .itm .q button, .itm .x { width: 32px; height: 32px; border-radius: 8px; border: 0; background: #E3F2FD; color: #0D47A1; font-weight: 900; font-size: 1rem; cursor: pointer; }
@@ -577,7 +580,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '14' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '15' };
 </script>
 <script src="vao-version.js"></script>
 </body>
