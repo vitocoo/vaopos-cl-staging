@@ -1069,7 +1069,7 @@ function _banderaVAO(alto, sinMargen) {
     if (p === 'AR') return '<svg role="img" aria-label="Argentina" viewBox="0 0 30 20" style="' + s + '"><title>Argentina</title><rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.3" fill="#F6B40E"/></svg>';
     return '';
 }
-const APP_VERSION = 36;   // V36: «Quitar fondo» ocupa una sola línea (estado · llave); «Ver detalle ▾» abre el informe completo. Sigue leyendo el estado real del servidor.
+const APP_VERSION = 37;   // V37: 🎁 Regalar meses (1, 3, 6 o 12 meses de P1, P2 o P3 PRO, sin pago; servidor v048.2). V36:   // V36: «Quitar fondo» ocupa una sola línea (estado · llave); «Ver detalle ▾» abre el informe completo. Sigue leyendo el estado real del servidor.
 document.addEventListener('DOMContentLoaded', function(){
     var tag = document.createElement('span');
     tag.id = 'version-tag';
@@ -1947,7 +1947,7 @@ const ESTADOS_COMERCIALES = {
 };
 const MEDIOS_PAGO = [['TRANSFERENCIA', 'Transferencia bancaria'], ['MERCADO_PAGO', 'Mercado Pago (n.º de operación)']]; // V15: solo medios verificables
 let _vpFraseMem = ''; // V15
-const TIPOS_REGISTRO = { PAGO: '💵 Pago', PAGO_SIMULADO: '🧪 Pago simulado', CORTESIA: '🎁 Cortesía (sin pago)', REGULARIZACION: '🛠️ Regularización', SINCRONIZACION: '🔄 Sincronización' };
+const TIPOS_REGISTRO = { PAGO: '💵 Pago', PAGO_SIMULADO: '🧪 Pago simulado', CORTESIA: '🎁 Cortesía (sin pago)', REGALO: '🎁 Regalo de meses (sin pago)', REGULARIZACION: '🛠️ Regularización', SINCRONIZACION: '🔄 Sincronización' };
 
 function _nuevaClave() {
     try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
@@ -2229,6 +2229,19 @@ function renderVigenciaPagos() {
         '<div class="form-grupo"><label class="form-label">Motivo</label><input class="form-input" id="vpIntMotivo" maxlength="200" placeholder="' + (r.interno ? 'Ej.: pasa a ser cliente' : 'Ej.: mi cuenta para usar el sistema') + '"></div></div>' +
         '<button class="btn-accion" style="background:' + (r.interno ? '#eee' : '#2E7D32;color:white') + ';" onclick="vpPrevia(\'setComercioInterno\', this)">' + (r.interno ? 'Quitar la marca (vista previa)' : 'Marcar como interno (vista previa)') + '</button><div id="vpBox_setComercioInterno"></div></div>';
 
+    // V37: 🎁 Regalar meses (no es un pago; no para comercios internos)
+    if (!r.interno && (r.contratables || []).length) {
+        const defR = (r.contratables.find(p => p.codigo === r.plan) || r.contratables[r.contratables.length - 1]);
+        h += '<div class="vp-caja" style="border-color:#6A1B9A;"><h4>🎁 Regalar meses (sin pago)</h4>' +
+            '<div class="ayuda" style="margin-bottom:6px;">Para regalar el sistema (familia, un cliente al que querés ayudar…). <b>No es un pago</b>: no suma en lo cobrado, no pide cuenta ni referencia y no usa ofertas ni cupos. Empieza hoy, o al terminar lo que ya tiene pagado. Al terminar, vence como cualquier plan.</div>' +
+            '<div class="form-fila"><div class="form-grupo"><label class="form-label">Plan</label><select class="form-input" id="vpRegaloPlan">' +
+            r.contratables.map(p => '<option value="' + _esc(p.codigo) + '"' + (p.codigo === defR.codigo ? ' selected' : '') + '>' + _esc(p.nombre) + '</option>').join('') + '</select></div>' +
+            '<div class="form-grupo" style="max-width:160px;"><label class="form-label">Cuánto tiempo</label><select class="form-input" id="vpRegaloMeses"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">1 año</option></select></div></div>' +
+            '<div class="form-fila"><div class="form-grupo" style="max-width:180px;"><label class="form-label">Operador</label><input class="form-input" id="vpRegaloOperador" maxlength="40" placeholder="Ej.: Víctor"></div>' +
+            '<div class="form-grupo"><label class="form-label">Motivo</label><input class="form-input" id="vpRegaloMotivo" maxlength="200" placeholder="Ej.: regalo a mi hermano"></div></div>' +
+            '<button class="btn-accion" style="background:#6A1B9A;color:white;" onclick="vpPrevia(\'registrarRegalo\', this)">Vista previa del regalo</button><div id="vpBox_registrarRegalo"></div></div>';
+    }
+
     if (r.plan !== 'PRUEBA') {
         // Cortesía
         h += '<div class="vp-caja"><h4>🎁 Cortesía sin pago (1 a 7 días)</h4>';
@@ -2458,6 +2471,7 @@ function _vpDatos(accion) {
         const te = document.getElementById('vpTerminos'); if (te && te.checked) d.aceptoTerminos = true;   // V22.4
         const fr = v('vpFrase').trim() || _vpFraseMem; if (fr) { _vpFraseMem = fr; d.frase = fr; } return d; } // la frase sobrevive al redibujo de la vista previa
     if (accion === 'registrarCortesia')     return { dias: v('vpCortesiaDias'), motivo: v('vpCortesiaMotivo').trim() };
+    if (accion === 'registrarRegalo')       return { plan: v('vpRegaloPlan'), meses: Number(v('vpRegaloMeses')), operador: v('vpRegaloOperador').trim(), motivo: v('vpRegaloMotivo').trim() };   // V37
     if (accion === 'regularizarVigencia')   return { fin: v('vpRegFin'), inicio: v('vpRegInicio'), motivo: v('vpRegMotivo').trim() };
     if (accion === 'sincronizarVigencia')   return { motivo: v('vpSincMotivo').trim() };
     if (accion === 'setComercioInterno')    return { activo: !(_vpEstado && _vpEstado.interno), operador: v('vpIntOperador').trim(), motivo: v('vpIntMotivo').trim() };   // V22.4
@@ -2471,6 +2485,12 @@ function _vpResumenPrevia(accion, r) {
         L('Tipo', r.ciclo === 'RENOVACION' ? 'renovación encadenada (sin superponer ni perder días)' : 'ciclo nuevo desde hoy') +
         L('Importe', '$' + Number(r.importe).toLocaleString('es-AR') + ' · ' + _esc(r.medio) + (r.referencia ? ' · ref. ' + _esc(r.referencia) : '')) +
         (r.planActual !== r.planNuevo ? L('Plan', _esc(_nomPlanV28(r.planActual)) + ' → ' + _esc(_nomPlanV28(r.planNuevo))) : '') +   // V28: nombres, no códigos
+        (r.seActivan && r.seActivan.length ? '<div style="color:#2E7D32;">✅ Se activan: <b>' + r.seActivan.map(_esc).join(', ') + '</b></div>' : '') +
+        (r.seDesactivan && r.seDesactivan.length ? '<div style="color:#C62828;">⛔ Se desactivan: <b>' + r.seDesactivan.map(_esc).join(', ') + '</b></div>' : '') +
+        (r.avisos || []).map(a => '<div style="color:#E65100;">ℹ️ ' + _esc(a) + '</div>').join('');
+    if (accion === 'registrarRegalo') return '<div style="font-weight:800;margin-bottom:4px;">🎁 Regalo de ' + _esc(r.planNombre) + ' · ' + (r.meses === 12 ? '1 año' : r.meses + (r.meses === 1 ? ' mes' : ' meses')) + '</div>' +   // V37
+        L('Período', _esc(r.inicio) + ' al ' + _esc(r.fin) + ' (incluido)') + L('Importe', '$0 · sin pago') +
+        (r.planActual !== r.planNuevo ? L('Plan', _esc(_nomPlanV28(r.planActual)) + ' → ' + _esc(_nomPlanV28(r.planNuevo))) : '') + L('Motivo', _esc(r.motivo) + ' · ' + _esc(r.operador)) +
         (r.seActivan && r.seActivan.length ? '<div style="color:#2E7D32;">✅ Se activan: <b>' + r.seActivan.map(_esc).join(', ') + '</b></div>' : '') +
         (r.seDesactivan && r.seDesactivan.length ? '<div style="color:#C62828;">⛔ Se desactivan: <b>' + r.seDesactivan.map(_esc).join(', ') + '</b></div>' : '') +
         (r.avisos || []).map(a => '<div style="color:#E65100;">ℹ️ ' + _esc(a) + '</div>').join('');
@@ -2488,8 +2508,8 @@ async function vpPrevia(accion, btn) {
     const d = _vpDatos(accion);
     if (accion === 'confirmarPagoRecibido' && !/^\d+$/.test(d.importe)) { toast('Ingresá el importe (sin puntos)', 'rojo'); return; }
     if (accion === 'confirmarPagoRecibido' && d.referencia.replace(/[\s\-.\/]/g, '').length < 4) { toast('Escribí la referencia de la operación (mínimo 4 letras o números)', 'rojo'); return; } // V15
-    if ((accion === 'registrarCortesia' || accion === 'regularizarVigencia' || accion === 'sincronizarVigencia' || accion === 'setComercioInterno') && d.motivo.length < 5) { toast('Escribí el motivo (mínimo 5 caracteres)', 'rojo'); return; }
-    if (accion === 'setComercioInterno' && d.operador.length < 2) { toast('Escribí quién hace el cambio (operador)', 'rojo'); return; }   // V22.4
+    if ((accion === 'registrarCortesia' || accion === 'regularizarVigencia' || accion === 'sincronizarVigencia' || accion === 'setComercioInterno' || accion === 'registrarRegalo') && d.motivo.length < 5) { toast('Escribí el motivo (mínimo 5 caracteres)', 'rojo'); return; }
+    if ((accion === 'setComercioInterno' || accion === 'registrarRegalo') && d.operador.length < 2) { toast('Escribí quién hace el cambio (operador)', 'rojo'); return; }   // V22.4
     if (accion === 'regularizarVigencia' && !d.fin) { toast('Elegí la fecha hasta la que queda vigente', 'rojo'); return; }
     btn.disabled = true; box.innerHTML = '<div class="ayuda">Calculando…</div>';
     try {
