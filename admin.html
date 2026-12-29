@@ -807,6 +807,7 @@ details.ctr-com[open] > summary { border-bottom:1px solid #EEF2F6; }
                     <button class="btn-primario" id="btnPC43" style="background:#283593;" onclick="abrirPC43()">📋 Planes y contrataciones <span id="badgePC43" style="display:none;background:#FFB300;color:#222;border-radius:999px;padding:1px 8px;margin-left:4px;font-size:0.78rem;"></span></button>
                     <button class="btn-primario" id="btnContratos" style="background:#00695C;" onclick="abrirModalContratos()">📄 Contratos</button>
                     <button class="btn-primario" id="btnCobros" style="background:#2E7D32;" onclick="abrirModalCobros()">📊 Cobros</button>
+                    <button class="btn-primario" id="btnMiClaveV40" style="background:#6D4C41;" onclick="abrirMiClaveV40()">🔑 Mi clave</button>   <!-- V40 -->
                     <button class="btn-primario" id="btnOpiniones" style="background:#37474F;" onclick="abrirOpiniones()">💬 Opiniones <span id="badgeOpiniones" style="display:none;background:#FFB300;color:#222;border-radius:999px;padding:1px 8px;margin-left:4px;font-size:0.78rem;"></span></button>   <!-- V29 -->
                     <button class="btn-primario btn-verde" onclick="abrirModalAlta()">
                         ＋ Nuevo cliente
@@ -1027,6 +1028,26 @@ details.ctr-com[open] > summary { border-bottom:1px solid #EEF2F6; }
     </div>
 </div>
 
+<!-- V40: 🔑 Mi clave — cambiar la clave de Admin -->
+<div class="modal-overlay" id="modalMiClaveV40">
+    <div class="modal" style="max-width:460px;">
+        <div class="modal-titulo">🔑 Cambiar mi clave de Admin</div>
+        <div class="ayuda" style="margin-bottom:10px;padding:10px;border-radius:10px;background:#FFF8E1;color:#5D4037;"><b>No uses la misma clave que en Google, tu correo ni ningún otro sitio.</b> Si Chrome ve una clave repetida, puede marcar el sitio como peligroso.</div>
+        <form id="formMiClaveV40" autocomplete="on" onsubmit="event.preventDefault();cambiarMiClaveV40();">
+            <input type="text" name="username" autocomplete="username" value="admin-vao" style="display:none;" aria-hidden="true" tabindex="-1">
+            <div class="form-grupo"><label class="form-label" for="mcActualV40">Clave actual</label><input class="form-input" type="password" id="mcActualV40" autocomplete="current-password" maxlength="100"></div>
+            <div class="form-grupo"><label class="form-label" for="mcNuevaV40">Clave nueva (mínimo 10, con letras y números)</label><input class="form-input" type="password" id="mcNuevaV40" autocomplete="new-password" maxlength="100"></div>
+            <div class="form-grupo"><label class="form-label" for="mcNueva2V40">Repetí la clave nueva</label><input class="form-input" type="password" id="mcNueva2V40" autocomplete="new-password" maxlength="100"></div>
+            <label style="display:flex;gap:6px;align-items:center;font-size:0.85rem;margin:4px 0 10px;"><input type="checkbox" onchange="['mcActualV40','mcNuevaV40','mcNueva2V40'].forEach(i=>document.getElementById(i).type=this.checked?'text':'password')"> Mostrar las claves</label>
+            <div id="mcMsgV40" class="ayuda" style="min-height:1.2em;margin-bottom:8px;"></div>
+            <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn-primario btn-verde" id="mcBtnV40" style="flex:1;">🔑 Cambiar clave</button>
+                <button type="button" class="btn-primario" style="flex:1;background:#90A4AE;" onclick="cerrarMiClaveV40()">Cerrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- V29: 💬 Opiniones de los comercios (sugerencias, mejoras y problemas). Solo escribe estado y respuesta; el texto del comercio no se toca. -->
 <div class="modal-overlay" id="modalOpiniones">
     <div class="modal" style="max-width:760px;">
@@ -1069,7 +1090,7 @@ function _banderaVAO(alto, sinMargen) {
     if (p === 'AR') return '<svg role="img" aria-label="Argentina" viewBox="0 0 30 20" style="' + s + '"><title>Argentina</title><rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.3" fill="#F6B40E"/></svg>';
     return '';
 }
-const APP_VERSION = 39;   // V39: si no hay período PAGADO, el recuadro de cortesía lo dice (antes decía «ya se usó» aunque fuera un regalo). V38:   // V38: 🗑️ Eliminar comercio (solo suspendidos, escribiendo el prefijo y ELIMINAR; copia previa; servidor v048.3). V37:   // V37: 🎁 Regalar meses (1, 3, 6 o 12 meses de P1, P2 o P3 PRO, sin pago; servidor v048.2). V36:   // V36: «Quitar fondo» ocupa una sola línea (estado · llave); «Ver detalle ▾» abre el informe completo. Sigue leyendo el estado real del servidor.
+const APP_VERSION = 40;   // V40: 🔑 Mi clave — cambiar la clave de Admin desde Admin (servidor v048.8; la clave viaja en el cuerpo del pedido, no en la dirección). V39: si no hay período PAGADO, el recuadro de cortesía lo dice (antes decía «ya se usó» aunque fuera un regalo). V38:   // V38: 🗑️ Eliminar comercio (solo suspendidos, escribiendo el prefijo y ELIMINAR; copia previa; servidor v048.3). V37:   // V37: 🎁 Regalar meses (1, 3, 6 o 12 meses de P1, P2 o P3 PRO, sin pago; servidor v048.2). V36:   // V36: «Quitar fondo» ocupa una sola línea (estado · llave); «Ver detalle ▾» abre el informe completo. Sigue leyendo el estado real del servidor.
 document.addEventListener('DOMContentLoaded', function(){
     var tag = document.createElement('span');
     tag.id = 'version-tag';
@@ -3153,6 +3174,36 @@ function _opAvisoFlotante(o, n) {
     d.textContent = '💬 Nueva opinión de ' + o.prefijo + ': ' + (OP_TIPO[o.tipo] || '') + ' ' + ({ PROBLEMA: 'Problema', SUGERENCIA: 'Sugerencia', MEJORA: 'Mejora' }[o.tipo] || '') + (n > 1 ? ' (' + n + ' nuevas)' : '') + ' · Tocá para verla';
     d.onclick = () => { d.remove(); abrirOpiniones(); };
     document.body.appendChild(d); setTimeout(() => { if (d.parentNode) d.remove(); }, 9000);
+}
+// V40: 🔑 Mi clave. La clave va en el CUERPO del pedido (POST), nunca en la dirección: no queda en el historial ni en registros.
+function abrirMiClaveV40() {
+    ['mcActualV40', 'mcNuevaV40', 'mcNueva2V40'].forEach(i => { const e = document.getElementById(i); e.value = ''; e.type = 'password'; e.style.borderColor = ''; });
+    document.querySelector('#formMiClaveV40 input[type=checkbox]').checked = false;
+    const m = document.getElementById('mcMsgV40'); m.textContent = ''; m.style.color = '';
+    document.getElementById('modalMiClaveV40').classList.add('visible');
+    setTimeout(() => document.getElementById('mcActualV40').focus(), 50);
+}
+function cerrarMiClaveV40() { ['mcActualV40', 'mcNuevaV40', 'mcNueva2V40'].forEach(i => { document.getElementById(i).value = ''; }); document.getElementById('modalMiClaveV40').classList.remove('visible'); }
+async function cambiarMiClaveV40() {
+    const a = document.getElementById('mcActualV40'), n = document.getElementById('mcNuevaV40'), n2 = document.getElementById('mcNueva2V40'), m = document.getElementById('mcMsgV40'), b = document.getElementById('mcBtnV40');
+    const err = (txt, campo) => { m.textContent = '❌ ' + txt; m.style.color = 'var(--rojo)'; [a, n, n2].forEach(e => e.style.borderColor = ''); if (campo) { campo.style.borderColor = 'var(--rojo)'; campo.focus(); } };
+    if (!a.value) return err('Escribí tu clave actual.', a);
+    if (n.value.length < 10) return err('La clave nueva tiene que tener al menos 10 caracteres.', n);
+    if (!/[A-Za-zÑñ]/.test(n.value) || !/[0-9]/.test(n.value)) return err('La clave nueva tiene que tener letras y números.', n);
+    if (n.value !== n2.value) return err('Las dos claves nuevas no son iguales.', n2);
+    if (n.value === a.value) return err('La clave nueva es igual a la actual.', n);
+    b.disabled = true; b.textContent = 'Cambiando…'; m.textContent = ''; m.style.color = '';
+    let r = null;
+    try {
+        const resp = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'cambiarClaveAdmin', data: { token: tokenAdmin, claveActual: a.value, claveNueva: n.value, claveNueva2: n2.value } }) });
+        r = await resp.json();
+    } catch (e) { r = null; }
+    b.disabled = false; b.textContent = '🔑 Cambiar clave';
+    if (!r) return err('Sin conexión. No se cambió nada: probá de nuevo.');
+    if (r.error || !r.success) return err(/no reconocida/i.test(r.error || '') ? 'El servidor instalado todavía no tiene el cambio de clave (hace falta Code.gs v048.8). No se cambió nada.' : (r.error || 'No se pudo cambiar.'), r.campo === 'actual' ? a : r.campo === 'nueva2' ? n2 : r.campo === 'nueva' ? n : null);
+    cerrarMiClaveV40();
+    toast(r.mensaje || '🔑 Clave cambiada.', 'verde');
 }
 function abrirOpiniones() {
     document.getElementById('modalOpiniones').classList.add('visible');
