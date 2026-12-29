@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Catálogo · VAO POS</title>
 <style>
-/* catalogo.html v1 (29/12/2026) — 🛍️ Catálogo público de cada comercio (sin PIN). Un solo archivo para todos: el enlace es /c/nombre-del-comercio.
+/* catalogo.html v2 (29/12/2026): si el WhatsApp del comercio no está completo (en Chile: 56 + 9 números, o un número extranjero con su código), avisa en vez de abrir un WhatsApp equivocado.
+   catalogo.html v1 (29/12/2026) — 🛍️ Catálogo público de cada comercio (sin PIN). Un solo archivo para todos: el enlace es /c/nombre-del-comercio.
    Muestra solo lo que el comercio publica (productos con stock; nunca cantidades ni costos). El pedido se manda por WhatsApp al comercio. */
 :root { --cat: #1E88E5; }
 html, body { overscroll-behavior-y: contain; }
@@ -115,7 +116,7 @@ async function api(action, data) {
 function telWa(t, pais) {
   let d = String(t || '').replace(/\D/g, ''); if (!d) return '';
   if (d.indexOf('00') === 0) d = d.slice(2);
-  if (pais === 'CL') return d.length === 9 && /^[2-9]/.test(d) ? '56' + d : d;
+  if (pais === 'CL') { if (d.length === 9 && /^[2-9]/.test(d)) return '56' + d; if (d.length === 11 && d.indexOf('56') === 0) return d; return d.length >= 11 && d.length <= 15 ? d : ''; }   // v2: incompleto → '' (no se adivina)
   if (d.indexOf('549') === 0 && d.length === 13) return d;
   if (d.indexOf('54') === 0 && d.length === 12) return '549' + d.slice(2);
   if (d.charAt(0) === '0') d = d.slice(1);
@@ -218,7 +219,7 @@ function cerrarPedido() { $('hojaPedido').classList.add('oculto'); }
 function mandarPedido() {
   const ls = lineas(); if (!ls.length) return;
   const wa = telWa(CAT.comercio.whatsapp, CAT.comercio.pais);
-  if (!wa || wa.length < 8) { aviso('Este comercio todavía no cargó su WhatsApp. Avisale por otro medio.', 'error'); return; }
+  if (!wa || wa.length < 11) { aviso('El WhatsApp de este comercio no está completo. Avisale por otro medio para que lo corrija.', 'error'); return; }   // v2
   const nom = $('nomCliente').value.trim().slice(0, 60), obs = $('obsCliente').value.trim().slice(0, 300);
   try { localStorage.setItem('vao_cat_nombre', nom); } catch (e) {}
   const txt = '¡Hola ' + (CAT.comercio.nombre || '') + '! 👋 Quiero hacer este pedido desde tu catálogo:\n\n' +
@@ -302,7 +303,7 @@ window.addEventListener('beforeunload', e => { if (lineas().length) { e.preventD
 
 leerCarro();
 cargar(false);
-window.VAO_PAGINA = { id: 'catalogo', nombre: 'Catálogo', version: '1' };
+window.VAO_PAGINA = { id: 'catalogo', nombre: 'Catálogo', version: '2' };
 </script>
 <script src="vao-version.js"></script>
 </body>
