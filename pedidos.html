@@ -8,7 +8,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v13 (29/12/2026): etapa B parte 2 — «📅 Agregar a mi Google Calendar» en «⋯ Más» de cada pedido abierto (enlace de Google Calendar con día, hora y detalle; sin permisos ni servidor). */
+<style>/* pedidos.html v14 (29/12/2026): sugerencias de «Mis clientes» propias debajo del campo Cliente (funcionan igual en cualquier celular): por cualquier palabra del nombre sin tildes ni mayúsculas, o por parte del teléfono; al tocar uno se completan nombre y teléfono. Se quita la lista del navegador (datalist). */
+.sug-cli-v14 { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; background: var(--papel); border: 2px solid var(--borde); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.18); max-height: 280px; overflow: auto; margin-top: 2px; }
+.sug-cli-v14 .sug-item { display: block; width: 100%; text-align: left; padding: 11px 12px; border: none; border-bottom: 1px solid var(--borde); background: none; color: var(--texto); font: inherit; cursor: pointer; }
+.sug-cli-v14 .sug-item:last-child { border-bottom: none; }
+.sug-cli-v14 .sug-item small { color: var(--suave); }
+.sug-cli-v14 .sug-item:hover, .sug-cli-v14 .sug-item:focus { background: var(--fondo); outline: none; }
+/* pedidos.html v13 (29/12/2026): etapa B parte 2 — «📅 Agregar a mi Google Calendar» en «⋯ Más» de cada pedido abierto (enlace de Google Calendar con día, hora y detalle; sin permisos ni servidor). */
 /* pedidos.html v12 (29/12/2026): letra visible en modo oscuro en tipos de trabajo, aviso y editor; ejemplo de teléfono de Chile; hasta 2 teléfonos separados con coma («Agregarlo» y WhatsApp usan el primero). */
 /* pedidos.html v11 (29/12/2026): etapa A — TIPOS DE TRABAJO de cada comercio (🎨 Cuadro 3 semanas, 🎂 Torta 2 días…): al elegir uno la fecha se propone sola y se ve cuándo es el aviso; se crean y editan en «⚙️ Mis tipos de trabajo» (hoja TIPOS_PEDIDO_XX). El encargo queda vinculado al cliente de «Mis clientes» (o se lo agrega ahí mismo). Solo encargos de cliente. v10 (28/12/2026): al abrir, un encargo de cliente nuevo ya oculta «Agregar escrito a mano» (en v9 solo se ocultaba al cambiar de tipo). v9 (28/12/2026): etapa 2b parte 2 — un encargo de CLIENTE se arma solo con productos del inventario, como una venta (sin «escrito a mano»; los pedidos a proveedor siguen igual); cada encargo abierto y del inventario tiene «🛒 Cobrar en el POS», que abre el POS con sus productos y la seña ya pagada. v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
@@ -108,10 +114,9 @@ html, body { overscroll-behavior-y: contain; }
         <button type="button" data-v="PROVEEDOR">🚚 Pedido a proveedor</button>
       </div>
       <div class="vao-fila">
-        <div class="vao-campo"><label for="nombre" id="lblNombre">Cliente</label><input id="nombre" maxlength="80" list="listaClientes" autocomplete="off" placeholder="Nombre"></div>
+        <div class="vao-campo" style="position:relative;"><label for="nombre" id="lblNombre">Cliente</label><input id="nombre" maxlength="80" autocomplete="off" placeholder="Nombre" aria-autocomplete="list" aria-controls="sugCliV14"><div id="sugCliV14" class="sug-cli-v14 oculto" role="listbox"></div></div>
         <div class="vao-campo"><label for="telefono">Teléfono <small>(si tiene dos, separalos con coma)</small></label><input id="telefono" inputmode="tel" maxlength="45" placeholder="Ej.: +56 9 1234 5678"></div>
       </div>
-      <datalist id="listaClientes"></datalist>
       <div class="cli-v11" id="cliV11"></div>
       <div id="tiposBoxV11" class="oculto">
         <label style="font-weight:700;font-size:.85rem;">Tipo de trabajo <small style="font-weight:400;">(propone la fecha y el aviso)</small></label>
@@ -233,6 +238,28 @@ function pintarCliV11() {
   const b = $('btnCliNuevoV11'); if (b) b.onclick = agregarCliV11;
 }
 const primerTelV12 = t => String(t || '').replace(/(\d)\s*\.\s*\+/g, '$1,+').split(/[,;\/]/)[0].trim();   // v12: «Mis clientes» y WhatsApp usan el primer número
+// v14 — sugerencias propias de «Mis clientes» (no dependen del navegador)
+const normV14 = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+function ocultarSugV14() { const b = $('sugCliV14'); if (b) { b.classList.add('oculto'); b.innerHTML = ''; } }
+function sugerirCliV14() {
+  const box = $('sugCliV14'); if (!box) return;
+  const q = $('nombre').value.trim();
+  if (TIPO !== 'CLIENTE' || q.length < 2 || !CLIENTES.length || document.activeElement !== $('nombre')) { ocultarSugV14(); return; }
+  const pal = normV14(q).split(/\s+/).filter(Boolean), dq = q.replace(/\D/g, '');
+  const l = CLIENTES.filter(c => c && c.activo !== false && c.nombre).filter(c => {
+    const n = normV14(c.nombre), d = String(c.telefono || '').replace(/\D/g, '');
+    return pal.every(w => n.indexOf(w) !== -1) || (dq.length >= 3 && d.indexOf(dq) !== -1);
+  });
+  if (!l.length || (l.length === 1 && normV14(l[0].nombre) === normV14(q))) { ocultarSugV14(); return; }
+  box.innerHTML = l.slice(0, 6).map(c => '<button type="button" class="sug-item" role="option" data-i="' + CLIENTES.indexOf(c) + '">👤 <b>' + VAO.esc(c.nombre) + '</b>' + (c.telefono ? ' <small>· ' + VAO.esc(c.telefono) + '</small>' : '') + '</button>').join('') +
+    (l.length > 6 ? '<div class="sug-item" style="cursor:default;"><small>… y ' + (l.length - 6) + ' más: seguí escribiendo</small></div>' : '');
+  box.classList.remove('oculto');
+}
+function elegirCliV14(c) {
+  if (!c) return;
+  $('nombre').value = c.nombre; if (c.telefono) $('telefono').value = c.telefono;
+  ocultarSugV14(); pintarCliV11(); try { guardarBorrador(); } catch (e) {}
+}
 async function agregarCliV11() {
   const b = $('btnCliNuevoV11'); b.disabled = true; b.textContent = 'Agregando…';
   try {
@@ -397,7 +424,7 @@ function senaCaja(s) {   // v8: solo encargos de cliente
   $('senaCajaInfo').innerHTML = c ? '✔ La seña de ' + VAO.pesos(c.monto) + ' ya está en la caja (' + (MEDIOS_TXT[c.medio] || c.medio) + '). Su monto no se cambia.' : (EDITANDO && EDITANDO.sena ? 'Esta seña estaba solo anotada: al guardar, entra a la caja de hoy.' : '');
 }
 function setToggle(id, v) { document.querySelectorAll('#' + id + ' [data-v]').forEach(b => b.classList.toggle('activo', b.dataset.v === v)); }
-function setTipo(v) { TIPO = v; setTimeout(() => { saldo(); pintarTiposV11(); pintarCliV11(); }, 0); $('btnAMano').classList.toggle('oculto', v === 'CLIENTE'); $('lblDetalle').textContent = v === 'CLIENTE' ? 'Nota (opcional)' : 'Nota o detalle (si no elegís productos, escribí acá qué lleva)'; /* v9 */ setToggle('tgTipo', v); $('lblNombre').textContent = v === 'PROVEEDOR' ? 'Proveedor' : 'Cliente'; $('nombre').placeholder = v === 'PROVEEDOR' ? 'Ej.: Distribuidora Sur' : 'Nombre'; $('nombre').setAttribute('list', v === 'CLIENTE' ? 'listaClientes' : ''); }
+function setTipo(v) { TIPO = v; setTimeout(() => { saldo(); pintarTiposV11(); pintarCliV11(); }, 0); $('btnAMano').classList.toggle('oculto', v === 'CLIENTE'); $('lblDetalle').textContent = v === 'CLIENTE' ? 'Nota (opcional)' : 'Nota o detalle (si no elegís productos, escribí acá qué lleva)'; /* v9 */ setToggle('tgTipo', v); $('lblNombre').textContent = v === 'PROVEEDOR' ? 'Proveedor' : 'Cliente'; $('nombre').placeholder = v === 'PROVEEDOR' ? 'Ej.: Distribuidora Sur' : 'Nombre'; ocultarSugV14(); }   // v14: sin datalist
 function setModo(v) { MODO = v; setToggle('tgModo', v); $('bloqueRetiro').classList.toggle('oculto', v !== 'RETIRO'); $('bloqueEnvio').classList.toggle('oculto', v !== 'ENVIO'); saldo(); }
 // ===== v6: productos del pedido (formato carrito) =====
 function resumenItems(l) { return l.map(x => (x.cant === 1 ? '' : x.cant + '× ') + x.nombre).join(', '); }   // igual que el servidor (_resumenItemsV0481_)
@@ -530,6 +557,11 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
     $('buscarProd').value = ''; $('resProd').classList.add('oculto'); agregarItem({ id: '', codigo: '', nombre: n.slice(0, 80), precio: 0, cant: 1, mano: true, stock: 0 });
     const ins = document.querySelectorAll('#itemsLista .itm input'); if (ins.length) ins[ins.length - 1].focus(); });
   $('nombre').addEventListener('input', () => setTimeout(pintarCliV11, 0));   // v11
+  $('nombre').addEventListener('input', sugerirCliV14); $('nombre').addEventListener('focus', sugerirCliV14);   // v14
+  $('nombre').addEventListener('blur', () => setTimeout(ocultarSugV14, 200));
+  $('nombre').addEventListener('keydown', ev => { if (ev.key === 'Escape') ocultarSugV14(); });
+  $('sugCliV14').addEventListener('pointerdown', ev => ev.preventDefault());   // que el campo no pierda el foco antes del toque
+  $('sugCliV14').addEventListener('click', ev => { const b = ev.target.closest('[data-i]'); if (b) elegirCliV14(CLIENTES[Number(b.dataset.i)]); });
   $('fecha').addEventListener('input', avisoV11); $('fecha').addEventListener('change', avisoV11);
   $('tiposV11').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) elegirTipoV11(b.dataset.t); });
   $('nombre').addEventListener('change', () => { const c = CLIENTES.find(x => x.nombre.toLowerCase() === $('nombre').value.trim().toLowerCase()); if (c && c.telefono && !$('telefono').value) { $('telefono').value = c.telefono; guardarBorrador(); } });
@@ -540,12 +572,12 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
   VAO.pestanas('tabs', () => {});
   saldo(); cargar();
   VAO.api('pedidoTiposListar', {}, true).then(r => { TIPOS = (r && r.tipos) || []; pintarTiposV11(); dibujar(); }).catch(() => {});   // v11
-  VAO.api('getClientes', {}, true).then(r => { CLIENTES = (r && r.clientes) || []; pintarCliV11(); $('listaClientes').innerHTML = CLIENTES.filter(c => c.activo !== false).map(c => '<option value="' + VAO.esc(c.nombre) + '">').join(''); }).catch(() => {});
+  VAO.api('getClientes', {}, true).then(r => { CLIENTES = (r && r.clientes) || []; pintarCliV11(); sugerirCliV14(); }).catch(() => {});   // v14: sin datalist
 });
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '13' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '14' };
 </script>
 <script src="vao-version.js"></script>
 </body>
