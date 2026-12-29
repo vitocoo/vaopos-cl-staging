@@ -8,7 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Pedidos · VAO POS</title>
-<style>/* pedidos.html v12 (29/12/2026): letra visible en modo oscuro en tipos de trabajo, aviso y editor; ejemplo de teléfono de Chile; hasta 2 teléfonos separados con coma («Agregarlo» y WhatsApp usan el primero). */
+<style>/* pedidos.html v13 (29/12/2026): etapa B parte 2 — «📅 Agregar a mi Google Calendar» en «⋯ Más» de cada pedido abierto (enlace de Google Calendar con día, hora y detalle; sin permisos ni servidor). */
+/* pedidos.html v12 (29/12/2026): letra visible en modo oscuro en tipos de trabajo, aviso y editor; ejemplo de teléfono de Chile; hasta 2 teléfonos separados con coma («Agregarlo» y WhatsApp usan el primero). */
 /* pedidos.html v11 (29/12/2026): etapa A — TIPOS DE TRABAJO de cada comercio (🎨 Cuadro 3 semanas, 🎂 Torta 2 días…): al elegir uno la fecha se propone sola y se ve cuándo es el aviso; se crean y editan en «⚙️ Mis tipos de trabajo» (hoja TIPOS_PEDIDO_XX). El encargo queda vinculado al cliente de «Mis clientes» (o se lo agrega ahí mismo). Solo encargos de cliente. v10 (28/12/2026): al abrir, un encargo de cliente nuevo ya oculta «Agregar escrito a mano» (en v9 solo se ocultaba al cambiar de tipo). v9 (28/12/2026): etapa 2b parte 2 — un encargo de CLIENTE se arma solo con productos del inventario, como una venta (sin «escrito a mano»; los pedidos a proveedor siguen igual); cada encargo abierto y del inventario tiene «🛒 Cobrar en el POS», que abre el POS con sus productos y la seña ya pagada. v8 (28/12/2026): etapa 2b parte 1 — la seña de un encargo de cliente ENTRA A LA CAJA de hoy (se elige cómo pagó); casilla «si cancela, pierde la seña»; al cancelar con seña en caja: devolverla (salida de caja de hoy, con motivo y supervisor) o el comercio se la queda (motivo y supervisor). Si la seña ya está en la caja no se cambia el monto. v7 (26/12/2026): al editar, cada producto del inventario muestra su stock real (antes «stock 1»); mientras carga dice «del inventario». v6 (25/12/2026): etapa 2a — «Qué lleva» como un carrito: productos del inventario (buscador común) o escritos a mano, con cantidad y precio editable; el total es la suma. Sin caja ni stock. Necesita servidor v048.1. v5 (25/12/2026): al entregar un encargo de cliente con teléfono aparece «💬 Avisar por WhatsApp» (mensaje de entregado, sin montos: todavía no se sabe si pagó el saldo); el mismo botón queda en la tarjeta del entregado. v4 (25/12/2026): «Marcar entregado» en 🔵 azul (el verde es solo para lo que ya se entregó) y antes de «Está listo» o «Marcar entregado» se pide confirmar adentro de la tarjeta (un toque por error no cambia nada; entregado no tiene vuelta). v3 (25/12/2026): la lista vacía dice qué se está mirando y ofrece «Ver todos». v2 (25/12/2026): 🗓️ (el 📅 de Android dice «July 17»), un solo paso a la vista + «⋯ Más», sin «sin hora». v1 (25/12/2026) — 📅 Pedidos, etapa 1: agenda de entregas (encargos de clientes y pedidos a proveedores). Servidor v047.9.
    La seña y el total solo se anotan: NO entran a la caja (eso es la etapa 2). */
 html, body { overscroll-behavior-y: contain; }
@@ -278,6 +279,7 @@ function tarjeta(p) {
     let mas = '';
     if (p.estado === 'PENDIENTE') mas += '<button class="vao-btn chico azul vao-escribe" data-a="ENTREGADO">🔵 Marcar entregado</button>';
     if (cli && p.telefono) mas += '<button class="vao-btn chico wa" data-a="WA_CONF">💬 Confirmar al cliente</button>';
+    mas += '<button class="vao-btn chico" data-a="CAL">📅 Agregar a mi Google Calendar</button>';   // v13
     mas += '<button class="vao-btn chico vao-escribe" data-a="EDITAR">✏️ Editar</button><button class="vao-btn chico peligro vao-escribe" data-a="CANCELAR">🔴 Cancelar</button>';
     acc += '</div><div class="acc mas oculto">' + mas;
   } else if (p.estado === 'ENTREGADO' && cli && p.telefono) acc += '<button class="vao-btn chico wa" data-a="WA_ENT">💬 Avisar que se entregó</button>';   // v5
@@ -356,6 +358,7 @@ function accion(a, fila, boton) {
   if (a === 'WA_LISTO') return VAO.whatsapp(textoListo(p), primerTelV12(p.telefono));
   if (a === 'WA_ENT') return VAO.whatsapp(textoEntregado(p), primerTelV12(p.telefono));   // v5
   if (a === 'EDITAR') return editar(p);
+  if (a === 'CAL') return window.open(urlCalendarV13(p), '_blank', 'noopener');   // v13
   if (a === 'MAS') { const m = boton.closest('.ped').querySelector('.mas'); const ab = m.classList.toggle('oculto') === false; boton.setAttribute('aria-expanded', ab); boton.textContent = ab ? '✕ Menos' : '⋯ Más'; return; }
   if (a === 'CANCELAR') {
     const ph = boton.closest('.ped').querySelector('.cancelar-ph');
@@ -398,6 +401,34 @@ function setTipo(v) { TIPO = v; setTimeout(() => { saldo(); pintarTiposV11(); pi
 function setModo(v) { MODO = v; setToggle('tgModo', v); $('bloqueRetiro').classList.toggle('oculto', v !== 'RETIRO'); $('bloqueEnvio').classList.toggle('oculto', v !== 'ENVIO'); saldo(); }
 // ===== v6: productos del pedido (formato carrito) =====
 function resumenItems(l) { return l.map(x => (x.cant === 1 ? '' : x.cant + '× ') + x.nombre).join(', '); }   // igual que el servidor (_resumenItemsV0481_)
+// v13 — enlace de Google Calendar (plantilla de evento): el comerciante solo toca «Guardar». Hora del celular; sin hora = todo el día.
+function urlCalendarV13(p) {
+  const cli = p.tipo === 'CLIENTE', d = String(p.fecha || '').replace(/-/g, '');
+  let fechas;
+  if (/^\d{2}:\d{2}$/.test(p.hora || '')) {
+    const [h, m] = p.hora.split(':').map(Number), f = new Date(p.fecha + 'T12:00:00'), h2 = h + 1;
+    const fin = h2 >= 24 ? new Date(f.getTime() + 86400000) : f, dd = x => x.getFullYear() + String(x.getMonth() + 1).padStart(2, '0') + String(x.getDate()).padStart(2, '0');
+    const hh = (a, b) => String(a).padStart(2, '0') + String(b).padStart(2, '0') + '00';
+    fechas = d + 'T' + hh(h, m) + '/' + dd(fin) + 'T' + hh(h2 % 24, m);
+  } else {
+    const f = new Date(p.fecha + 'T12:00:00'); f.setDate(f.getDate() + 1);
+    fechas = d + '/' + f.getFullYear() + String(f.getMonth() + 1).padStart(2, '0') + String(f.getDate()).padStart(2, '0');
+  }
+  const lin = [];
+  if (p.tipoTrabajo) lin.push('Trabajo: ' + p.tipoTrabajo);
+  if (p.items && p.items.length) lin.push('Lleva:\n' + p.items.map(x => '• ' + x.cant + '× ' + x.nombre).join('\n'));
+  const nota = notaDe(p); if (nota) lin.push((p.items && p.items.length ? 'Nota: ' : 'Lleva: ') + nota);
+  if (p.total) lin.push('Total: ' + VAO.pesos(p.total + (p.modo === 'ENVIO' ? p.costoEnvio : 0)));
+  if (p.sena) lin.push('Seña: ' + VAO.pesos(p.sena));
+  if (p.saldo) lin.push('Saldo: ' + VAO.pesos(p.saldo));
+  if (p.telefono) lin.push('Teléfono: ' + p.telefono);
+  lin.push(p.modo === 'ENVIO' ? '🚚 Envío' + (p.direccion ? ': ' + p.direccion : '') : '🏪 Retira en el local' + (p.quienRetira ? ': ' + p.quienRetira : ''));
+  if (p.observacion) lin.push('Observación: ' + p.observacion);
+  lin.push('(Pedido anotado en VAO POS)');
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent((cli ? '🧁 Entregar pedido de ' : '🚚 Recibir pedido de ') + p.nombre) +
+    '&dates=' + fechas + '&details=' + encodeURIComponent(lin.join('\n').slice(0, 1500)) + (tz ? '&ctz=' + encodeURIComponent(tz) : '');
+}
 function notaDe(p) { if (!p.items || !p.items.length) return p.detalle; const r = resumenItems(p.items); return p.detalle.indexOf(r) === 0 ? p.detalle.slice(r.length).replace(/^ · /, '') : p.detalle; }
 function sumaItems() { return Math.round(ITEMS.reduce((s, x) => s + (Number(x.precio) || 0) * x.cant, 0) * 100) / 100; }
 function numTxt(n) { return Number(n).toLocaleString('es-AR', { maximumFractionDigits: 2 }); }   // 33.000 · 1.200,5 (VAO.num lo lee bien)
@@ -514,7 +545,7 @@ VAO.iniciar({ modulo: 'extra_lista_compras', titulo: 'Pedidos', icono: '🗓️'
 </script>
 <!-- aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '12' };
+window.VAO_PAGINA = { id: 'pedidos', nombre: 'Pedidos', version: '13' };
 </script>
 <script src="vao-version.js"></script>
 </body>
