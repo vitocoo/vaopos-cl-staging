@@ -1837,7 +1837,8 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.91';   // V43.91 · 🗓️ Entregar un pedido (Code.gs v048.6, pedido del dueño 28/12): en el cobro, debajo de «Cobrar deuda del cliente», o desde Pedidos con «🛒 Cobrar en el POS»; sus productos se suman a la venta con el precio del pedido, la seña que ya está en la caja cuenta como pagada («Seña −$…») y se cobra solo lo que falta; al cobrar, el pedido queda ENTREGADO. La venta común no cambia.
+const APP_VERSION_TXT = '43.92';   // V43.92 · (pedido del dueño 29/12) con un pedido cargado el número grande del cobro es lo que se cobra («Venta $… − seña $… ya pagada» debajo); en «Revisá antes de confirmar» la seña dice «🗓️ Seña ya pagada»; el cobro manda quién atiende (el nombre guardado en el equipo desde Pedidos, o «POS»); «Caja de hoy» muestra los otros movimientos del día (señas, Entró plata, gastos) y el total en la caja con ellos (Code.gs v048.7).
+// V43.91 (anterior):   // V43.91 · 🗓️ Entregar un pedido (Code.gs v048.6, pedido del dueño 28/12): en el cobro, debajo de «Cobrar deuda del cliente», o desde Pedidos con «🛒 Cobrar en el POS»; sus productos se suman a la venta con el precio del pedido, la seña que ya está en la caja cuenta como pagada («Seña −$…») y se cobra solo lo que falta; al cobrar, el pedido queda ENTREGADO. La venta común no cambia.
 // V43.90 (anterior):   // V43.90 · «Mi plan»: si el período de hoy es un 🎁 regalo de meses, dice «Regalo de VAO hasta el …» y el precio queda como «después $…/mes» (antes «Total mensual» parecía un cobro; pedido de Victor 28/12) ·   // V43.89 · botón Atrás del celular: en una rama (Ventas, Productos, Clientes, Plata) o en Vender vuelve al Inicio; el aviso «para salir, tocá Atrás otra vez» queda solo en el Inicio. El freno extra se crea en el mismo toque que abre la rama (la 43.88 lo creaba al tocar Atrás y Chrome lo ignoraba: salía sin aviso; pedido de Victor 28/12) ·   // V43.87 · Caja de hoy muestra los premios del juego entregados hoy (no es plata; pedido de Victor 25/12) ·   // V43.86 · 📣 Recomendar comparte el afiche vertical para celular con el menú de 4 botones (og-vao-pos-celular.jpg; aprobado por Victor 25/12) ·   // V43.85 · Flyers desde 📣 Promociones en el celular: el POS se da cuenta de que sale a otra página en el mismo toque (antes el Chrome del celular avisaba tarde y el «atrás» automático cancelaba la página; aviso de Victor 11/12) · V43.84 · desde una ventanita (📣 Promociones) Flyers y Juegos ya no se cancelan: al cerrar la ventanita, el «atrás» automático de la protección de salida cancelaba la página nueva y se volvía al menú; ahora, si el POS ya está saliendo hacia otra página, ese «atrás» no se hace (aviso de Victor 11/12) · V43.83 · «↺ Comenzar de nuevo» (antes «🗑 Limpiar») a la vista: en el cartel «Venta en curso» del Inicio, en la franja «🛒 En la venta» y dentro del carrito; carrito de la barra verde con productos y gris vacío (pedido de Victor 11/12) · V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
 // V43.74 (anterior):   // V43.74: INICIO tipo posnet en el celular (Victor 10/12, opción 3): cajas grandes «🛒 Vender y Cobrar» + «🔍 Buscar» + Productos/Clientes/Ventas/Plata (y extras); adentro de cada rama, las mismas cajas en 2 columnas (impar → la última ancha) y 🏠 Inicio; franja «Venta en curso · Continuar»; arranca en Inicio salvo venta a medias. Cada caja toca el botón original (mismos destinos y permisos). PC sin cambios. No pide datos al servidor.
@@ -3671,6 +3672,7 @@ function abrirConfirm() {
         '<div class="confirm-item"><span>'+i.qty+'× '+i.name.substring(0,30)+'</span><strong>$'+(i.price*i.qty).toLocaleString('es-AR')+'</strong></div>'
     ).join('');
     document.getElementById('confirmTotal').textContent = '$' + total.toLocaleString('es-AR');
+    if (_pedSenaCtsV4391_() > 0) document.getElementById('confirmTotal').innerHTML = '$' + (total - Number(_pedV4391.sena)).toLocaleString('es-AR') + '<div style="font-size:0.8rem;font-weight:700;opacity:0.85;margin-top:2px;">Venta $' + total.toLocaleString('es-AR') + ' − seña $' + Number(_pedV4391.sena).toLocaleString('es-AR') + ' ya pagada</div>';   // V43.92
     const _uV439 = ventaActual.reduce((s, i) => s + Number(i.qty || 0), 0);   // V43.9: en el celular la lista ya se revisó en el paso 2
     document.getElementById('confirmResumenV439').textContent = '🛒 ' + (Number.isInteger(_uV439) ? _uV439 : _uV439.toFixed(1)) + (_uV439 === 1 ? ' unidad' : ' unidades') + ' · ' + ventaActual.length + (ventaActual.length === 1 ? ' producto' : ' productos');
     const enCurso = _leerVentaEnCurso();
@@ -4341,7 +4343,22 @@ async function mostrarCajaServidor() {
         '<div style="font-size:0.72rem;color:#888;margin:6px 0 2px;text-transform:uppercase;letter-spacing:1px;">Entró por medio (ventas + cobros de fiados − vueltos)</div>' + lista(r.cajaPorMedio) +
         (r.fiadoDelDia ? '<div style="font-size:0.85rem;margin-top:6px;">🧾 Quedó fiado hoy: <b>$' + Number(r.fiadoDelDia).toLocaleString('es-AR') + '</b></div>' : '') +
         (mon ? '<div style="font-size:0.85rem;margin-top:6px;">💱 En el cajón también: <b>' + _escH(mon) + '</b></div>' : '') +
-        _premiosHoyV4387_(r.premiosHoy) + _graficoCajaV4354_(r.cajaPorMedio);   // V43.54 · V43.87: premios
+        _movCajaV4392_(r) + _premiosHoyV4387_(r.premiosHoy) + _graficoCajaV4354_(r.cajaPorMedio);   // V43.54 · V43.87: premios · V43.92: otros movimientos
+}
+function _movCajaV4392_(r) {   // V43.92: señas, Entró plata y gastos del día (servidor v048.7). Sin movimientos no se muestra.
+    const mv = r && r.movimientos; if (!mv || !mv.grupos || !mv.grupos.length) return '';
+    const f = n => (n < 0 ? '−$' : '+$') + Math.abs(Number(n)).toLocaleString('es-AR');
+    const med = { EFECTIVO: 'Efectivo', TRANSFERENCIA: 'Transferencia', DEBITO: 'Débito', QR_POSNET: 'QR / Posnet' };
+    const tot = {}; Object.keys(r.cajaPorMedio || {}).forEach(m => tot[m] = Number(r.cajaPorMedio[m]) || 0);
+    Object.keys(mv.porMedio || {}).forEach(m => tot[m] = (tot[m] || 0) + (Number(mv.porMedio[m]) || 0));
+    const totGen = Object.keys(tot).reduce((s, m) => s + tot[m], 0);
+    return '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #ccc;">' +
+        '<div style="font-size:0.72rem;color:#888;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">📋 Otros movimientos de la caja hoy</div>' +
+        mv.grupos.map(g => '<div style="display:flex;justify-content:space-between;font-size:0.88rem;padding:2px 0;"><span>' + _escH(g.nombre) + (g.cantidad > 1 ? ' (' + g.cantidad + ')' : '') + '</span><b style="color:' + (g.total < 0 ? '#c62828' : '#2e7d32') + ';">' + f(g.total) + '</b></div>').join('') +
+        '<div style="font-size:0.72rem;color:#888;margin:10px 0 2px;text-transform:uppercase;letter-spacing:1px;">💵 Total en la caja (ventas + movimientos)</div>' +
+        '<div class="resumen-total" style="font-size:1.25rem;">$' + Math.round(totGen * 100 / 100).toLocaleString('es-AR') + '</div>' +
+        Object.keys(tot).map(m => '<div style="display:flex;justify-content:space-between;font-size:0.88rem;padding:2px 0;"><span>' + _escH(med[m] || m) + '</span><b>$' + tot[m].toLocaleString('es-AR') + '</b></div>').join('') +
+        '</div>';
 }
 function _premiosHoyV4387_(l) {   // V43.87: regalos del juego entregados hoy (todos los equipos). Solo se muestra si hubo alguno.
     if (!Array.isArray(l) || !l.length) return '';
@@ -5181,7 +5198,7 @@ function _mxPreviaRev(e, ingresos, avisos) {
         ingresos.forEach(i => {
             const ext = i.moneda && i.moneda !== 'ARS';
             h += '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #c8e6c9;font-size:0.88rem;">' +
-                 '<span>' + nom(i.medio) + (ext ? ' <b>' + _escH(i.moneda) + '</b><br><small style="opacity:0.8">' + (i.monto != null ? Number(i.monto).toLocaleString('es-AR') + ' ' + _escH(i.moneda) + ' × ' + _mxFmt(i.cot) : '') + '</small>' : '') + '</span>' +
+                 '<span>' + (i.sena ? '🗓️ Seña ya pagada (' + nom(i.medio).replace(/^\S+\s/, '').toLowerCase() + ')' : nom(i.medio)) + (ext ? ' <b>' + _escH(i.moneda) + '</b><br><small style="opacity:0.8">' + (i.monto != null ? Number(i.monto).toLocaleString('es-AR') + ' ' + _escH(i.moneda) + ' × ' + _mxFmt(i.cot) : '') + '</small>' : '') + '</span>' +
                  '<b style="white-space:nowrap">' + _mxFmt(i.importe) + '</b></div>';
         });
         if (e.total != null) h += '<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:0.86rem;"><span>Total de la venta</span><b>' + _mxFmt(e.total) + '</b></div>';
@@ -5219,7 +5236,7 @@ function _cbRevisarLocal(op) {
     (op.pagos || []).forEach((x, n) => {
         const m = x.medio === 'TARJETA' ? 'DEBITO' : x.medio, mon = x.moneda || 'ARS', cm = Math.round(Number(x.monto) * 100);
         let k = 1; if (mon !== 'ARS') k = Number(cot[mon]);
-        ing.push({ n: n, medio: m, moneda: mon, montoMon: cm, cot: k, imp: Math.round(cm * k), efectivo: m === 'EFECTIVO' });
+        ing.push({ n: n, medio: m, moneda: mon, montoMon: cm, cot: k, imp: Math.round(cm * k), efectivo: m === 'EFECTIVO', sena: !!x.senaPedido });   // V43.92: + sena (solo para mostrar)
     });
     for (const x of ing) {
         if (!(x.montoMon > 0)) return { error: 'El importe en ' + x.medio + ' no es válido. No se registró nada: corregilo.' };
@@ -5264,7 +5281,7 @@ function _cbRevisarLocal(op) {
     const cotUsada = {}; ing.forEach(x => { if (x.moneda !== 'ARS') cotUsada[x.moneda] = x.cot; });
     return {
         esperado: { total: T / 100, deuda: D / 100, fiado: F / 100, vuelto: Ve / 100, cot: cotUsada },
-        ingresos: ing.map(x => ({ medio: x.medio, moneda: x.moneda, importe: x.imp / 100, monto: x.montoMon / 100, cot: x.cot, venta: x.aV / 100, deuda: x.aD / 100, exceso: x.aX / 100 })),
+        ingresos: ing.map(x => ({ sena: x.sena, medio: x.medio, moneda: x.moneda, importe: x.imp / 100, monto: x.montoMon / 100, cot: x.cot, venta: x.aV / 100, deuda: x.aD / 100, exceso: x.aX / 100 })),
         avisos: avisos
     };
 }
@@ -5590,6 +5607,7 @@ function _pedRenderV4391_() {
         }).catch(() => mostrarToast('Sin conexión: no se pudo cargar el pedido', 'rojo'));
     }, 500);
 })();
+function _quienAtiendeV4392_() { try { return (localStorage.getItem('vao_operador_' + PREFIJO) || '').trim().slice(0, 60) || 'POS'; } catch (e) { return 'POS'; } }   // V43.92: el nombre que se guardó en el equipo desde Pedidos
 function _cbRutaSimple() {
     if (_pedV4391) return null;   // V43.91: entregar un pedido va siempre por el motor («cobrar»)
     if (!_cbUnico() || !_pmAbierto() || _dcMonto() > 0 || _vd || _pmFiadoLinea() || !_mxLineas.length) return null;
@@ -5675,7 +5693,7 @@ async function confirmarVentaMixto() {
             _cbProg('🔁 Procesando: reintentando (' + (n + 1) + ') · no se cobra dos veces…'); await new Promise(r => setTimeout(r, CB_REINTENTOS[n]));
         }
         _cbProg(n === 0 ? '⏳ Procesando: registrando el cobro en la planilla…' : '🔁 Procesando: reintento ' + (n + 1) + ' en curso…');
-        try { resp = await _llamarAPI('cobrar', { token: _tokenActual(), op: enCurso.op }); } catch (e) { resp = null; _diag('cobrar: sin respuesta (' + (e && e.message || e) + ')'); }
+        try { resp = await _llamarAPI('cobrar', { token: _tokenActual(), op: enCurso.op, operador: _quienAtiendeV4392_() }); } catch (e) { resp = null; _diag('cobrar: sin respuesta (' + (e && e.message || e) + ')'); }
         if (resp && (resp.success || resp.definitivo)) break;
         _diag('cobrar intento ' + (n + 1) + ': ' + (resp ? (resp.ocupado ? 'servidor ocupado (no escribió nada)' : 'sin terminar: ' + resp.error) : 'sin respuesta'));
     }
