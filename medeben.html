@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Lo que me deben · VAO POS</title>
 <style>
-/* medeben.html v1 (servidor v050.2) — 🤝 Lo que me deben (mismo permiso que «Lo que debo»: extra_prestamos). CON SESIÓN (PIN del POS).
+/* medeben.html v2 (servidor v050.2) — v2: aviso arriba (no tapa montos), montos finales más grandes, resumen de WhatsApp más claro.
+   v1 — 🤝 Lo que me deben (mismo permiso que «Lo que debo»: extra_prestamos). CON SESIÓN (PIN del POS).
    La libreta de lo que te deben personas: plata prestada o cosas que no son mercadería (no son ventas ni fiados: no toca caja ni stock).
    Cada renglón es «me debe» o «me pagó»; los saldos los calcula el servidor; un error se anula (queda tachado), nunca se borra. */
 html, body { overscroll-behavior-y: contain; }
@@ -24,7 +25,7 @@ html, body { overscroll-behavior-y: contain; }
 .per:last-child { border-bottom: 0; }
 .per .n { font-weight: 800; overflow-wrap: anywhere; }
 .per .s { color: var(--suave); font-size: .8rem; margin-top: 2px; }
-.per .m { flex: none; font-weight: 800; color: #C62828; text-align: right; white-space: nowrap; }
+.per .m { flex: none; font-weight: 800; font-size: 1.12rem; color: #C62828; text-align: right; white-space: nowrap; }
 .per .m.ok { color: #2E7D32; font-size: .85rem; }
 .mov { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--borde); }
 .mov:last-child { border-bottom: 0; }
@@ -35,8 +36,9 @@ html, body { overscroll-behavior-y: contain; }
 .mov.anulado .t, .mov.anulado .v { text-decoration: line-through; opacity: .55; }
 .mov .x { flex: none; min-width: 40px; min-height: 36px; border: 2px solid var(--borde); background: var(--papel); border-radius: 10px; cursor: pointer; font-size: .9rem; }
 .resumen-p { background: var(--fondo); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: .92rem; }
-.resumen-p div { display: flex; justify-content: space-between; gap: 8px; }
-.resumen-p .queda { font-weight: 800; font-size: 1.05rem; color: #C62828; }
+.resumen-p div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.resumen-p b { font-size: 1.08rem; }
+.resumen-p .queda { font-weight: 800; font-size: 1.3rem; color: #C62828; }
 .resumen-p .queda.ok { color: #2E7D32; }
 .tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
 .tipo button { min-height: 48px; border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 12px; font: 800 .95rem inherit; cursor: pointer; }
@@ -48,6 +50,9 @@ html, body { overscroll-behavior-y: contain; }
 .modal-cab h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
 .confirmar { background: #FFF3E0; border: 2px solid #FFB74D; border-radius: 12px; padding: 10px; margin: 8px 0; }
 .oculto { display: none !important; }
+/* v2: en esta página el aviso sale ARRIBA (sobre la parte oscurecida), así nunca tapa los montos de la ficha */
+.vao-toast { top: 10px; bottom: auto; transform: translateX(-50%) translateY(-160px); z-index: 60; }
+.vao-toast.visible { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -196,12 +201,15 @@ function pedirAnular(p, id) {
   };
 }
 function mandarResumen(p) {
+  // v2: cada renglón dice qué es («Pago (nota)» con signo menos) y el cierre aclara qué es cada total; el saldo va en *negrita* de WhatsApp.
   const pend = p.movimientos.filter(m => !m.anulado);
-  const lineas = pend.map(m => '• ' + fechaCorta(m.fecha) + ' ' + (m.tipo === 'PAGO' ? 'Pagaste ' : '') + (m.tipo === 'PAGO' && /^pago$/i.test(m.concepto) ? '' : m.concepto + ' ') + plata(m.monto, m.moneda)).join('\n');
+  const lineas = pend.map(m => '• ' + fechaCorta(m.fecha) + ' ' + (m.tipo === 'PAGO'
+    ? 'Pago' + (/^pago$/i.test(m.concepto) ? '' : ' (' + m.concepto + ')') + ' −' + plata(m.monto, m.moneda)
+    : m.concepto + ' ' + plata(m.monto, m.moneda))).join('\n');
   const deb = debePositivo(p), nom = p.nombre.split(' ')[0];
   const txt = '¡Hola ' + nom + '! Te paso el detalle de lo que tenemos anotado:\n' + lineas +
-    '\n\nTotal: ' + plataVarias(p.debe) + (Object.keys(p.pago).length ? '\nPagaste: ' + plataVarias(p.pago) : '') +
-    '\nTe queda: ' + (p.alDia ? '$0 ✅ ¡estamos al día!' : plataVarias(deb)) + (L.comercio ? '\n\n' + L.comercio : '');
+    '\n\nMe debías: ' + plataVarias(p.debe) + (Object.keys(p.pago).length ? '\nMe pagaste: ' + plataVarias(p.pago) : '') +
+    '\n' + (p.alDia ? '*Te queda: $0* ✅ ¡estamos al día!' : '*Te queda: ' + plataVarias(deb) + '*') + (L.comercio ? '\n\n' + L.comercio : '');
   VAO.whatsapp(txt, p.telefono || '');
 }
 
@@ -282,7 +290,7 @@ VAO.iniciar({ modulo: 'extra_prestamos', titulo: 'Lo que me deben', icono: '🤝
 </script>
 <!-- REGLA DE ORO · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'medeben', nombre: 'Lo que me deben', version: '1', ocupado: function () { return !!(ED && ED.tipo === 'anotar' && ED.dirty); } };
+window.VAO_PAGINA = { id: 'medeben', nombre: 'Lo que me deben', version: '2', ocupado: function () { return !!(ED && ED.tipo === 'anotar' && ED.dirty); } };
 </script>
 <script src="vao-version.js"></script>
 </body>

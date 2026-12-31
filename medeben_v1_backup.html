@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D47A1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vao-comun.css">
+<title>[STAGING] Lo que me deben · VAO POS</title>
+<style>
+/* medeben.html v1 (servidor v050.2) — 🤝 Lo que me deben (mismo permiso que «Lo que debo»: extra_prestamos). CON SESIÓN (PIN del POS).
+   La libreta de lo que te deben personas: plata prestada o cosas que no son mercadería (no son ventas ni fiados: no toca caja ni stock).
+   Cada renglón es «me debe» o «me pagó»; los saldos los calcula el servidor; un error se anula (queda tachado), nunca se borra. */
+html, body { overscroll-behavior-y: contain; }
+.ayuda { color: var(--suave); font-size: .86rem; margin: 0 0 8px; }
+.total { text-align: center; padding: 6px 0 2px; }
+.total small { display: block; color: var(--suave); font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.total b { display: block; font-size: 1.8rem; color: #C62828; line-height: 1.2; }
+.total b.cero { color: #2E7D32; font-size: 1.2rem; }
+.buscar { width: 100%; box-sizing: border-box; min-height: 44px; border: 2px solid var(--borde); border-radius: 12px; padding: 8px 12px; font: inherit; background: var(--papel); color: var(--texto); margin-bottom: 8px; }
+.per { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--borde); padding: 12px 2px; font: inherit; color: var(--texto); cursor: pointer; }
+.per:last-child { border-bottom: 0; }
+.per .n { font-weight: 800; overflow-wrap: anywhere; }
+.per .s { color: var(--suave); font-size: .8rem; margin-top: 2px; }
+.per .m { flex: none; font-weight: 800; color: #C62828; text-align: right; white-space: nowrap; }
+.per .m.ok { color: #2E7D32; font-size: .85rem; }
+.mov { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--borde); }
+.mov:last-child { border-bottom: 0; }
+.mov .t { overflow-wrap: anywhere; }
+.mov .t small { display: block; color: var(--suave); font-size: .76rem; }
+.mov .v { flex: none; font-weight: 800; white-space: nowrap; }
+.mov .v.debe { color: #C62828; } .mov .v.pago { color: #2E7D32; }
+.mov.anulado .t, .mov.anulado .v { text-decoration: line-through; opacity: .55; }
+.mov .x { flex: none; min-width: 40px; min-height: 36px; border: 2px solid var(--borde); background: var(--papel); border-radius: 10px; cursor: pointer; font-size: .9rem; }
+.resumen-p { background: var(--fondo); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: .92rem; }
+.resumen-p div { display: flex; justify-content: space-between; gap: 8px; }
+.resumen-p .queda { font-weight: 800; font-size: 1.05rem; color: #C62828; }
+.resumen-p .queda.ok { color: #2E7D32; }
+.tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 4px; }
+.tipo button { min-height: 48px; border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 12px; font: 800 .95rem inherit; cursor: pointer; }
+.tipo button.on.DEBE { background: #C62828; border-color: #C62828; color: #fff; }
+.tipo button.on.PAGO { background: #2E7D32; border-color: #2E7D32; color: #fff; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+@media (max-width: 480px) { .dos { grid-template-columns: 1fr; } }
+.modal-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.modal-cab h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.confirmar { background: #FFF3E0; border: 2px solid #FFB74D; border-radius: 12px; padding: 10px; margin: 8px 0; }
+.oculto { display: none !important; }
+</style>
+</head>
+<body>
+<header id="vaoCabecera"></header>
+<div id="vaoBloqueo" class="oculto"></div>
+<main class="vao oculto" id="vaoContenido">
+  <div id="vaoAviso" class="oculto"></div>
+
+  <section class="vao-tarjeta">
+    <div class="total" id="total"></div>
+    <p class="ayuda" style="text-align:center;margin-top:6px">Plata prestada o cosas que te deben. No son ventas ni fiados: no tocan la caja ni el stock.</p>
+    <div class="vao-fila" style="justify-content:center">
+      <button class="vao-btn primario vao-escribe" id="btnAnotar" type="button">＋ Anotar</button>
+      <button class="vao-btn" id="btnRef" type="button" aria-label="Actualizar">🔄 Actualizar</button>
+    </div>
+  </section>
+
+  <section class="vao-tarjeta">
+    <input class="buscar" id="buscar" type="search" placeholder="🔍 Buscar persona" autocomplete="off" aria-label="Buscar persona">
+    <div id="msgLista" class="oculto"></div>
+    <div id="lista"></div>
+  </section>
+</main>
+<div class="staging-badge">STAGING</div>
+<script src="vao-comun.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let L = null, ED = null, VER_AL_DIA = false;
+const CLAVE_BORR = () => 'vao_md_borrador_' + VAO.prefijo;
+
+// ── formato ──
+function plata(n, mon) {
+  const v = Number(n) || 0, loc = L && L.monedas && L.monedas[0] ? L.monedas[0].codigo : '';
+  const txt = Math.abs(v).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+  const pre = mon === 'USD' ? 'US$' : (mon && mon !== loc ? mon + ' $' : '$');
+  return (v < 0 ? '-' : '') + pre + txt;
+}
+function plataVarias(obj) { const k = Object.keys(obj || {}).filter(m => Number(obj[m]) !== 0); return k.length ? k.map(m => plata(obj[m], m)).join(' + ') : '$0'; }
+function fechaCorta(f) { const p = /^(\d{4})-(\d\d)-(\d\d)$/.exec(f || ''); return p ? p[3] + '/' + p[2] : f; }
+function clave(n) { return VAO.sinTildes(String(n || '').trim().replace(/\s+/g, ' ')); }
+function debePositivo(p) { const o = {}; Object.keys(p.saldo || {}).forEach(m => { if (p.saldo[m] > 0) o[m] = p.saldo[m]; }); return o; }
+
+// ── carga ──
+async function cargar() {
+  VAO.msg('msgLista', '');
+  try {
+    const r = await VAO.api('medebenEstado', {});
+    if (!r || !r.success) { VAO.msg('msgLista', (r && r.error) || 'No se pudo cargar la libreta.', 'error'); return false; }
+    aplicar(r); return true;
+  } catch (e) { VAO.msg('msgLista', VAO.sinConexion, 'error'); return false; }
+}
+function aplicar(r) {
+  L = r;
+  const t = debePositivo({ saldo: r.total || {} });
+  $('total').innerHTML = Object.keys(t).length ? '<small>Te deben</small><b>' + VAO.esc(plataVarias(t)) + '</b>' : '<small>Te deben</small><b class="cero">✅ Nadie te debe nada</b>';
+  pintar();
+  if (ED && ED.tipo === 'ficha') abrirFicha(ED.nombre, true);
+}
+function pintar() {
+  if (!L) return;
+  const q = VAO.sinTildes($('buscar').value.trim());
+  const todos = (L.personas || []).filter(p => !q || VAO.sinTildes(p.nombre).indexOf(q) !== -1);
+  const deben = todos.filter(p => !p.alDia), alDia = todos.filter(p => p.alDia);
+  const fila = p => {
+    const ult = p.movimientos.filter(m => !m.anulado).slice(-1)[0];
+    return '<button type="button" class="per" data-p="' + VAO.esc(p.nombre) + '"><span><span class="n">' + VAO.esc(p.nombre) + '</span>' +
+      '<span class="s" style="display:block">' + (ult ? 'Último: ' + fechaCorta(ult.fecha) + ' · ' + VAO.esc(ult.concepto) : '') + '</span></span>' +
+      (p.alDia ? '<span class="m ok">✅ Al día</span>' : '<span class="m">' + VAO.esc(plataVarias(debePositivo(p))) + '</span>') + '</button>';
+  };
+  let h = '';
+  if (!(L.personas || []).length) h = VAO.vacio('🤝', 'Todavía no anotaste nada. Tocá «＋ Anotar» para la primera persona.');
+  else if (!todos.length) h = VAO.vacio('🔍', 'No hay nadie con ese nombre.');
+  else {
+    h += deben.map(fila).join('');
+    if (alDia.length) {
+      if (VER_AL_DIA || q) h += '<p class="ayuda" style="margin-top:10px">Al día:</p>' + alDia.map(fila).join('');
+      else h += '<p class="ayuda" style="margin-top:10px"><a href="#" id="verAlDia">Ver ' + alDia.length + ' al día</a></p>';
+    }
+  }
+  $('lista').innerHTML = h;
+  const v = $('verAlDia'); if (v) v.onclick = e => { e.preventDefault(); VER_AL_DIA = true; pintar(); };
+  $('lista').querySelectorAll('[data-p]').forEach(b => b.onclick = () => abrirFicha(b.dataset.p));
+}
+function persona(nombre) { const k = clave(nombre); return (L.personas || []).find(p => clave(p.nombre) === k) || null; }
+
+// ── ventanita ──
+function modal(html, etiqueta) {
+  cerrarModal();
+  const m = document.createElement('div'); m.className = 'vao-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', etiqueta || '');
+  m.innerHTML = '<div>' + html + '</div>'; document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) intentarCerrar(); });
+  m.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => intentarCerrar());
+  history.pushState({ md: 'modal' }, '');
+  return m;
+}
+function cerrarModal() { const m = document.querySelector('.vao-modal'); if (m) m.remove(); }
+function intentarCerrar() {
+  if (ED && ED.tipo === 'anotar' && ED.dirty && !window.confirm('Tenés algo sin guardar. ¿Salir igual? (queda guardado en este celular)')) return false;
+  cerrarModal(); ED = null; return true;
+}
+
+// ── ficha de una persona ──
+function abrirFicha(nombre, refrescar) {
+  const p = persona(nombre); if (!p) { cerrarModal(); ED = null; return; }
+  const deb = debePositivo(p);
+  const movs = p.movimientos.slice().reverse().map(m =>
+    '<div class="mov' + (m.anulado ? ' anulado' : '') + '"><div class="t">' + (m.tipo === 'PAGO' ? '✅ ' : '') + VAO.esc(m.concepto) +
+    '<small>' + fechaCorta(m.fecha) + (m.anulado ? ' · ' + VAO.esc(m.nota || 'Anulado') : '') + '</small></div>' +
+    '<div class="v ' + (m.tipo === 'PAGO' ? 'pago' : 'debe') + '">' + (m.tipo === 'PAGO' ? '−' : '') + VAO.esc(plata(m.monto, m.moneda)) + '</div>' +
+    (m.anulado ? '' : '<button type="button" class="x vao-escribe" data-anular="' + VAO.esc(m.id) + '" aria-label="Anular este renglón" title="Anular (queda tachado)">✖</button>') + '</div>').join('');
+  const html = '<div class="modal-cab"><h2>🤝 ' + VAO.esc(p.nombre) + '</h2><button class="vao-btn chico" type="button" data-cerrar aria-label="Cerrar">✕</button></div>' +
+    (p.telefono ? '<p class="ayuda">📱 ' + VAO.esc(p.telefono) + '</p>' : '') +
+    '<div class="resumen-p"><div><span>Te debía</span><b>' + VAO.esc(plataVarias(p.debe)) + '</b></div><div><span>Te pagó</span><b>' + VAO.esc(plataVarias(p.pago)) + '</b></div>' +
+    '<div><span>Te queda debiendo</span><span class="queda' + (p.alDia ? ' ok' : '') + '">' + (p.alDia ? '✅ Al día' : VAO.esc(plataVarias(deb))) + '</span></div></div>' +
+    '<div id="fMsg" class="oculto"></div><div id="fConf"></div>' +
+    '<div class="vao-fila vao-escribe" style="margin:8px 0">' +
+    '<button class="vao-btn" type="button" id="fDebe" style="border-color:#C62828;color:#C62828">＋ Me debe</button>' +
+    (p.alDia ? '' : '<button class="vao-btn primario" type="button" id="fPago">✅ Me pagó</button>') + '</div>' +
+    '<div class="vao-fila" style="margin-bottom:8px"><button class="vao-btn" type="button" id="fWa">📲 Mandar resumen por WhatsApp</button></div>' +
+    '<h3 style="margin:10px 0 2px;font-size:.95rem">Movimientos</h3>' + (movs || VAO.vacio('📝', 'Sin movimientos.'));
+  const m = refrescar && document.querySelector('.vao-modal') ? (document.querySelector('.vao-modal').firstChild.innerHTML = html, document.querySelector('.vao-modal')) : modal(html, 'Lo que te debe ' + p.nombre);
+  if (refrescar) m.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => intentarCerrar());
+  ED = { tipo: 'ficha', nombre: p.nombre };
+  if (VAO.soloLectura) m.querySelectorAll('.vao-escribe').forEach(x => x.classList.add('oculto'));
+  $('fDebe').onclick = () => abrirAnotar(p.nombre, 'DEBE');
+  const fp = $('fPago'); if (fp) fp.onclick = () => abrirAnotar(p.nombre, 'PAGO');
+  $('fWa').onclick = () => mandarResumen(p);
+  m.querySelectorAll('[data-anular]').forEach(b => b.onclick = () => pedirAnular(p, b.dataset.anular));
+}
+function pedirAnular(p, id) {
+  const mv = p.movimientos.find(x => x.id === id); if (!mv) return;
+  VAO.msg('fMsg', '');
+  $('fConf').innerHTML = '<div class="confirmar"><b>¿Anular «' + VAO.esc(mv.concepto) + '» ' + VAO.esc(plata(mv.monto, mv.moneda)) + '?</b>' +
+    '<p class="ayuda" style="margin:4px 0">Queda tachado en la libreta (no se borra). Podés escribir por qué:</p>' +
+    '<input id="fNota" maxlength="120" placeholder="Ej.: lo anoté dos veces" style="width:100%;box-sizing:border-box;min-height:42px;border:2px solid var(--borde);border-radius:10px;padding:6px 10px;font:inherit">' +
+    '<div class="vao-fila" style="margin-top:8px"><button class="vao-btn peligro" type="button" id="fSi">✖ Sí, anular</button><button class="vao-btn" type="button" id="fNo">Volver</button></div></div>';
+  $('fNo').onclick = () => { $('fConf').innerHTML = ''; };
+  $('fSi').onclick = async () => {
+    const b = $('fSi'); b.disabled = true; b.textContent = '⏳ Anulando…';
+    try {
+      const r = await VAO.api('medebenGuardar', { accion: 'anular', id: id, actualizado: mv.actualizado, nota: $('fNota').value.trim() });
+      if (r && r.success) { VAO.toast('✅ ' + (r.mensaje || 'Anulado.'), 'ok'); aplicar(r); }
+      else { $('fConf').innerHTML = ''; VAO.msg('fMsg', (r && r.error) || 'No se pudo anular.', 'error'); if (r && r.cambioOtroEquipo) cargar(); }
+    } catch (e) { $('fConf').innerHTML = ''; VAO.msg('fMsg', VAO.sinConexion, 'error'); }
+  };
+}
+function mandarResumen(p) {
+  const pend = p.movimientos.filter(m => !m.anulado);
+  const lineas = pend.map(m => '• ' + fechaCorta(m.fecha) + ' ' + (m.tipo === 'PAGO' ? 'Pagaste ' : '') + (m.tipo === 'PAGO' && /^pago$/i.test(m.concepto) ? '' : m.concepto + ' ') + plata(m.monto, m.moneda)).join('\n');
+  const deb = debePositivo(p), nom = p.nombre.split(' ')[0];
+  const txt = '¡Hola ' + nom + '! Te paso el detalle de lo que tenemos anotado:\n' + lineas +
+    '\n\nTotal: ' + plataVarias(p.debe) + (Object.keys(p.pago).length ? '\nPagaste: ' + plataVarias(p.pago) : '') +
+    '\nTe queda: ' + (p.alDia ? '$0 ✅ ¡estamos al día!' : plataVarias(deb)) + (L.comercio ? '\n\n' + L.comercio : '');
+  VAO.whatsapp(txt, p.telefono || '');
+}
+
+// ── anotar (persona nueva o una que ya está) ──
+function abrirAnotar(nombre, tipo) {
+  let borr = null; try { borr = JSON.parse(localStorage.getItem(CLAVE_BORR()) || 'null'); } catch (e) {}
+  if (borr && nombre && clave(borr.persona) !== clave(nombre)) borr = null;
+  const v = borr || { persona: nombre || '', tipo: tipo || 'DEBE', concepto: '', monto: '', moneda: '', telefono: '', fecha: '' };
+  if (!borr && tipo) v.tipo = tipo;
+  const p = v.persona ? persona(v.persona) : null;
+  const mons = L.monedas || [], monSel = v.moneda || (mons[0] && mons[0].codigo) || '';
+  const html = '<div class="modal-cab"><h2>' + (nombre ? '🤝 ' + VAO.esc(nombre) : '＋ Anotar') + '</h2><button class="vao-btn chico" type="button" data-cerrar aria-label="Cerrar">✕</button></div>' +
+    '<div id="aMsg" class="oculto"></div>' +
+    (nombre ? '<input type="hidden" id="aPersona" value="' + VAO.esc(nombre) + '">' :
+      '<div class="vao-campo"><label for="aPersona">¿Quién?</label><input id="aPersona" list="aPersonas" maxlength="60" autocomplete="off" value="' + VAO.esc(v.persona) + '" placeholder="Nombre de la persona">' +
+      '<datalist id="aPersonas">' + (L.personas || []).map(x => '<option value="' + VAO.esc(x.nombre) + '">').join('') + '</datalist></div>') +
+    '<div class="tipo" role="group" aria-label="Qué anotás"><button type="button" data-tipo="DEBE" class="DEBE">＋ Me debe</button><button type="button" data-tipo="PAGO" class="PAGO">✅ Me pagó</button></div>' +
+    '<div class="vao-campo" id="aConceptoCaja"><label for="aConcepto" id="aConceptoLbl">¿Qué te debe?</label><input id="aConcepto" maxlength="80" value="' + VAO.esc(v.concepto) + '" placeholder="Ej.: bencina, préstamo, tornillos"></div>' +
+    '<div class="dos"><div class="vao-campo"><label for="aMonto">¿Cuánto?</label><input id="aMonto" inputmode="decimal" autocomplete="off" value="' + VAO.esc(v.monto) + '" placeholder="0"></div>' +
+    (mons.length > 1 ? '<div class="vao-campo"><label for="aMoneda">Moneda</label><select id="aMoneda">' + mons.map(m => '<option value="' + m.codigo + '"' + (m.codigo === monSel ? ' selected' : '') + '>' + VAO.esc(m.nombre) + '</option>').join('') + '</select></div>'
+      : '<input type="hidden" id="aMoneda" value="' + VAO.esc(monSel) + '">') + '</div>' +
+    '<div class="dos"><div class="vao-campo"><label for="aFecha">Fecha</label><input id="aFecha" type="date" max="' + VAO.esc(L.hoy) + '" value="' + VAO.esc(v.fecha || L.hoy) + '"></div>' +
+    '<div class="vao-campo"><label for="aTel">WhatsApp <small style="color:var(--suave)">(opcional)</small></label><input id="aTel" inputmode="tel" maxlength="25" value="' + VAO.esc(v.telefono || (p && p.telefono) || '') + '" placeholder="' + VAO.esc(VAO.telEjemplo()) + '"></div></div>' +
+    '<p class="ayuda" id="aAyuda"></p>' +
+    '<div class="vao-fila" style="margin-top:6px"><button class="vao-btn primario" type="button" id="aGuardar">💾 Guardar</button><button class="vao-btn" type="button" data-cerrar>Volver</button></div>';
+  const m = modal(html, 'Anotar');
+  ED = { tipo: 'anotar', dirty: !!borr, volverA: nombre || '', envioId: VAO.opId('MD') };
+  if (borr) VAO.msg('aMsg', 'Recuperé lo que estabas anotando y no guardaste.', 'info');
+  const ponerTipo = t => {
+    ED.t = t; m.querySelectorAll('[data-tipo]').forEach(b => { b.classList.toggle('on', b.dataset.tipo === t); b.setAttribute('aria-pressed', b.dataset.tipo === t); });
+    $('aConceptoLbl').textContent = t === 'PAGO' ? 'Nota (opcional)' : '¿Qué te debe?';
+    $('aConcepto').placeholder = t === 'PAGO' ? 'Ej.: en efectivo, transferencia' : 'Ej.: bencina, préstamo, tornillos';
+    const pp = persona($('aPersona').value);
+    $('aAyuda').textContent = t === 'PAGO' && pp && !pp.alDia ? 'Te debe ' + plataVarias(debePositivo(pp)) + '.' : '';
+  };
+  m.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { ponerTipo(b.dataset.tipo); marcar(); });
+  const marcar = () => { ED.dirty = true; VAO.msg('aMsg', ''); try { localStorage.setItem(CLAVE_BORR(), JSON.stringify(leerAnotar())); } catch (e) {} };
+  m.querySelectorAll('input,select').forEach(i => { i.addEventListener('input', marcar); i.addEventListener('change', marcar); });
+  const ip = $('aPersona'); if (ip && ip.type !== 'hidden') ip.addEventListener('change', () => { const pp = persona(ip.value); if (pp && pp.telefono && !$('aTel').value) $('aTel').value = pp.telefono; ponerTipo(ED.t); });
+  ponerTipo(v.tipo || 'DEBE');
+  $('aGuardar').onclick = guardarAnotar;
+  setTimeout(() => { const f = nombre ? (v.tipo === 'PAGO' ? $('aMonto') : $('aConcepto')) : $('aPersona'); if (f) f.focus(); }, 50);
+}
+function leerAnotar() {
+  return { persona: ($('aPersona').value || '').trim(), tipo: ED.t, concepto: ($('aConcepto').value || '').trim(), monto: ($('aMonto').value || '').trim(),
+           moneda: $('aMoneda').value, fecha: $('aFecha').value, telefono: ($('aTel').value || '').trim() };
+}
+async function guardarAnotar() {
+  const v = leerAnotar();
+  if (v.persona.length < 2) { VAO.msg('aMsg', 'Escribí el nombre de la persona.', 'error'); return; }
+  if (v.tipo === 'DEBE' && !v.concepto) { VAO.msg('aMsg', 'Escribí qué te debe (por ejemplo «bencina»).', 'error'); $('aConcepto').focus(); return; }
+  if (!(VAO.num(v.monto) > 0)) { VAO.msg('aMsg', 'Escribí cuánto (mayor que cero).', 'error'); $('aMonto').focus(); return; }
+  const b = $('aGuardar'); b.disabled = true; b.textContent = '⏳ Guardando…';
+  try {
+    const r = await VAO.api('medebenGuardar', { accion: 'anotar', persona: v.persona, tipo: v.tipo, concepto: v.concepto, monto: VAO.num(v.monto), moneda: v.moneda, fecha: v.fecha, telefono: v.telefono, envioId: ED.envioId });
+    if (r && r.success) {
+      try { localStorage.removeItem(CLAVE_BORR()); } catch (e) {}
+      VAO.toast('✅ ' + (r.mensaje || 'Anotado.') + ' ' + v.persona + ': ' + plata(VAO.num(v.monto), v.moneda), 'ok');
+      L = r; ED = null; cerrarModal(); aplicar(r); abrirFicha(v.persona);
+    } else { VAO.msg('aMsg', (r && r.error) || 'No se pudo guardar.', 'error'); b.disabled = false; b.textContent = '💾 Guardar'; }
+  } catch (e) { VAO.msg('aMsg', VAO.sinConexion, 'error'); b.disabled = false; b.textContent = '💾 Guardar'; }
+}
+
+// ── botones de la pantalla ──
+$('btnAnotar').onclick = () => abrirAnotar('', 'DEBE');
+$('btnRef').onclick = async () => { $('btnRef').disabled = true; if (await cargar()) VAO.toast('🔄 Libreta actualizada', 'ok'); $('btnRef').disabled = false; };
+$('buscar').addEventListener('input', pintar);
+
+// ── no salir sin confirmación (atrás del celular) ──
+history.pushState({ md: 1 }, '');
+window.addEventListener('popstate', () => {
+  if (document.querySelector('.vao-modal')) { if (!intentarCerrar()) history.pushState({ md: 'modal' }, ''); return; }
+  if (window.confirm('¿Volver al POS?')) location.href = VAO.urlPos(); else history.pushState({ md: 1 }, '');
+});
+window.addEventListener('beforeunload', e => { if (ED && ED.tipo === 'anotar' && ED.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+VAO.iniciar({ modulo: 'extra_prestamos', titulo: 'Lo que me deben', icono: '🤝', grupo: 'P3' }).then(ok => { if (ok) cargar(); });
+</script>
+<!-- REGLA DE ORO · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
+<script>
+window.VAO_PAGINA = { id: 'medeben', nombre: 'Lo que me deben', version: '1', ocupado: function () { return !!(ED && ED.tipo === 'anotar' && ED.dirty); } };
+</script>
+<script src="vao-version.js"></script>
+</body>
+</html>
