@@ -180,6 +180,7 @@ function abrirFicha(nombre, refrescar) {
 }
 function pedirAnular(p, id) {
   const mv = p.movimientos.find(x => x.id === id); if (!mv) return;
+  VAO.msg('fMsg', '');
   $('fConf').innerHTML = '<div class="confirmar"><b>¿Anular «' + VAO.esc(mv.concepto) + '» ' + VAO.esc(plata(mv.monto, mv.moneda)) + '?</b>' +
     '<p class="ayuda" style="margin:4px 0">Queda tachado en la libreta (no se borra). Podés escribir por qué:</p>' +
     '<input id="fNota" maxlength="120" placeholder="Ej.: lo anoté dos veces" style="width:100%;box-sizing:border-box;min-height:42px;border:2px solid var(--borde);border-radius:10px;padding:6px 10px;font:inherit">' +
