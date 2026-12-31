@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mail Club · Tus datos para recibir las cartas</title>
+<meta name="description" content="Dejá tus datos para recibir las cartas del Mail Club.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --tinta:#3B2A36; --suave:#7A6371; --papel:#FFF9F3; --sobre:#F6E7DA; --rosa:#C2557A; --rosa-osc:#9E3D60; --linea:#E8D6C8; --verde:#2E7D32; --rojo:#C62828; }
+* { box-sizing:border-box; }
+html, body { margin:0; overscroll-behavior-y:contain; }
+body { font-family:'Nunito',system-ui,sans-serif; color:var(--tinta); background:var(--sobre);
+  background-image:radial-gradient(circle at 15% 10%, #fbe9ef 0, transparent 40%), radial-gradient(circle at 90% 90%, #f3e3d3 0, transparent 45%); min-height:100vh; }
+.carta { max-width:560px; margin:28px auto 40px; background:var(--papel); border-radius:18px; box-shadow:0 10px 30px rgba(59,42,54,.12); overflow:hidden; }
+.sello { height:10px; background:repeating-linear-gradient(135deg, var(--rosa) 0 14px, #fff 14px 22px, #4A7BA6 22px 36px, #fff 36px 44px); }
+.cab { padding:26px 26px 6px; text-align:center; }
+.cab .ico { font-size:2.4rem; }
+h1 { font-family:'Fraunces',serif; font-weight:700; font-size:1.7rem; margin:6px 0 6px; }
+.cab p { margin:0 auto; color:var(--suave); max-width:420px; line-height:1.45; }
+form { padding:14px 26px 26px; }
+fieldset { border:none; margin:0 0 14px; padding:0; }
+legend { font-family:'Fraunces',serif; font-weight:500; font-size:1.05rem; margin:14px 0 8px; color:var(--rosa-osc); }
+label { display:block; font-weight:700; font-size:.92rem; margin:10px 0 4px; }
+label small { font-weight:600; color:var(--suave); }
+input, textarea { width:100%; font:inherit; font-size:1rem; padding:11px 12px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; color:var(--tinta); }
+input:focus, textarea:focus { outline:none; border-color:var(--rosa); box-shadow:0 0 0 3px rgba(194,85,122,.15); }
+textarea { min-height:80px; resize:vertical; }
+.ayuda { font-size:.8rem; color:var(--suave); margin-top:4px; }
+.dos { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+@media (max-width:480px) { .dos { grid-template-columns:1fr; } .carta { margin:0; border-radius:0; min-height:100vh; } }
+.opciones { display:grid; gap:8px; }
+.op { display:flex; gap:10px; align-items:flex-start; padding:11px 12px; border:1.5px solid var(--linea); border-radius:12px; background:#fff; cursor:pointer; font-weight:600; margin:0; }
+.op input { width:auto; margin-top:3px; accent-color:var(--rosa); }
+.op small { display:block; font-weight:400; color:var(--suave); }
+.op:has(input:checked) { border-color:var(--rosa); background:#FDF1F5; }
+.trampa { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+button.enviar { width:100%; margin-top:18px; padding:14px; border:none; border-radius:14px; background:var(--rosa); color:#fff; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; }
+button.enviar:hover { background:var(--rosa-osc); }
+button.enviar:disabled { opacity:.6; cursor:wait; }
+.msg { display:none; margin-top:14px; padding:12px 14px; border-radius:12px; font-weight:700; text-align:center; }
+.msg.ok { display:block; background:#E8F5E9; color:var(--verde); }
+.msg.error { display:block; background:#FFEBEE; color:var(--rojo); }
+.listo { display:none; padding:34px 26px 40px; text-align:center; }
+.listo .ico { font-size:3rem; }
+.listo h2 { font-family:'Fraunces',serif; color:var(--verde); margin:8px 0; }
+.listo p { color:var(--suave); line-height:1.5; }
+.listo button { margin-top:10px; padding:11px 18px; border:1.5px solid var(--rosa); border-radius:12px; background:#fff; color:var(--rosa-osc); font:inherit; font-weight:700; cursor:pointer; }
+.pie { text-align:center; font-size:.72rem; color:var(--suave); padding:0 0 18px; }
+.oblig { color:var(--rosa); }
+</style>
+</head>
+<body>
+<div class="carta">
+  <div class="sello"></div>
+  <div class="cab">
+    <div class="ico">💌</div>
+    <h1>Mail Club</h1>
+    <p>¡Qué alegría tenerte! Dejame tus datos para que la carta llegue a tus manos (y para saber cómo llamarte).</p>
+  </div>
+
+  <form id="form" novalidate autocomplete="on">
+    <fieldset>
+      <legend>Sobre vos</legend>
+      <label for="comoLlamar">¿Cómo querés que te llame? <span class="oblig">*</span></label>
+      <input id="comoLlamar" name="comoLlamar" maxlength="40" required placeholder="Ej.: Caro">
+      <label for="nombre">Nombre y apellido <span class="oblig">*</span></label>
+      <input id="nombre" name="nombre" maxlength="80" required autocomplete="name">
+    </fieldset>
+
+    <fieldset>
+      <legend>¿Cómo recibís las cartas? <span class="oblig">*</span></legend>
+      <div class="opciones">
+        <label class="op"><input type="radio" name="modalidad" value="Suscripción MP"><span>Me suscribí por Mercado Pago<small>Se cobra solo cada mes.</small></span></label>
+        <label class="op"><input type="radio" name="modalidad" value="Transferencia mensual"><span>Pago por transferencia cada mes</span></label>
+        <label class="op"><input type="radio" name="modalidad" value="Una sola carta"><span>Quiero una sola carta<small>Y después decido si sigo.</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Para contactarte</legend>
+      <label for="emailMP">Email con el que pagaste en Mercado Pago</label>
+      <input id="emailMP" name="emailMP" type="email" maxlength="100" inputmode="email" autocomplete="email">
+      <div class="ayuda">Así encuentro tu pago aunque uses otro email para todo lo demás.</div>
+      <label for="emailContacto">Email donde preferís que te escriba <small>(si es otro)</small></label>
+      <input id="emailContacto" name="emailContacto" type="email" maxlength="100" inputmode="email">
+      <div class="dos">
+        <div><label for="instagram">Instagram</label><input id="instagram" name="instagram" maxlength="40" placeholder="@tuusuario"></div>
+        <div><label for="whatsapp">WhatsApp</label><input id="whatsapp" name="whatsapp" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="Con código de área"></div>
+      </div>
+      <div class="ayuda">Dejá al menos un email o tu WhatsApp.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>¿A dónde te mando la carta?</legend>
+      <label for="direccion">Dirección <small>(calle, número, piso o depto.)</small></label>
+      <input id="direccion" name="direccion" maxlength="150" autocomplete="street-address">
+      <div class="dos">
+        <div><label for="ciudad">Ciudad y código postal</label><input id="ciudad" name="ciudad" maxlength="80" placeholder="Ej.: Bariloche 8400"></div>
+        <div><label for="provincia">Provincia / país</label><input id="provincia" name="provincia" maxlength="60" placeholder="Ej.: Río Negro, Argentina"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>¿Algo más?</legend>
+      <label for="mensaje">Contame lo que quieras <small>(opcional)</small></label>
+      <textarea id="mensaje" name="mensaje" maxlength="500" placeholder="Ej.: es un regalo para mi mamá, ¡que sea sorpresa!"></textarea>
+    </fieldset>
+
+    <div class="trampa" aria-hidden="true"><label for="sitio">No completar</label><input id="sitio" name="sitio" tabindex="-1" autocomplete="off"></div>
+
+    <button class="enviar" id="btnEnviar" type="submit">💌 Enviar mis datos</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+
+  <div class="listo" id="listo">
+    <div class="ico">✅</div>
+    <h2>¡Listo, ya tengo tus datos!</h2>
+    <p id="listoTxt">Gracias. Pronto te llega tu carta 💌</p>
+    <button type="button" id="btnOtra">Cargar otra persona</button>
+  </div>
+  <div class="pie" id="pie"></div>
+</div>
+
+<script>
+// ===== Mail Club · mailclub.html =====
+const APP_VERSION = 1;
+const API_URL = 'https://script.google.com/macros/s/AKfycbyx-5gCFc6rQd-uO0iAyD88xwxEdojFl4HdKf6-y0xnAfd7tWy_AakserqvPu1Ko_2j/exec';   // /exec del proyecto «Mail Club Nali»
+const CLAVE_BORRADOR = 'mailclub_borrador_v1';
+const CAMPOS = ['comoLlamar', 'nombre', 'emailMP', 'emailContacto', 'instagram', 'whatsapp', 'direccion', 'ciudad', 'provincia', 'mensaje'];
+
+const $ = id => document.getElementById(id);
+const form = $('form'), msg = $('msg'), btn = $('btnEnviar');
+$('pie').textContent = 'Mail Club · versión ' + APP_VERSION;
+
+// Aviso de versión nueva (Regla de Oro)
+try {
+  const vieja = Number(localStorage.getItem('mailclub_version') || 0);
+  if (vieja && vieja < APP_VERSION) mostrar('✨ Se actualizó a la versión ' + APP_VERSION, 'ok');
+  localStorage.setItem('mailclub_version', String(APP_VERSION));
+} catch (e) {}
+
+function mostrar(t, tipo) { msg.textContent = t; msg.className = 'msg ' + tipo; }
+function limpiarMsg() { msg.className = 'msg'; msg.textContent = ''; }
+function leer() {
+  const d = {}; CAMPOS.forEach(k => { d[k] = ($(k).value || '').trim(); });
+  const m = form.querySelector('input[name="modalidad"]:checked'); d.modalidad = m ? m.value : '';
+  return d;
+}
+function hayAlgo() { const d = leer(); return CAMPOS.some(k => d[k]) || !!d.modalidad; }
+
+// Autoguardado mientras se escribe (si se cierra sin querer, no se pierde nada)
+function guardarBorrador() { try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(leer())); } catch (e) {} }
+function cargarBorrador() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || 'null'); if (!d) return;
+    CAMPOS.forEach(k => { if (d[k]) $(k).value = d[k]; });
+    if (d.modalidad) { const r = form.querySelector('input[name="modalidad"][value="' + CSS.escape(d.modalidad) + '"]'); if (r) r.checked = true; }
+  } catch (e) {}
+}
+function borrarBorrador() { try { localStorage.removeItem(CLAVE_BORRADOR); } catch (e) {} }
+form.addEventListener('input', () => { limpiarMsg(); guardarBorrador(); });
+form.addEventListener('change', guardarBorrador);
+cargarBorrador();
+
+// No salir sin querer con datos a medio cargar
+let enviando = false;
+window.addEventListener('beforeunload', e => { if (!enviando && hayAlgo() && $('listo').style.display !== 'block') { e.preventDefault(); e.returnValue = ''; } });
+
+function idEnvio() {
+  try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+let envioActual = null;
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = leer();
+  if (!d.comoLlamar || !d.nombre) { mostrar('Completá cómo querés que te llame y tu nombre y apellido.', 'error'); return; }
+  if (!d.modalidad) { mostrar('Elegí cómo recibís las cartas.', 'error'); return; }
+  if (!d.emailMP && !d.emailContacto && !d.whatsapp) { mostrar('Dejá al menos un email o tu WhatsApp para poder contactarte.', 'error'); return; }
+  const malMail = m => m && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+  if (malMail(d.emailMP) || malMail(d.emailContacto)) { mostrar('Revisá el email: parece que tiene un error.', 'error'); return; }
+  if (API_URL.indexOf('https://') !== 0) { mostrar('El formulario todavía no está conectado. Avisale a Nali.', 'error'); return; }
+  envioActual = envioActual || idEnvio();   // el mismo id si reintenta: no se guarda dos veces
+  d.envioId = envioActual; d.sitio = $('sitio').value;
+  btn.disabled = true; btn.textContent = '⏳ Enviando…'; limpiarMsg();
+  try {
+    const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+    const j = await r.json();
+    if (j && j.success) {
+      enviando = true; borrarBorrador(); envioActual = null;
+      $('listoTxt').textContent = 'Gracias, ' + d.comoLlamar + '. Pronto te llega tu carta 💌';
+      form.style.display = 'none'; $('listo').style.display = 'block'; window.scrollTo(0, 0);
+    } else { mostrar((j && j.error) || 'No se pudo guardar. Probá de nuevo.', 'error'); }
+  } catch (err) { mostrar('📡 No hay conexión o el sistema no respondió. Tus datos siguen acá: probá de nuevo.', 'error'); }
+  btn.disabled = false; btn.textContent = '💌 Enviar mis datos';
+});
+
+// Nali carga a varias personas seguidas
+$('btnOtra').addEventListener('click', () => {
+  form.reset(); borrarBorrador(); enviando = false;
+  $('listo').style.display = 'none'; form.style.display = 'block'; limpiarMsg(); $('comoLlamar').focus();
+});
+</script>
+</body>
+</html>
