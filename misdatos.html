@@ -50,6 +50,9 @@
 .cat-enlace { border: 2px solid var(--borde); border-radius: 10px; overflow: hidden; background: var(--papel); }   /* v2.7: la dirección arriba (chica) y el nombre abajo a lo ancho */
 .cat-enlace span { display: block; padding: 6px 10px 0; color: var(--suave); font-size: .78rem; overflow-wrap: anywhere; }
 .cat-enlace input { display: block; width: 100%; box-sizing: border-box; border: 0; font: inherit; font-size: 1.05rem; font-weight: 700; color: var(--texto); background: transparent; padding: 4px 10px 10px; min-height: 44px; }
+.cat-sug { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 2px; font-size: .82rem; color: var(--suave); }   /* v2.9 */
+.cat-sug button { border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; min-height: 36px; }
+.cat-sug button:hover, .cat-sug button:focus { border-color: #1565C0; outline: none; }
 .cat-sw { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-weight: 700; min-height: 44px; cursor: pointer; }
 .cat-sw input { width: 22px; height: 22px; accent-color: #2E7D32; }
 .cat-acc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -191,6 +194,7 @@ async function catalogo() {
   c.innerHTML = '<p style="margin:0 0 10px;color:var(--suave);font-size:.86rem">Tus clientes ven solo los productos con stock (nunca cuántos hay), con fotos y precios, y te mandan el pedido por WhatsApp.</p>' +
     (r.whatsappOk ? '' : '<p class="cat-mal">⚠️ Tu teléfono (arriba, en «Datos del comercio») no es un WhatsApp completo: los pedidos no te van a llegar.' + (r.pais === 'CL' ? ' En Chile: +56 9 1234 5678.' : '') + '</p>') +
     '<div class="vao-campo"><label for="catNombre">Nombre de tu enlace</label><div class="cat-enlace"><span>' + VAO.esc(location.host) + '/c/</span><input id="catNombre" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + VAO.esc(r.nombre || r.sugerido || '') + '" placeholder="mi-comercio"' + (VAO.soloLectura ? ' disabled' : '') + '></div></div>' +
+    ((!r.nombre || !r.activo) && !VAO.soloLectura && Array.isArray(r.sugerencias) && r.sugerencias.length ? '<div class="cat-sug">Sugerencias libres: ' + r.sugerencias.map(x => '<button type="button" data-sug="' + VAO.esc(x) + '">' + VAO.esc(x) + '</button>').join('') + '<span>o escribí el tuyo.</span></div>' : '') +   // v2.9
     '<label class="cat-sw"><input type="checkbox" id="catActivo"' + (r.nombre ? (r.activo ? ' checked' : '') : ' checked') + (VAO.soloLectura ? ' disabled' : '') + '> Catálogo publicado (cualquiera con el enlace lo puede ver)</label>' +
     '<div id="msgCat" class="oculto"></div>' +
     '<button class="vao-btn primario vao-escribe" id="btnCatGuardar" type="button">💾 Guardar mi catálogo</button>' +
@@ -199,6 +203,7 @@ async function catalogo() {
       '<button class="vao-btn" type="button" id="btnCatCompartir">📣 Compartir por WhatsApp</button>' +
       '<button class="vao-btn" type="button" id="btnCatCopiar">📋 Copiar enlace</button></div>' : '');
   const inp = $('catNombre'); if (inp) inp.oninput = () => { const p = inp.selectionStart; inp.value = inp.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').slice(0, 40); try { inp.setSelectionRange(p, p); } catch (e) {} };
+  c.querySelectorAll('[data-sug]').forEach(b => b.onclick = () => { const i2 = $('catNombre'); if (i2) { i2.value = b.dataset.sug; i2.focus(); } });   // v2.9
   const bg = $('btnCatGuardar'); if (bg) bg.onclick = guardarCatalogo;
   const bc = $('btnCatCompartir'); if (bc) bc.onclick = () => VAO.whatsapp(textoCompartir(), '');
   const bk = $('btnCatCopiar'); if (bk) bk.onclick = async () => { try { await navigator.clipboard.writeText(urlCatalogo(CATE.nombre)); VAO.msg('msgCat', '✅ Enlace copiado. Pegalo donde quieras.', 'ok'); } catch (e) { VAO.msg('msgCat', 'No se pudo copiar. Mantené apretado el enlace de arriba para copiarlo.', 'info'); } };
@@ -446,7 +451,7 @@ VAO.iniciar({ modulo: null, titulo: 'Mis datos', icono: '🏪', grupo: 'P1' }).t
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.8' };   // 2.8: entrando desde 🛍️ Mi catálogo, esa tarjeta va primera y carga primero · 2.7: en el celular, la dirección del enlace arriba y el nombre abajo a lo ancho (antes quedaba cortado) · 2.6 (servidor v049.3): 🛍️ Mi catálogo (nombre del enlace, publicado sí/no, ver, compartir y copiar; aviso si el WhatsApp no está completo) · 2.5 (servidor v047.1): 🔒 Cambiar mi PIN · 2.4   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
+window.VAO_PAGINA = { id: 'misdatos', nombre: 'Mis datos', version: '2.9' };   // 2.9: sugerencias libres de nombre del catálogo (Code.gs v049.8).  2.8: entrando desde 🛍️ Mi catálogo, esa tarjeta va primera y carga primero · 2.7: en el celular, la dirección del enlace arriba y el nombre abajo a lo ancho (antes quedaba cortado) · 2.6 (servidor v049.3): 🛍️ Mi catálogo (nombre del enlace, publicado sí/no, ver, compartir y copiar; aviso si el WhatsApp no está completo) · 2.5 (servidor v047.1): 🔒 Cambiar mi PIN · 2.4   // 2.4 (servidor v046.8): P1 también oculta botones; «En el cobro» (funciones de la pantalla de cobro); guardar no borra lo de otro plan
 </script>
 <script src="vao-version.js"></script>
 </body>
