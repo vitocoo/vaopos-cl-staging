@@ -67,8 +67,8 @@ html, body { overscroll-behavior-y: contain; }
   <!-- ===== Vista 1: el resumen ===== -->
   <div id="vResumen">
     <section class="vao-tarjeta oculto" id="vacio">
-      <p style="margin:0 0 8px;font-weight:800;font-size:1.05rem">Ordená tus cuentas en 2 minutos</p>
-      <p class="ayuda">Anotá lo que te llega de tus trabajos y lo que gastás por mes. Se anota una sola vez; después cambiás solo lo que cambie.</p>
+      <p style="margin:0 0 8px;font-weight:800;font-size:1.05rem" id="vacT"></p>
+      <p class="ayuda" id="vacP"></p>
       <div class="vao-fila vao-escribe" style="margin-top:12px"><button class="vao-btn primario" type="button" id="btnEmpezar">✏️ Anotar sueldos y gastos</button></div>
     </section>
 
@@ -89,18 +89,18 @@ html, body { overscroll-behavior-y: contain; }
   <!-- ===== Vista 2: sueldos y gastos ===== -->
   <div id="vEditar" class="oculto">
     <section class="vao-tarjeta">
-      <h2 style="margin:0 0 4px;font-size:1.05rem">💼 Lo que ganás por mes</h2>
+      <h2 style="margin:0 0 4px;font-size:1.05rem" id="hTrab">💼 Lo que ganás por mes</h2>
       <p class="ayuda" id="ayTrab"></p>
       <div id="lTrab"></div>
       <button class="mas vao-escribe" type="button" id="masTrab">+ Otro trabajo</button>
       <div class="tot"><span>Te llega</span><span id="totTrab"></span></div>
     </section>
     <section class="vao-tarjeta">
-      <h2 style="margin:0 0 4px;font-size:1.05rem">🧾 Lo que gastás por mes</h2>
+      <h2 style="margin:0 0 4px;font-size:1.05rem" id="hGasto">🧾 Lo que gastás por mes</h2>
       <div id="lGasto"></div>
       <div id="lAuto"></div>
       <button class="mas vao-escribe" type="button" id="masGasto">+ Otro gasto</button>
-      <div class="tot"><span>Gastás</span><span id="totGasto"></span></div>
+      <div class="tot"><span id="lblGasto">Gastás</span><span id="totGasto"></span></div>
     </section>
     <div class="vao-fila" style="justify-content:center;margin:12px 0"><button class="vao-btn primario" type="button" id="btnVolver">✅ Listo, ver mis cuentas</button></div>
   </div>
@@ -127,6 +127,12 @@ const T = {
   vende: () => CL() ? 'Vende más en tu emprendimiento' : 'Vendé más en tu emprendimiento',
   juntar: () => CL() ? 'También puedes juntar un poco de cada uno.' : 'También podés juntar un poco de cada uno.',
   solo: () => CL() ? '🔒 Solo tú ves esta página (con tu PIN). La ganancia del emprendimiento es aproximada.' : '🔒 Solo vos ves esta página (con tu PIN). La ganancia del emprendimiento es aproximada.',
+  hTrab: () => CL() ? '💼 Lo que ganas por mes' : '💼 Lo que ganás por mes',
+  hGasto: () => CL() ? '🧾 Lo que gastas por mes' : '🧾 Lo que gastás por mes',
+  anota: () => CL() ? 'Anota lo que te llega a la cuenta (el líquido).' : 'Anotá lo que te llega a la cuenta (el líquido).',
+  vacT: () => CL() ? 'Ordena tus cuentas en 2 minutos' : 'Ordená tus cuentas en 2 minutos',
+  vacP: () => CL() ? 'Anota lo que te llega de tus trabajos y lo que gastas por mes. Se anota una sola vez; después cambias solo lo que cambie.' : 'Anotá lo que te llega de tus trabajos y lo que gastás por mes. Se anota una sola vez; después cambiás solo lo que cambie.',
+  crece: () => CL() ? 'Cuando vendas en VAO POS, aquí verás cómo crece.' : 'Cuando vendas en VAO POS, acá vas a ver cómo crece.',
   sobra: () => CL() ? '¡Bien! Te sobra plata. Puedes ahorrarla o meterla en tu emprendimiento para que crezca.' : '¡Bien! Te sobra plata. Podés ahorrarla o meterla en tu emprendimiento para que crezca.'
 };
 
@@ -157,7 +163,8 @@ function cuentas() {
 }
 
 function pintar() {
-  $('solo').textContent = T.solo();
+  $('solo').textContent = T.solo(); $('vacT').textContent = T.vacT(); $('vacP').textContent = T.vacP();
+  $('hTrab').textContent = T.hTrab(); $('hGasto').textContent = T.hGasto(); $('lblGasto').textContent = T.gastas();
   const hay = L.renglones.length > 0 || (L.cuotas.total || 0) > 0;
   $('vacio').classList.toggle('oculto', hay);
   $('lleno').classList.toggle('oculto', !hay);
@@ -210,7 +217,7 @@ function pintarResumen() {
     '<div style="display:flex;align-items:baseline;gap:8px"><span class="meta-n">' + pct + ' %</span><span class="ayuda" style="font-size:.9rem">de tus gastos ya los paga tu emprendimiento</span></div>' +
     '<div class="bar g" style="height:14px;border-radius:7px"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
     '<div class="meses">' + hist + '</div>' +
-    '<p class="ayuda" style="margin-top:8px;color:#2E7D32;font-weight:700">' + (c.hayEmp ? (pct >= 100 ? '¡Ya podrías vivir de esto! 🎉' : 'Cada venta cuenta.') : 'Cuando vendas en VAO POS, acá vas a ver cómo crece.') + '</p>' +
+    '<p class="ayuda" style="margin-top:8px;color:#2E7D32;font-weight:700">' + (c.hayEmp ? (pct >= 100 ? '¡Ya podrías vivir de esto! 🎉' : 'Cada venta cuenta.') : T.crece()) + '</p>' +
     '<p class="ayuda" style="font-size:.74rem">* mes en curso. Meta: 100 %.</p>';
 }
 
@@ -218,7 +225,7 @@ function pintarEditar() {
   const tr = L.renglones.filter(r => r.tipo === 'TRABAJO'), ga = L.renglones.filter(r => r.tipo === 'GASTO');
   const fila = r => '<button type="button" class="reng" data-id="' + VAO.esc(r.id) + '"><span>' + VAO.esc(r.nombre) +
     (r.tipo === 'TRABAJO' && r.bruto > 0 ? '<small>bruto ' + plata(r.bruto) + '</small>' : '') + '</span><b>' + plata(r.monto) + ' ›</b></button>';
-  $('ayTrab').textContent = 'Anotá lo que te llega a la cuenta (el líquido). ' + T.descuentos() + ' El bruto es opcional.';
+  $('ayTrab').textContent = T.anota() + ' ' + T.descuentos() + ' El bruto es opcional.';
   $('lTrab').innerHTML = tr.length ? tr.map(fila).join('') : VAO.vacio('💼', 'Todavía no anotaste ningún trabajo.');
   $('lGasto').innerHTML = ga.length ? ga.map(fila).join('') : VAO.vacio('🧾', 'Todavía no anotaste gastos.');
   $('lAuto').innerHTML = (L.cuotas.lista || []).map(q => '<div class="auto"><span>🏦 Cuota ' + VAO.esc(q.acreedor) + ' <small>(de «Lo que debo», automático)</small></span><b>' + plata(q.cuota) + '</b></div>').join('');
