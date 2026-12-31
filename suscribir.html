@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="/">
+<meta name="theme-color" content="#1E88E5">
+<meta name="description" content="Dejá tus datos para sumarte como suscriptor.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="stylesheet" href="vao-comun.css">
+<title>[STAGING] Suscribite · VAO POS</title>
+<style>
+/* suscribir.html v1 (31/12/2026) — 💌 Formulario PÚBLICO de suscriptores (complemento extra_suscriptores, sin PIN).
+   Un solo archivo para todos los comercios: el enlace es /s/código (lo arma vercel.json; también ?s=código).
+   Nombre, logo, color, título, mensaje y opciones salen de la planilla del comercio (CONFIG_XX), nunca de este archivo.
+   Guarda con suscribirPublico; nunca muestra datos de otros suscriptores. */
+:root { --sus: #1E88E5; }
+html, body { overscroll-behavior-y: contain; }
+.cab { background: var(--sus); color: #fff; padding: 22px 16px 26px; text-align: center; }
+.logo { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.5rem; overflow: hidden; }
+.logo img { width: 100%; height: 100%; object-fit: cover; }
+.cab small { display: block; opacity: .92; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; }
+.cab h1 { margin: 4px 0 6px; font-size: 1.45rem; line-height: 1.2; overflow-wrap: anywhere; }
+.cab p { margin: 0 auto; max-width: 460px; opacity: .95; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line; }
+.caja { max-width: 560px; margin: -14px auto 24px; background: var(--papel); border-radius: 16px; box-shadow: var(--sombra); padding: 8px 18px 20px; position: relative; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 800; font-size: 1rem; margin: 16px 0 6px; color: var(--texto); }
+label { display: block; font-weight: 700; font-size: .88rem; margin: 10px 0 4px; }
+label small { font-weight: 500; color: var(--suave); }
+.oblig { color: var(--sus); }
+input, textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--texto); background: var(--papel); border: 2px solid var(--borde); border-radius: 12px; padding: 10px 12px; min-height: 46px; }
+input:focus, textarea:focus { outline: none; border-color: var(--sus); }
+textarea { min-height: 80px; resize: vertical; }
+.ayuda { font-size: .78rem; color: var(--suave); margin-top: 4px; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 480px) { .dos { grid-template-columns: 1fr; } }
+.opciones { display: grid; gap: 8px; }
+.op { display: flex; gap: 10px; align-items: center; padding: 11px 12px; border: 2px solid var(--borde); border-radius: 12px; cursor: pointer; font-weight: 700; margin: 0; min-height: 46px; }
+.op input { width: auto; min-height: 0; margin: 0; accent-color: var(--sus); }
+.op:has(input:checked) { border-color: var(--sus); }
+.trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.enviar { width: 100%; margin-top: 18px; min-height: 54px; border: 0; border-radius: 14px; background: var(--sus); color: #fff; font: 800 1.05rem inherit; cursor: pointer; }
+.enviar:disabled { opacity: .6; cursor: wait; }
+.msg { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-weight: 700; text-align: center; }
+.msg.ok { display: block; background: #E8F5E9; color: #2E7D32; }
+.msg.error { display: block; background: #FFEBEE; color: #C62828; }
+.estado { text-align: center; padding: 26px 8px 18px; }
+.estado .ico { font-size: 3rem; }
+.estado h2 { margin: 8px 0; }
+.estado.ok h2 { color: #2E7D32; }
+.estado p { color: var(--suave); line-height: 1.5; }
+.btn-sec { margin-top: 10px; border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 14px; min-height: 46px; padding: 0 18px; font: 700 .95rem inherit; cursor: pointer; }
+.esq { height: 46px; border-radius: 12px; margin: 14px 0; background: linear-gradient(90deg, var(--fondo), var(--borde), var(--fondo)); background-size: 200% 100%; animation: esq 1.2s infinite linear; }
+@keyframes esq { to { background-position: -200% 0; } }
+.pie { text-align: center; font-size: .74rem; color: var(--suave); padding: 0 12px 22px; }
+.pie a { color: var(--suave); }
+.oculto { display: none !important; }
+</style>
+</head>
+<body>
+<header class="cab" id="cab">
+  <div class="logo" id="logo">💌</div>
+  <small id="nomComercio">&nbsp;</small>
+  <h1 id="titulo">Suscribite</h1>
+  <p id="mensaje">Cargando…</p>
+</header>
+
+<main class="caja">
+  <div id="cargando"><div class="esq"></div><div class="esq"></div><div class="esq"></div></div>
+
+  <div class="estado oculto" id="noDisp">
+    <div class="ico">🔒</div>
+    <h2>Este formulario no está disponible</h2>
+    <p>Puede que el enlace esté incompleto o que el comercio lo haya pausado. Pedile el enlace de nuevo.</p>
+    <button class="btn-sec" type="button" id="btnReintentar">🔄 Probar de nuevo</button>
+  </div>
+
+  <form id="form" class="oculto" novalidate autocomplete="on">
+    <fieldset>
+      <legend>Sobre vos</legend>
+      <label for="comoLeDigo">¿Cómo querés que te llamen?</label>
+      <input id="comoLeDigo" maxlength="40" placeholder="Ej.: Caro">
+      <label for="nombre">Nombre y apellido <span class="oblig">*</span></label>
+      <input id="nombre" maxlength="80" required autocomplete="name">
+    </fieldset>
+
+    <fieldset>
+      <legend>¿Cómo querés recibirlo? <span class="oblig">*</span></legend>
+      <div class="opciones" id="opciones"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Para contactarte</legend>
+      <label for="email">Email</label>
+      <input id="email" type="email" maxlength="100" inputmode="email" autocomplete="email">
+      <div class="dos">
+        <div><label for="whatsapp">WhatsApp</label><input id="whatsapp" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="Con código de área"></div>
+        <div><label for="instagram">Instagram <small>(opcional)</small></label><input id="instagram" maxlength="40" placeholder="@tuusuario"></div>
+      </div>
+      <div class="ayuda">Dejá al menos un email o tu WhatsApp.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dirección <small style="font-weight:500;color:var(--suave)">(si hay que enviarte algo)</small></legend>
+      <label for="direccion">Calle, número, piso o depto.</label>
+      <input id="direccion" maxlength="120" autocomplete="street-address">
+      <div class="dos">
+        <div><label for="ciudad">Ciudad y código postal</label><input id="ciudad" maxlength="80"></div>
+        <div><label for="provincia">Provincia / país</label><input id="provincia" maxlength="80"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>¿Algo más?</legend>
+      <label for="mensajeTxt">Mensaje <small>(opcional)</small></label>
+      <textarea id="mensajeTxt" maxlength="500" placeholder="Ej.: es un regalo, ¡que sea sorpresa!"></textarea>
+    </fieldset>
+
+    <div class="trampa" aria-hidden="true"><label for="sitio">No completar</label><input id="sitio" tabindex="-1" autocomplete="off"></div>
+
+    <button class="enviar" id="btnEnviar" type="submit">Enviar mis datos</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+
+  <div class="estado ok oculto" id="listo">
+    <div class="ico">✅</div>
+    <h2>¡Listo, ya tenemos tus datos!</h2>
+    <p id="listoTxt">Gracias.</p>
+    <button class="btn-sec" type="button" id="btnOtra">Cargar otra persona</button>
+  </div>
+</main>
+<div class="pie" id="pie">Formulario hecho con <a href="planes.html" target="_blank" rel="noopener">VAO POS</a> · Tus datos los ve solo el comercio.</div>
+<div class="staging-badge">STAGING</div>
+<script>
+'use strict';
+const API_URL = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';   // STAGING CL
+const $ = id => document.getElementById(id);
+const CODIGO = (function () {   // /s/código (lo arma vercel.json) o ?s=código
+  const m = location.pathname.match(/\/s\/([^\/?#]+)/); let c = m ? decodeURIComponent(m[1]) : (new URLSearchParams(location.search).get('s') || '');
+  c = String(c).trim().toLowerCase(); return /^[a-z0-9]{10}$/.test(c) ? c : '';
+})();
+const CLAVE_BORRADOR = 'vao_susc_borrador_' + CODIGO;
+const CAMPOS = ['comoLeDigo', 'nombre', 'email', 'whatsapp', 'instagram', 'direccion', 'ciudad', 'provincia', 'mensajeTxt'];
+let FORM = null, envioActual = null, enviando = false, listo = false;
+
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function mostrar(t, tipo) { const m = $('msg'); m.textContent = t; m.className = 'msg ' + tipo; }
+function limpiarMsg() { const m = $('msg'); m.className = 'msg'; m.textContent = ''; }
+async function api(action, data) {
+  const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, data: data || {} }) });
+  return r.json();
+}
+function idEnvio() {
+  try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+
+// ── datos del formulario y borrador (si se cierra sin querer, no se pierde nada) ──
+function leer() {
+  const d = {}; CAMPOS.forEach(k => { d[k] = ($(k).value || '').trim(); });
+  const m = document.querySelector('input[name="modalidad"]:checked'); d.modalidad = m ? m.value : '';
+  return d;
+}
+function hayAlgo() { const d = leer(); return CAMPOS.some(k => d[k]) || !!d.modalidad; }
+function guardarBorrador() { try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ t: Date.now(), d: leer() })); } catch (e) {} }
+function cargarBorrador() {
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || 'null'); if (!g || !g.d || Date.now() - g.t > 7 * 864e5) return;
+    CAMPOS.forEach(k => { if (g.d[k]) $(k).value = g.d[k]; });
+    if (g.d.modalidad) document.querySelectorAll('input[name="modalidad"]').forEach(r => { if (r.value === g.d.modalidad) r.checked = true; });
+  } catch (e) {}
+}
+function borrarBorrador() { try { localStorage.removeItem(CLAVE_BORRADOR); } catch (e) {} }
+
+// ── pantalla con los datos del comercio (todo sale de su planilla) ──
+function pintar(f) {
+  FORM = f;
+  const color = /^#[0-9a-fA-F]{6}$/.test(f.comercio.color || '') ? f.comercio.color : '#1E88E5';
+  document.documentElement.style.setProperty('--sus', color);
+  const tm = document.querySelector('meta[name="theme-color"]'); if (tm) tm.setAttribute('content', color);
+  const nom = f.comercio.nombre || '';
+  $('nomComercio').textContent = nom || ' ';
+  $('titulo').textContent = f.titulo || 'Suscribite';
+  $('mensaje').textContent = f.mensaje || 'Dejá tus datos para sumarte. Te vamos a contactar para contarte cómo sigue.';
+  $('logo').innerHTML = f.comercio.logo ? '<img src="' + esc(f.comercio.logo) + '" alt="">' : esc((nom || '💌').trim().charAt(0).toUpperCase() || '💌');
+  document.title = '[STAGING] ' + (f.titulo || 'Suscribite') + (nom ? ' · ' + nom : '');
+  $('opciones').innerHTML = (f.modalidades || []).map((m, i) =>
+    '<label class="op"><input type="radio" name="modalidad" value="' + esc(m) + '"' + ((f.modalidades.length === 1 && !i) ? ' checked' : '') + '><span>' + esc(m) + '</span></label>').join('');
+  $('cargando').classList.add('oculto'); $('noDisp').classList.add('oculto'); $('form').classList.remove('oculto');
+  cargarBorrador();
+}
+function noDisponible() {
+  $('cargando').classList.add('oculto'); $('form').classList.add('oculto'); $('noDisp').classList.remove('oculto');
+  $('titulo').textContent = 'Suscribite'; $('mensaje').textContent = ' ';
+}
+async function cargar() {
+  $('cargando').classList.remove('oculto'); $('noDisp').classList.add('oculto');
+  if (!CODIGO) { noDisponible(); return; }
+  try { const f = await api('suscFormulario', { codigo: CODIGO }); if (f && f.success) pintar(f); else noDisponible(); }
+  catch (e) { noDisponible(); }
+}
+
+// ── envío ──
+$('form').addEventListener('input', () => { limpiarMsg(); guardarBorrador(); });
+$('form').addEventListener('change', guardarBorrador);
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = leer();
+  if (!d.nombre || d.nombre.length < 2) { mostrar('Escribí tu nombre y apellido.', 'error'); $('nombre').focus(); return; }
+  if (!d.modalidad) { mostrar('Elegí cómo querés recibirlo.', 'error'); return; }
+  if (!d.email && !d.whatsapp) { mostrar('Dejá al menos un email o tu WhatsApp para poder contactarte.', 'error'); return; }
+  if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { mostrar('Revisá el email: parece que tiene un error.', 'error'); $('email').focus(); return; }
+  const dw = d.whatsapp.replace(/\D/g, ''); if (d.whatsapp && (dw.length < 6 || dw.length > 15)) { mostrar('Revisá el WhatsApp: tiene que tener entre 6 y 15 números.', 'error'); $('whatsapp').focus(); return; }
+  envioActual = envioActual || idEnvio();   // el mismo id si reintenta: no se guarda dos veces
+  const btn = $('btnEnviar'); btn.disabled = true; btn.textContent = '⏳ Enviando…'; limpiarMsg();
+  try {
+    const r = await api('suscribirPublico', { codigo: CODIGO, envioId: envioActual, sitio: $('sitio').value,
+      comoLeDigo: d.comoLeDigo, nombre: d.nombre, modalidad: d.modalidad, email: d.email, whatsapp: d.whatsapp, instagram: d.instagram,
+      direccion: d.direccion, ciudad: d.ciudad, provincia: d.provincia, mensaje: d.mensajeTxt });
+    if (r && r.success) {
+      listo = true; borrarBorrador(); envioActual = null;
+      $('listoTxt').textContent = 'Gracias, ' + (d.comoLeDigo || d.nombre.split(' ')[0]) + '. ' + (FORM && FORM.comercio.nombre ? FORM.comercio.nombre + ' te va a contactar pronto.' : 'Te vamos a contactar pronto.');
+      $('form').classList.add('oculto'); $('listo').classList.remove('oculto'); window.scrollTo(0, 0);
+    } else mostrar((r && r.error) || 'No se pudo guardar. Probá de nuevo.', 'error');
+  } catch (err) { mostrar('No hay conexión. Tus datos quedaron guardados en este celular: probá de nuevo en un momento.', 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Enviar mis datos'; }
+});
+$('btnOtra').addEventListener('click', () => {
+  listo = false; $('form').reset(); limpiarMsg(); borrarBorrador();
+  if (FORM && FORM.modalidades && FORM.modalidades.length === 1) { const r = document.querySelector('input[name="modalidad"]'); if (r) r.checked = true; }
+  $('listo').classList.add('oculto'); $('form').classList.remove('oculto'); window.scrollTo(0, 0);
+});
+$('btnReintentar').addEventListener('click', cargar);
+
+// ── no salir sin querer con datos a medio cargar ──
+history.pushState({ susc: 1 }, '');
+window.addEventListener('popstate', () => {
+  if (!listo && hayAlgo() && !window.confirm('Tus datos quedan guardados en este celular. ¿Salir del formulario sin enviarlos?')) { history.pushState({ susc: 1 }, ''); return; }
+  history.back();
+});
+window.addEventListener('beforeunload', e => { if (!enviando && !listo && FORM && hayAlgo()) { e.preventDefault(); e.returnValue = ''; } });
+
+cargar();
+window.VAO_PAGINA = { id: 'suscribir', nombre: 'Formulario de suscripción', version: '1' };
+</script>
+<script src="vao-version.js"></script>
+</body>
+</html>

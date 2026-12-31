@@ -1,5 +1,12 @@
 {
   "rewrites": [
-    { "source": "/c/:nombre", "destination": "/catalogo.html" }
+    {
+      "source": "/c/:nombre",
+      "destination": "/catalogo.html"
+    },
+    {
+      "source": "/s/:codigo",
+      "destination": "/suscribir.html"
+    }
   ]
 }
