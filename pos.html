@@ -535,6 +535,14 @@ body.vender-v4372 .chips-cat { padding-top:5px; padding-bottom:5px; }
 #avisoPrueba.gracia { background:#FFF3E0; color:#E65100; }
 #avisoPrueba.vencida { background:#FFEBEE; color:#C62828; }
 #avisoPrueba button { margin:6px 4px 0; border:none; border-radius:14px; padding:6px 10px; font-weight:800; background:#C62828; color:white; cursor:pointer; font-size:0.75rem; }
+/* V43.97: probá los 3 planes (solo en la prueba activa) */
+#avisoPrueba .vp-sel-v4397 { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+#avisoPrueba .vp-sel-v4397 button { margin:0; background:#fff; color:#0D47A1; border:2px solid #1565C0; padding:6px 12px; font-size:0.8rem; }
+#avisoPrueba .vp-sel-v4397 button.on { background:#1565C0; color:#fff; }
+#avisoPrueba .vp-linea-v4397 { font-weight:600; font-size:0.78rem; margin-top:5px; color:#0D47A1; }
+body.vista-p1-v4397 [data-planv4397="P2"], body.vista-p1-v4397 [data-planv4397="P3"], body.vista-p2-v4397 [data-planv4397="P3"] { display:none !important; }
+.vp-vacia-v4397 { display:none; padding:10px; color:#5F6B7A; font-size:0.85rem; font-weight:600; text-align:center; }
+body.vista-p1-v4397 .vp-vacia-v4397.si, body.vista-p2-v4397 .vp-vacia-v4397.si { display:block; }
 .bloqueado-prueba { opacity:0.45; pointer-events:none; }
 .aviso-borrador button { border:none; background:none; color:#C62828; font-weight:800; cursor:pointer; font-size:0.78rem; white-space:nowrap; }
 
@@ -1840,7 +1848,7 @@ if (!/^[A-Z0-9]{2,10}$/.test(PREFIJO)) {
 
 // ========== CONFIG ==========
 const API_URL  = 'https://script.google.com/macros/s/AKfycbx_JUJEZnu1r_zFkVZ7EL9kQj8l0G5brldf1Oo9tWrokUWDiyQUH91OpCx4rWmsv-G4/exec';
-const APP_VERSION_TXT = '43.96';   // V43.96 · (seguridad, 29/12) el PIN del ingreso viaja en el CUERPO del pedido (POST), nunca en la dirección web (el servidor ya lo aceptaba: doPost) · V43.95 · (pedido del dueño 29/12, Pedidos etapa B) marca «para hoy» sobre el botón 🗓️ Pedidos: circulito con pedidos de hoy + atrasados (naranja; rojo si hay atrasados), también en las cajas 🛒 Ventas y Pedidos del Inicio del celular; consulta liviana getPedidosHoy (Code.gs v049.7) después de que la pantalla está lista; si falla, no aparece nada · V43.94 · (pedido del dueño 29/12, regla de oro: todo sale de la planilla) el PAÍS del comercio sale de la fila «pais» de la planilla (CL/AR): decide WhatsApp, moneda local (CLP/ARS) y bandera; si el comercio no tiene «pais», sigue como antes (según la dirección de la página); la bandera se vuelve a dibujar cuando llegan los datos del comercio · V43.93 · (pedido del dueño 29/12) WhatsApp en Chile: todo número de 9 cifras que empiece con 2 a 9 (celular O FIJO, Subtel) recibe el 56 — antes un fijo «65 2389207» salía sin código de país · V43.92 · (pedido del dueño 29/12) con un pedido cargado el número grande del cobro es lo que se cobra («Venta $… − seña $… ya pagada» debajo); en «Revisá antes de confirmar» la seña dice «🗓️ Seña ya pagada»; el cobro manda quién atiende (el nombre guardado en el equipo desde Pedidos, o «POS»); «Caja de hoy» muestra los otros movimientos del día (señas, Entró plata, gastos) y el total en la caja con ellos (Code.gs v048.7).
+const APP_VERSION_TXT = '43.97';   // V43.97 · (pedido del dueño 31/12) PRUEBA: «probá los 3 planes» — en la prueba activa, el aviso trae [P1 Esencial] [P2 Gestión] [P3 PRO] (arranca en P3, se recuerda en este equipo); elegir P1 o P2 SOLO ESCONDE los botones de los planes de arriba para ver la diferencia (el servidor sigue permitiendo todo lo de la prueba). El plan de cada botón lo manda el servidor (prestaciones.apps[].grupo, desde PLANES_VAO); nombre y precio, de getPlanesPublicos. Comercios pagos: sin cambios · V43.96 · (seguridad, 29/12) el PIN del ingreso viaja en el CUERPO del pedido (POST), nunca en la dirección web (el servidor ya lo aceptaba: doPost) · V43.95 · (pedido del dueño 29/12, Pedidos etapa B) marca «para hoy» sobre el botón 🗓️ Pedidos: circulito con pedidos de hoy + atrasados (naranja; rojo si hay atrasados), también en las cajas 🛒 Ventas y Pedidos del Inicio del celular; consulta liviana getPedidosHoy (Code.gs v049.7) después de que la pantalla está lista; si falla, no aparece nada · V43.94 · (pedido del dueño 29/12, regla de oro: todo sale de la planilla) el PAÍS del comercio sale de la fila «pais» de la planilla (CL/AR): decide WhatsApp, moneda local (CLP/ARS) y bandera; si el comercio no tiene «pais», sigue como antes (según la dirección de la página); la bandera se vuelve a dibujar cuando llegan los datos del comercio · V43.93 · (pedido del dueño 29/12) WhatsApp en Chile: todo número de 9 cifras que empiece con 2 a 9 (celular O FIJO, Subtel) recibe el 56 — antes un fijo «65 2389207» salía sin código de país · V43.92 · (pedido del dueño 29/12) con un pedido cargado el número grande del cobro es lo que se cobra («Venta $… − seña $… ya pagada» debajo); en «Revisá antes de confirmar» la seña dice «🗓️ Seña ya pagada»; el cobro manda quién atiende (el nombre guardado en el equipo desde Pedidos, o «POS»); «Caja de hoy» muestra los otros movimientos del día (señas, Entró plata, gastos) y el total en la caja con ellos (Code.gs v048.7).
 // V43.91 (anterior):   // V43.91 · 🗓️ Entregar un pedido (Code.gs v048.6, pedido del dueño 28/12): en el cobro, debajo de «Cobrar deuda del cliente», o desde Pedidos con «🛒 Cobrar en el POS»; sus productos se suman a la venta con el precio del pedido, la seña que ya está en la caja cuenta como pagada («Seña −$…») y se cobra solo lo que falta; al cobrar, el pedido queda ENTREGADO. La venta común no cambia.
 // V43.90 (anterior):   // V43.90 · «Mi plan»: si el período de hoy es un 🎁 regalo de meses, dice «Regalo de VAO hasta el …» y el precio queda como «después $…/mes» (antes «Total mensual» parecía un cobro; pedido de Victor 28/12) ·   // V43.89 · botón Atrás del celular: en una rama (Ventas, Productos, Clientes, Plata) o en Vender vuelve al Inicio; el aviso «para salir, tocá Atrás otra vez» queda solo en el Inicio. El freno extra se crea en el mismo toque que abre la rama (la 43.88 lo creaba al tocar Atrás y Chrome lo ignoraba: salía sin aviso; pedido de Victor 28/12) ·   // V43.87 · Caja de hoy muestra los premios del juego entregados hoy (no es plata; pedido de Victor 25/12) ·   // V43.86 · 📣 Recomendar comparte el afiche vertical para celular con el menú de 4 botones (og-vao-pos-celular.jpg; aprobado por Victor 25/12) ·   // V43.85 · Flyers desde 📣 Promociones en el celular: el POS se da cuenta de que sale a otra página en el mismo toque (antes el Chrome del celular avisaba tarde y el «atrás» automático cancelaba la página; aviso de Victor 11/12) · V43.84 · desde una ventanita (📣 Promociones) Flyers y Juegos ya no se cancelan: al cerrar la ventanita, el «atrás» automático de la protección de salida cancelaba la página nueva y se volvía al menú; ahora, si el POS ya está saliendo hacia otra página, ese «atrás» no se hace (aviso de Victor 11/12) · V43.83 · «↺ Comenzar de nuevo» (antes «🗑 Limpiar») a la vista: en el cartel «Venta en curso» del Inicio, en la franja «🛒 En la venta» y dentro del carrito; carrito de la barra verde con productos y gris vacío (pedido de Victor 11/12) · V43.82 · Ajuste rápido: antes de guardar SIEMPRE pregunta «¿Guardar los cambios de este producto?» con el resumen (producto, stock, precio) y 🔴 Volver a revisar / 🟢 Confirmar y guardar; la tecla → (Enter) del teclado en «Precio de venta» hace lo mismo que el botón; un solo envío (pedido de Victor 11/12) · V43.81 · ventanas que suben desde abajo (Cargar mercadería, Ajuste rápido, Caja de hoy, Promociones, Fotos, Mis datos…) con el estilo de su rama: cabecera del color de la rama, misma letra que el Inicio, y en el celular abren MAXIMIZADAS (pantalla completa). La ventana de cobro no cambia (pedido de Victor 10/12) · V43.80 · lo que quedó a medio escribir en «Cargar mercadería» o «Ajuste rápido» ya NO se abre solo al volver al POS: aparece un aviso en el Inicio «📝 … sin terminar · Continuar» (pedido de Victor 10/12) · V43.79 · «✅ Confirmado · Nueva venta →» vuelve a elegir productos (pedido de Victor 10/12) · V43.78 · «Pagos registrados» con moneda extranjera: «Efectivo · CLP 5.000 = $7.500» (pedido de Victor 10/12) · V43.77 · la hoja del carrito ya no tapa «Siguiente →» (pedido de Victor 10/12) · V43.76 · Chile etapa A (solo pantalla, pedido de Victor 10/12): Chile se reconoce también en STAGING; moneda del comercio «CLP / pesos chilenos» en textos y vista previa; en Chile no aparece «Pesos chilenos» como moneda extranjera; WhatsApp con 56 9 para celulares chilenos; Mercado Pago en CLP. En Argentina no cambia nada. Servidor sin cambios.
 // V43.75 (anterior):   // V43.75: se quita el bloque verde «La venta es $… → CLP … · Cotización» de la ventana de cobro en moneda extranjera (pedido de Victor 10/12: repetía lo que ya muestra RECIBÍS); un poco más de aire entre billetes y RECIBÍS. Solo visual.
@@ -1893,6 +1901,10 @@ let COBRO_ACTUAL = { avanzado: false, cot: {} }; // V39: cobro avanzado (lo pren
 let MODO_CONSULTA = null; // V25: { motivo: 'VENCIDA' | 'SUSPENDIDA', mensaje } cuando el negocio está en solo lectura
 
 let PRESTACIONES_ACTUAL = null; // V40 (v043): módulos efectivos que manda el servidor (plan + complementos − suspendidos)
+// V43.97: probá los 3 planes (declarado arriba: el arranque rápido puede usarlo antes)
+var _VISTA_ACTIVA_V4397 = false, _PLANES_VISTA_V4397 = null;
+var _CODIGO_GRUPO_V4397 = { P1: 'BASICO', P2: 'PRO', P3: 'PLUS' };
+var _NOMBRE_GRUPO_V4397 = { P1: 'P1 Esencial', P2: 'P2 Gestión', P3: 'P3 PRO' };
 function generarToolbarSegunPacks(config) {
     if (PRESTACIONES_ACTUAL && PRESTACIONES_ACTUAL.modulos) config = Object.assign({}, config, PRESTACIONES_ACTUAL.modulos);
     const conGestion = PRESTACIONES_ACTUAL && PRESTACIONES_ACTUAL.modulos ? config.extra_fiados_gestion === true : false; // V41: sin servidor v043 la tarjeta P2 no lleva «Clientes» (Fiados ya está en P1)
@@ -1924,6 +1936,7 @@ function generarToolbarSegunPacks(config) {
     });
     const inv = document.getElementById('btnRevisarInv'); if (inv) inv.style.display = config.pack2_editor_stock === true ? '' : 'none'; // V40: revisión de inventario = P2
     _plegablesV432_();
+    try { _aplicarVistaPlanV4397_(); } catch (e) {}   // V43.97: si la prueba está activa, respeta el plan que eligió para mirar
 }
 
 // V43.54: TARJETAS POR TAREA desde la planilla (servidor v046.1: getConfig.prestaciones.tarjetas y apps[].tarjeta/orden/nombre/icono/grupo).
@@ -6773,15 +6786,72 @@ document.getElementById('modalAjuste').addEventListener('input', function (ev) {
     if (ev.target.id === 'ajustePrecioNuevo') { ajusteConfirmaciones = {}; ocultarConfirmAjuste(); ev.target.classList.remove('mal'); }
 });
 
+// ========== V43.97: PROBÁ LOS 3 PLANES (solo en la prueba activa) ==========
+// Es SOLO UNA VISTA: esconde los botones de los planes de arriba para que el comerciante vea cómo quedaría su POS.
+// No cambia ningún permiso (el servidor sigue decidiendo cada acción). El plan de cada botón viene del servidor
+// (prestaciones.apps[].grupo, calculado desde PLANES_VAO); nombre y precio de cada plan, de getPlanesPublicos.
+function _claveVistaV4397_() { return 'vao_vista_plan_' + (typeof PREFIJO !== 'undefined' ? PREFIJO : ''); }
+function _vistaPlanV4397_() { let v = ''; try { v = localStorage.getItem(_claveVistaV4397_()) || ''; } catch (e) {} return ['P1', 'P2', 'P3'].indexOf(v) !== -1 ? v : 'P3'; }
+function _selVistaHtmlV4397_() {
+    const v = _vistaPlanV4397_();
+    return '<div class="vp-sel-v4397" role="group" aria-label="Ver el POS con el plan">' + ['P1', 'P2', 'P3'].map(g =>
+        '<button type="button" class="' + (g === v ? 'on' : '') + '" data-g="' + g + '" onclick="elegirVistaPlanV4397(\'' + g + '\')">' + _escHTML(_NOMBRE_GRUPO_V4397[g]) + (g === v ? ' ✓' : '') + '</button>').join('') +
+        '</div><div class="vp-linea-v4397" id="vpLineaV4397"></div>';
+}
+function elegirVistaPlanV4397(g) {
+    if (['P1', 'P2', 'P3'].indexOf(g) === -1) return;
+    try { localStorage.setItem(_claveVistaV4397_(), g); } catch (e) {}
+    document.querySelectorAll('#avisoPrueba .vp-sel-v4397 button').forEach(b => { const on = b.dataset.g === g; b.classList.toggle('on', on); b.textContent = _NOMBRE_GRUPO_V4397[b.dataset.g] + (on ? ' ✓' : ''); });
+    _aplicarVistaPlanV4397_();
+    mostrarToast('👀 Ahora ves el POS como con ' + _NOMBRE_GRUPO_V4397[g], 'verde');
+}
+function _lineaVistaV4397_() {
+    const el = document.getElementById('vpLineaV4397'); if (!el) return;
+    const g = _vistaPlanV4397_(), p = (_PLANES_VISTA_V4397 || []).find(x => x.codigo === _CODIGO_GRUPO_V4397[g]);
+    const nom = (p && p.nombre) || _NOMBRE_GRUPO_V4397[g], pre = p && Number(p.precioRegular) > 0 ? ' ($' + Number(p.precioRegular).toLocaleString('es-AR') + ' por mes)' : '';
+    el.textContent = 'Estás viendo ' + nom + pre + (g === 'P3' ? ': todo lo que tiene VAO POS.' : ': así se vería tu POS con este plan. En la prueba igual podés usar todo.');
+}
+async function _cargarPlanesVistaV4397_() {
+    _lineaVistaV4397_();
+    if (_PLANES_VISTA_V4397) return;
+    try { const r = await _llamarAPI('getPlanesPublicos', {}); _PLANES_VISTA_V4397 = (r && r.planes) || []; } catch (e) { _PLANES_VISTA_V4397 = null; }
+    _lineaVistaV4397_();
+}
+function _aplicarVistaPlanV4397_() {
+    const b = document.body; if (!b) return;
+    b.classList.remove('vista-p1-v4397', 'vista-p2-v4397');
+    document.querySelectorAll('[data-planv4397]').forEach(x => x.removeAttribute('data-planv4397'));
+    const apps = _appsV43_();
+    if (!_VISTA_ACTIVA_V4397 || !apps) { _lineaVistaV4397_(); return; }
+    const porBoton = {}; Object.keys(BOTON_APP_V43_).forEach(k => { porBoton[BOTON_APP_V43_[k]] = k; });
+    apps.forEach(a => {
+        if (a.grupo !== 'P2' && a.grupo !== 'P3') return;   // sin dato de plan, P1 o complemento: siempre a la vista (no desaparece nada por error)
+        [porBoton[a.id], 'btnApp_' + a.id, 'hdrApp_' + a.id, 'ctaApp_' + a.id, 'menuApp_' + a.id].forEach(id => { const el = id && document.getElementById(id); if (el) el.setAttribute('data-planv4397', a.grupo); });
+    });
+    const g = _vistaPlanV4397_();
+    if (g !== 'P3') b.classList.add(g === 'P1' ? 'vista-p1-v4397' : 'vista-p2-v4397');
+    const ocultos = g === 'P1' ? ['P2', 'P3'] : g === 'P2' ? ['P3'] : [];
+    document.querySelectorAll('#planesPos > .tarjeta-plan').forEach(s => {   // una rama que queda sin botones dice por qué (no queda en blanco)
+        const bot = s.querySelector('.tp-botones'); if (!bot) return;
+        let v = bot.querySelector('.vp-vacia-v4397'); if (!v) { v = document.createElement('div'); v.className = 'vp-vacia-v4397'; bot.appendChild(v); }
+        const visibles = [...bot.querySelectorAll('.btn-tool')].filter(x => x.style.display !== 'none' && ocultos.indexOf(x.getAttribute('data-planv4397')) === -1);
+        v.classList.toggle('si', !visibles.length && ocultos.length > 0);
+        v.textContent = '🔒 Con ' + _NOMBRE_GRUPO_V4397[g] + ' esta parte no tiene herramientas. Tocá P3 PRO arriba para verlas.';
+    });
+    _lineaVistaV4397_();
+}
 // ========== V23: PLAN PRUEBA (7 días + 3 de gracia, controlado por el servidor) ==========
 function mostrarEstadoPrueba(ep) {
     const div = document.getElementById('avisoPrueba');
     ['btnIngreso', 'btnAjuste', 'btnAnularP2'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.remove('bloqueado-prueba'); });
     document.querySelector('.btn-cobrar').classList.remove('bloqueado-prueba');
+    _VISTA_ACTIVA_V4397 = false; _aplicarVistaPlanV4397_();   // V43.97: fuera de la prueba activa, se ve todo lo contratado (como siempre)
     if (!ep) { div.style.display = 'none'; return; }
     if (ep.estado === 'ACTIVA') {
         div.className = ''; div.style.display = 'block'; div.style.background = '#E3F2FD'; div.style.color = '#0D47A1';
-        div.innerHTML = _escHTML('🧪 Prueba gratuita: día ' + ep.dia + ' de 7 (hasta el ' + ep.venceTxt + ')') + ' <button onclick="abrirPagoPlan()" style="background:#1565C0;">💳 Elegir plan</button>'; // V29
+        div.innerHTML = _escHTML('🎁 Prueba gratis (día ' + ep.dia + ' de 7, hasta el ' + ep.venceTxt + '): probá los 3 planes y mirá las diferencias') + _selVistaHtmlV4397_() + ' <button onclick="abrirPagoPlan()" style="background:#1565C0;">💳 Elegir plan</button>'; // V29 · V43.97: + selector de planes
+        _VISTA_ACTIVA_V4397 = true; _aplicarVistaPlanV4397_(); _cargarPlanesVistaV4397_();
+        return;
     } else if (ep.estado === 'GRACIA') {
         div.className = 'gracia'; div.style.display = 'block'; div.style.background = ''; div.style.color = '';
         div.innerHTML = _escHTML('⏳ Tu prueba terminó el ' + ep.venceTxt + '. Seguís operando hasta el ' + ep.finGraciaTxt + ': elegí un plan para seguir.') + '<br><button onclick="abrirPagoPlan()">💳 Elegir mi plan</button>'; // V29
