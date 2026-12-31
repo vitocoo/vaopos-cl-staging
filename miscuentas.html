@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D47A1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vao-comun.css">
+<title>[STAGING] Mis cuentas · VAO POS</title>
+<style>
+/* miscuentas.html v1 (servidor v050.3) — 🧭 Mis cuentas (mismo permiso que «Lo que debo»: extra_prestamos). CON SESIÓN (PIN del POS).
+   Página PERSONAL: lo que la persona gana por mes (trabajos: lo que le llega y el bruto si lo sabe) y sus gastos.
+   Muestra si le falta o le sobra plata, UN número para mejorar («Tú puedes / Vos podés»), otros caminos y la meta
+   «vivir de tu emprendimiento». La ganancia del emprendimiento la calcula el servidor (aprox.: ventas − costo actual del inventario).
+   No toca ventas, caja, stock ni «Lo que debo» (de ahí solo se leen las cuotas). */
+html, body { overscroll-behavior-y: contain; }
+.ayuda { color: var(--suave); font-size: .86rem; margin: 0; line-height: 1.45; }
+.fila { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.fila b { white-space: nowrap; }
+.mes { text-align: center; font-size: .76rem; font-weight: 800; color: var(--suave); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 8px; }
+.res .fila { font-size: 1rem; margin: 4px 0; }
+.res .fila b { font-size: 1.15rem; }
+.res .total { border-top: 1px solid var(--borde); margin-top: 8px; padding-top: 8px; }
+.res .total span { font-weight: 800; }
+.res .total b { font-size: 1.9rem; }
+.rojo { color: #C62828; } .verde { color: #2E7D32; }
+.bar { height: 10px; border-radius: 5px; background: var(--borde); overflow: hidden; margin: 4px 0 10px; }
+.bar > i { display: block; height: 100%; border-radius: 5px; background: #0D47A1; }
+.bar.g > i { background: #2E7D32; }
+.tu { background: #FFF8E6; border: 2px solid #E0A100; border-radius: var(--radio); padding: 14px; }
+.tu h2 { margin: 0 0 8px; font-size: 1.12rem; color: #6B4500; }
+.tu .cifra { background: #fff; border-radius: 12px; padding: 12px; text-align: center; }
+.tu .cifra small { display: block; color: #5F6B7A; font-size: .84rem; }
+.tu .cifra b { display: block; font-size: 1.55rem; color: #2E7D32; margin: 2px 0; }
+.tu p { color: #6B4500; font-size: .86rem; margin: 8px 0 0; line-height: 1.45; }
+.camino { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+.camino .i { flex: none; font-size: 1.2rem; line-height: 1.3; }
+.camino b { display: block; }
+.meta-n { font-size: 2.1rem; font-weight: 800; color: #2E7D32; white-space: nowrap; }
+.meses { display: flex; justify-content: space-between; gap: 6px; font-size: .78rem; color: var(--suave); }
+.aviso-costo { background: var(--amarillo); border-radius: 12px; padding: 10px 12px; font-size: .84rem; margin-top: 10px; }
+.reng { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--borde); padding: 12px 2px; font: inherit; color: var(--texto); cursor: pointer; min-height: 48px; }
+.reng:last-of-type { border-bottom: 0; }
+.reng small { display: block; color: var(--suave); font-size: .78rem; }
+.reng b { white-space: nowrap; }
+.auto { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px dashed var(--borde); color: var(--suave); }
+.mas { width: 100%; min-height: 46px; margin-top: 10px; border: 2px dashed #0D47A1; background: transparent; color: #0D47A1; border-radius: 12px; font: 800 .95rem inherit; cursor: pointer; }
+.tot { display: flex; justify-content: space-between; font-weight: 800; background: var(--fondo); border-radius: 10px; padding: 10px 12px; margin-top: 10px; }
+.modal-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.modal-cab h2 { margin: 0; font-size: 1.1rem; }
+.confirmar { background: #FFF3E0; border: 2px solid #FFB74D; border-radius: 12px; padding: 10px; margin: 8px 0; color: #1C2533; }
+.oculto { display: none !important; }
+/* el aviso sale ARRIBA en esta página: nunca tapa los números */
+.vao-toast { top: 10px; bottom: auto; transform: translateX(-50%) translateY(-160px); z-index: 60; }
+.vao-toast.visible { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<header id="vaoCabecera"></header>
+<div id="vaoBloqueo" class="oculto"></div>
+<main class="vao oculto" id="vaoContenido">
+  <div id="vaoAviso" class="oculto"></div>
+  <div id="msg" class="oculto"></div>
+
+  <!-- ===== Vista 1: el resumen ===== -->
+  <div id="vResumen">
+    <section class="vao-tarjeta oculto" id="vacio">
+      <p style="margin:0 0 8px;font-weight:800;font-size:1.05rem">Ordená tus cuentas en 2 minutos</p>
+      <p class="ayuda">Anotá lo que te llega de tus trabajos y lo que gastás por mes. Se anota una sola vez; después cambiás solo lo que cambie.</p>
+      <div class="vao-fila vao-escribe" style="margin-top:12px"><button class="vao-btn primario" type="button" id="btnEmpezar">✏️ Anotar sueldos y gastos</button></div>
+    </section>
+
+    <div id="lleno" class="oculto">
+      <section class="vao-tarjeta res" id="tRes"></section>
+      <section class="vao-tarjeta" id="tFuentes"></section>
+      <section class="tu" id="tTu"></section>
+      <section class="vao-tarjeta oculto" id="tCaminos"></section>
+      <section class="vao-tarjeta" id="tMeta"></section>
+      <div class="vao-fila" style="justify-content:center;margin:12px 0 4px">
+        <button class="vao-btn primario" type="button" id="btnEditar">✏️ Cambiar sueldos y gastos</button>
+        <button class="vao-btn" type="button" id="btnRef" aria-label="Actualizar">🔄 Actualizar</button>
+      </div>
+    </div>
+    <p class="ayuda" style="text-align:center;font-size:.76rem;margin-top:8px" id="solo"></p>
+  </div>
+
+  <!-- ===== Vista 2: sueldos y gastos ===== -->
+  <div id="vEditar" class="oculto">
+    <section class="vao-tarjeta">
+      <h2 style="margin:0 0 4px;font-size:1.05rem">💼 Lo que ganás por mes</h2>
+      <p class="ayuda" id="ayTrab"></p>
+      <div id="lTrab"></div>
+      <button class="mas vao-escribe" type="button" id="masTrab">+ Otro trabajo</button>
+      <div class="tot"><span>Te llega</span><span id="totTrab"></span></div>
+    </section>
+    <section class="vao-tarjeta">
+      <h2 style="margin:0 0 4px;font-size:1.05rem">🧾 Lo que gastás por mes</h2>
+      <div id="lGasto"></div>
+      <div id="lAuto"></div>
+      <button class="mas vao-escribe" type="button" id="masGasto">+ Otro gasto</button>
+      <div class="tot"><span>Gastás</span><span id="totGasto"></span></div>
+    </section>
+    <div class="vao-fila" style="justify-content:center;margin:12px 0"><button class="vao-btn primario" type="button" id="btnVolver">✅ Listo, ver mis cuentas</button></div>
+  </div>
+</main>
+<div class="staging-badge">STAGING</div>
+<script src="vao-comun.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let L = null, ED = null, VISTA = 'resumen';
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const CLAVE_BORR = () => 'vao_mc_borrador_' + VAO.prefijo;
+const CL = () => L && L.pais === 'CL';
+// Textos: en Chile «tú», en Argentina «vos» (solo en las frases que le hablan a la persona)
+const T = {
+  puedes: () => CL() ? 'Tú puedes. Mejora aquí este número' : 'Vos podés. Mejorá acá este número',
+  faltan: () => CL() ? 'Te faltan' : 'Te faltan',
+  noesculpa: () => CL() ? 'Por eso a los pocos días de cobrar se acaba la plata. No es que lo hagas mal: los números todavía no alcanzan. Tiene arreglo.'
+                        : 'Por eso a los pocos días de cobrar se acaba la plata. No es que lo hagas mal: los números todavía no alcanzan. Tiene arreglo.',
+  descuentos: () => CL() ? 'Del bruto te descuentan AFP y salud.' : 'Del bruto te descuentan jubilación y obra social.',
+  depende: () => CL() ? 'Con eso ya no te falta plata a fin de mes. Lo elegimos porque es el que depende más de ti.' : 'Con eso ya no te falta plata a fin de mes. Lo elegimos porque es el que depende más de vos.',
+  aumento: () => CL() ? 'Si haces el trabajo de otros, tu trabajo vale más.' : 'Si hacés el trabajo de otros, tu trabajo vale más.',
+  gastas: () => CL() ? 'Gastas' : 'Gastás',
+  vende: () => CL() ? 'Vende más en tu emprendimiento' : 'Vendé más en tu emprendimiento',
+  juntar: () => CL() ? 'También puedes juntar un poco de cada uno.' : 'También podés juntar un poco de cada uno.',
+  solo: () => CL() ? '🔒 Solo tú ves esta página (con tu PIN). La ganancia del emprendimiento es aproximada.' : '🔒 Solo vos ves esta página (con tu PIN). La ganancia del emprendimiento es aproximada.',
+  sobra: () => CL() ? '¡Bien! Te sobra plata. Puedes ahorrarla o meterla en tu emprendimiento para que crezca.' : '¡Bien! Te sobra plata. Podés ahorrarla o meterla en tu emprendimiento para que crezca.'
+};
+
+function plata(n) { const v = Math.round(Number(n) || 0); return (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('es-AR'); }
+function redondo(n, a) { return Math.ceil(n / a) * a; }
+function nombreMes(c) { const m = /^(\d{4})-(\d\d)$/.exec(c || ''); return m ? MESES[Number(m[2]) - 1] : c; }
+
+// ── carga ──
+async function cargar() {
+  VAO.msg('msg', '');
+  try {
+    const r = await VAO.api('misCuentasEstado', {});
+    if (!r || !r.success) { VAO.msg('msg', (r && r.error) || 'No se pudieron cargar tus cuentas.', 'error'); return false; }
+    L = r; pintar(); return true;
+  } catch (e) { VAO.msg('msg', VAO.sinConexion, 'error'); return false; }
+}
+
+// ── cuentas (todo sale de lo que devolvió el servidor) ──
+function cuentas() {
+  const tr = L.renglones.filter(r => r.tipo === 'TRABAJO'), ga = L.renglones.filter(r => r.tipo === 'GASTO');
+  const sumT = tr.reduce((s, r) => s + r.monto, 0), sumG = ga.reduce((s, r) => s + r.monto, 0) + (L.cuotas.total || 0);
+  // Mes de referencia del emprendimiento: el actual si ya pasó el día 20, si no el anterior (completo)
+  const dia = Number(String(L.hoy).slice(8, 10)) || 1, em = L.emprendimiento || [];
+  const ref = (dia >= 20 || !em[1]) ? em[0] : em[1];
+  const gan = Math.max(0, ref ? ref.ganancia : 0);
+  const entra = sumT + gan, saldo = entra - sumG;
+  return { tr, ga, sumT, sumG, ref, gan, entra, saldo, hayEmp: em.some(m => m.vendido > 0) };
+}
+
+function pintar() {
+  $('solo').textContent = T.solo();
+  const hay = L.renglones.length > 0 || (L.cuotas.total || 0) > 0;
+  $('vacio').classList.toggle('oculto', hay);
+  $('lleno').classList.toggle('oculto', !hay);
+  if (VAO.soloLectura || L.soloLectura) document.querySelectorAll('.vao-escribe').forEach(x => x.classList.add('oculto'));
+  if (hay) pintarResumen();
+  pintarEditar();
+}
+
+function pintarResumen() {
+  const c = cuentas(), ref = c.ref, mesRef = ref ? nombreMes(ref.mes) : '';
+  // 1) el número claro
+  $('tRes').innerHTML = '<div class="mes">Por mes · ' + VAO.esc(nombreMes(String(L.hoy).slice(0, 7))) + '</div>' +
+    '<div class="fila"><span>Te entra</span><b>' + plata(c.entra) + '</b></div>' +
+    '<div class="fila"><span>' + T.gastas() + '</span><b>' + plata(c.sumG) + '</b></div>' +
+    '<div class="fila total"><span>' + (c.saldo < 0 ? T.faltan() : 'Te sobran') + '</span><b class="' + (c.saldo < 0 ? 'rojo' : 'verde') + '">' + (c.saldo < 0 ? plata(c.saldo) : plata(c.saldo)) + '</b></div>' +
+    (c.saldo < 0 ? '<p class="ayuda" style="margin-top:6px">' + VAO.esc(T.noesculpa()) + '</p>' : '');
+  // 2) de dónde sale
+  const base = Math.max(c.entra, 1);
+  let f = '<h2 style="margin:0 0 8px;font-size:1rem">De dónde sale tu plata</h2>';
+  c.tr.forEach(r => { f += '<div class="fila"><span>' + VAO.esc(r.nombre) + ' <small style="color:var(--suave)">(lo que te llega)</small></span><b>' + plata(r.monto) + '</b></div><div class="bar"><i style="width:' + Math.min(100, r.monto / base * 100).toFixed(1) + '%"></i></div>'; });
+  f += '<div class="fila"><span>Tu emprendimiento <small style="color:var(--suave)">(ganancia' + (mesRef ? ' de ' + VAO.esc(mesRef) : '') + ', aprox.)</small></span><b class="verde">' + plata(c.gan) + '</b></div><div class="bar g"><i style="width:' + Math.min(100, c.gan / base * 100).toFixed(1) + '%"></i></div>';
+  f += '<p class="ayuda" style="font-size:.78rem">Sale solo de tus ventas en VAO POS: lo vendido menos lo que te costó la mercadería (al costo de hoy).</p>';
+  if (ref && ref.sinCosto > 0) f += '<div class="aviso-costo">⚠️ En ' + VAO.esc(mesRef) + ' vendiste ' + plata(ref.sinCosto) + ' de productos <b>sin costo cargado</b>: no entran en la ganancia. Cargales el costo en el inventario para que la cuenta sea completa.</div>';
+  $('tFuentes').innerHTML = f;
+  // 3) «Tú puedes»: UN número para mejorar
+  if (c.saldo < 0) {
+    const falta = -c.saldo, semana = redondo(falta / 4.3, 100);
+    $('tTu').innerHTML = '<h2>🎯 ' + VAO.esc(T.puedes()) + '</h2><div class="cifra"><small>' + VAO.esc(T.vende()) + '</small><b>+' + plata(semana) + ' por semana</b>' +
+      '<small>de ganancia (unos ' + plata(falta) + ' por mes).</small></div><p>' + VAO.esc(T.depende()) + '</p>';
+    // otros caminos
+    let h = '<h2 style="margin:0 0 4px;font-size:1rem">Otros caminos para cubrir los ' + plata(falta) + '</h2>';
+    const mayor = c.tr.slice().sort((a, b) => b.monto - a.monto)[0];
+    if (mayor && mayor.monto > 0) {
+      const pct = Math.ceil(falta / mayor.monto * 100);
+      h += '<div class="camino"><span class="i">💼</span><span><b>Pedir aumento: un ' + pct + ' %</b><span class="ayuda">en «' + VAO.esc(mayor.nombre) + '»' +
+        (mayor.bruto > 0 ? ' (unos ' + plata(redondo(mayor.bruto * pct / 100, 1000)) + ' más de bruto)' : '') + '. ' + VAO.esc(T.aumento()) + '</span></span></div>';
+    }
+    const top = c.ga.slice().sort((a, b) => b.monto - a.monto).slice(0, 2);
+    if (top.length) h += '<div class="camino"><span class="i">✂️</span><span><b>Bajar un gasto</b><span class="ayuda">Tus gastos más grandes: ' + top.map(g => VAO.esc(g.nombre) + ' ' + plata(g.monto)).join(' · ') + '.</span></span></div>';
+    h += '<p class="ayuda" style="font-size:.8rem">' + VAO.esc(T.juntar()) + '</p>';
+    $('tCaminos').innerHTML = h; $('tCaminos').classList.remove('oculto');
+  } else {
+    $('tTu').innerHTML = '<h2>🎯 ' + VAO.esc(T.puedes()) + '</h2><div class="cifra"><small>Este mes te sobran</small><b>' + plata(c.saldo) + '</b></div><p>' + VAO.esc(T.sobra()) + '</p>';
+    $('tCaminos').classList.add('oculto');
+  }
+  // 4) la meta: vivir de tu emprendimiento
+  const pct = c.sumG > 0 ? Math.round(c.gan / c.sumG * 100) : 0;
+  const hist = (L.emprendimiento || []).slice().reverse().map(m => '<span>' + VAO.esc(nombreMes(m.mes).slice(0, 3)) + ': ' + (c.sumG > 0 ? Math.round(Math.max(0, m.ganancia) / c.sumG * 100) : 0) + ' %' + (m.parcial ? '*' : '') + '</span>').join('');
+  $('tMeta').innerHTML = '<h2 style="margin:0 0 6px;font-size:1rem">🌱 Tu meta: vivir de tu emprendimiento</h2>' +
+    '<div style="display:flex;align-items:baseline;gap:8px"><span class="meta-n">' + pct + ' %</span><span class="ayuda" style="font-size:.9rem">de tus gastos ya los paga tu emprendimiento</span></div>' +
+    '<div class="bar g" style="height:14px;border-radius:7px"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
+    '<div class="meses">' + hist + '</div>' +
+    '<p class="ayuda" style="margin-top:8px;color:#2E7D32;font-weight:700">' + (c.hayEmp ? (pct >= 100 ? '¡Ya podrías vivir de esto! 🎉' : 'Cada venta cuenta.') : 'Cuando vendas en VAO POS, acá vas a ver cómo crece.') + '</p>' +
+    '<p class="ayuda" style="font-size:.74rem">* mes en curso. Meta: 100 %.</p>';
+}
+
+function pintarEditar() {
+  const tr = L.renglones.filter(r => r.tipo === 'TRABAJO'), ga = L.renglones.filter(r => r.tipo === 'GASTO');
+  const fila = r => '<button type="button" class="reng" data-id="' + VAO.esc(r.id) + '"><span>' + VAO.esc(r.nombre) +
+    (r.tipo === 'TRABAJO' && r.bruto > 0 ? '<small>bruto ' + plata(r.bruto) + '</small>' : '') + '</span><b>' + plata(r.monto) + ' ›</b></button>';
+  $('ayTrab').textContent = 'Anotá lo que te llega a la cuenta (el líquido). ' + T.descuentos() + ' El bruto es opcional.';
+  $('lTrab').innerHTML = tr.length ? tr.map(fila).join('') : VAO.vacio('💼', 'Todavía no anotaste ningún trabajo.');
+  $('lGasto').innerHTML = ga.length ? ga.map(fila).join('') : VAO.vacio('🧾', 'Todavía no anotaste gastos.');
+  $('lAuto').innerHTML = (L.cuotas.lista || []).map(q => '<div class="auto"><span>🏦 Cuota ' + VAO.esc(q.acreedor) + ' <small>(de «Lo que debo», automático)</small></span><b>' + plata(q.cuota) + '</b></div>').join('');
+  $('totTrab').textContent = plata(tr.reduce((s, r) => s + r.monto, 0));
+  $('totGasto').textContent = plata(ga.reduce((s, r) => s + r.monto, 0) + (L.cuotas.total || 0));
+  document.querySelectorAll('#vEditar [data-id]').forEach(b => b.onclick = () => abrirForm(L.renglones.find(r => r.id === b.dataset.id)));
+  if (VAO.soloLectura || L.soloLectura) document.querySelectorAll('#vEditar [data-id]').forEach(b => b.disabled = true);
+}
+
+function verVista(v) {
+  VISTA = v;
+  $('vResumen').classList.toggle('oculto', v !== 'resumen');
+  $('vEditar').classList.toggle('oculto', v !== 'editar');
+  if (v === 'editar') history.pushState({ mc: 'editar' }, '');
+  window.scrollTo(0, 0);
+}
+
+// ── ventanita para anotar o cambiar ──
+function cerrarModal() { const m = document.querySelector('.vao-modal'); if (m) m.remove(); }
+function intentarCerrar() {
+  if (ED && ED.dirty && !window.confirm('Tenés algo sin guardar. ¿Salir igual? (queda guardado en este celular)')) return false;
+  cerrarModal(); ED = null; return true;
+}
+function abrirForm(r, tipoNuevo) {
+  let borr = null; try { borr = JSON.parse(localStorage.getItem(CLAVE_BORR()) || 'null'); } catch (e) {}
+  if (borr && (borr.id || '') !== (r ? r.id : '')) borr = null;
+  const tipo = r ? r.tipo : (borr ? borr.tipo : tipoNuevo);
+  const v = borr || { nombre: r ? r.nombre : '', monto: r ? String(r.monto) : '', bruto: r && r.bruto ? String(r.bruto) : '' };
+  const trab = tipo === 'TRABAJO';
+  cerrarModal();
+  const m = document.createElement('div'); m.className = 'vao-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', trab ? 'Trabajo' : 'Gasto');
+  m.innerHTML = '<div><div class="modal-cab"><h2>' + (r ? '✏️ ' : '+ ') + (trab ? 'Trabajo' : 'Gasto') + '</h2><button class="vao-btn chico" type="button" data-cerrar aria-label="Cerrar">✕</button></div>' +
+    '<div id="fMsg" class="oculto"></div><div id="fConf"></div>' +
+    '<div class="vao-campo"><label for="fNom">' + (trab ? '¿Qué trabajo?' : '¿En qué gastás?') + '</label><input id="fNom" maxlength="50" autocomplete="off" value="' + VAO.esc(v.nombre) + '" placeholder="' + (trab ? 'Ej.: bodega, feria, delivery' : 'Ej.: arriendo, comida, luz, transporte') + '"></div>' +
+    '<div class="vao-campo"><label for="fMonto">' + (trab ? '¿Cuánto te llega a la cuenta por mes? (líquido)' : '¿Cuánto por mes?') + '</label><input id="fMonto" inputmode="decimal" autocomplete="off" value="' + VAO.esc(v.monto) + '" placeholder="0"></div>' +
+    (trab ? '<div class="vao-campo"><label for="fBruto">Sueldo bruto, si lo sabés <small style="color:var(--suave)">(opcional)</small></label><input id="fBruto" inputmode="decimal" autocomplete="off" value="' + VAO.esc(v.bruto) + '" placeholder="0"></div><p class="ayuda" style="font-size:.8rem">' + VAO.esc(T.descuentos()) + ' Para tus cuentas usamos lo que te llega; el bruto sirve para calcular cuánto aumento pedir.</p>' : '') +
+    '<div class="vao-fila" style="margin-top:10px"><button class="vao-btn primario" type="button" id="fGuardar">💾 Guardar</button>' +
+    (r ? '<button class="vao-btn peligro" type="button" id="fQuitar">🗑️ Quitar</button>' : '') + '<button class="vao-btn" type="button" data-cerrar>Volver</button></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', e => { if (e.target === m) intentarCerrar(); });
+  m.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => intentarCerrar());
+  history.pushState({ mc: 'modal' }, '');
+  ED = { r: r || null, tipo: tipo, dirty: !!borr, envioId: VAO.opId('MC') };
+  if (borr) VAO.msg('fMsg', 'Recuperé lo que estabas anotando y no guardaste.', 'info');
+  const leer = () => ({ id: r ? r.id : '', tipo: tipo, nombre: $('fNom').value.trim(), monto: $('fMonto').value.trim(), bruto: trab ? $('fBruto').value.trim() : '' });
+  m.querySelectorAll('input').forEach(i => i.addEventListener('input', () => { ED.dirty = true; VAO.msg('fMsg', ''); $('fGuardar').textContent = '💾 Guardar cambios'; try { localStorage.setItem(CLAVE_BORR(), JSON.stringify(leer())); } catch (e) {} }));
+  $('fGuardar').onclick = () => guardar(leer());
+  if (r) $('fQuitar').onclick = () => pedirQuitar(r);
+  setTimeout(() => $('fNom').focus(), 50);
+}
+async function guardar(v) {
+  if (v.nombre.length < 2) { VAO.msg('fMsg', v.tipo === 'TRABAJO' ? 'Escribí el nombre del trabajo.' : 'Escribí en qué es el gasto.', 'error'); $('fNom').focus(); return; }
+  if (!(VAO.num(v.monto) > 0)) { VAO.msg('fMsg', 'Escribí cuánto (mayor que cero).', 'error'); $('fMonto').focus(); return; }
+  const bruto = v.bruto ? VAO.num(v.bruto) : 0;
+  if (bruto > 0 && bruto < VAO.num(v.monto)) { VAO.msg('fMsg', 'El bruto no puede ser menor que lo que te llega: el bruto es antes de los descuentos.', 'error'); return; }
+  const b = $('fGuardar'); b.disabled = true; b.textContent = '⏳ Guardando…';
+  const d = { accion: 'guardar', tipo: v.tipo, nombre: v.nombre, monto: VAO.num(v.monto), bruto: bruto || '' };
+  if (ED.r) { d.id = ED.r.id; d.actualizado = ED.r.actualizado; } else d.envioId = ED.envioId;
+  try {
+    const r = await VAO.api('misCuentasGuardar', d);
+    if (r && r.success) { try { localStorage.removeItem(CLAVE_BORR()); } catch (e) {} ED = null; cerrarModal(); L = r; pintar(); VAO.toast('✅ ' + (r.mensaje || 'Guardado.') + ' ' + v.nombre + ': ' + plata(VAO.num(v.monto)), 'ok'); }
+    else { VAO.msg('fMsg', (r && r.error) || 'No se pudo guardar.', 'error'); b.disabled = false; b.textContent = '💾 Guardar'; if (r && r.cambioOtroEquipo) cargar(); }
+  } catch (e) { VAO.msg('fMsg', VAO.sinConexion, 'error'); b.disabled = false; b.textContent = '💾 Guardar'; }
+}
+function pedirQuitar(r) {
+  VAO.msg('fMsg', '');
+  $('fConf').innerHTML = '<div class="confirmar"><b>¿Quitar «' + VAO.esc(r.nombre) + '» ' + plata(r.monto) + '?</b><div class="vao-fila" style="margin-top:8px"><button class="vao-btn peligro" type="button" id="qSi">🗑️ Sí, quitar</button><button class="vao-btn" type="button" id="qNo">No</button></div></div>';
+  $('qNo').onclick = () => { $('fConf').innerHTML = ''; };
+  $('qSi').onclick = async () => {
+    const b = $('qSi'); b.disabled = true; b.textContent = '⏳ Quitando…';
+    try {
+      const x = await VAO.api('misCuentasGuardar', { accion: 'quitar', id: r.id, actualizado: r.actualizado });
+      if (x && x.success) { try { localStorage.removeItem(CLAVE_BORR()); } catch (e) {} ED = null; cerrarModal(); L = x; pintar(); VAO.toast('✅ Quitado: ' + r.nombre, 'ok'); }
+      else { $('fConf').innerHTML = ''; VAO.msg('fMsg', (x && x.error) || 'No se pudo quitar.', 'error'); if (x && x.cambioOtroEquipo) cargar(); }
+    } catch (e) { $('fConf').innerHTML = ''; VAO.msg('fMsg', VAO.sinConexion, 'error'); }
+  };
+}
+
+// ── botones ──
+$('btnEmpezar').onclick = () => verVista('editar');
+$('btnEditar').onclick = () => verVista('editar');
+$('btnVolver').onclick = () => { verVista('resumen'); pintar(); };
+$('masTrab').onclick = () => abrirForm(null, 'TRABAJO');
+$('masGasto').onclick = () => abrirForm(null, 'GASTO');
+$('btnRef').onclick = async () => { $('btnRef').disabled = true; if (await cargar()) VAO.toast('🔄 Cuentas actualizadas', 'ok'); $('btnRef').disabled = false; };
+
+// ── no salir sin confirmación (atrás del celular) ──
+history.pushState({ mc: 1 }, '');
+window.addEventListener('popstate', () => {
+  if (document.querySelector('.vao-modal')) { if (!intentarCerrar()) history.pushState({ mc: 'modal' }, ''); return; }
+  if (VISTA === 'editar') { VISTA = 'resumen'; $('vResumen').classList.remove('oculto'); $('vEditar').classList.add('oculto'); if (L) pintar(); return; }
+  if (window.confirm('¿Volver al POS?')) location.href = VAO.urlPos(); else history.pushState({ mc: 1 }, '');
+});
+window.addEventListener('beforeunload', e => { if (ED && ED.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+VAO.iniciar({ modulo: 'extra_prestamos', titulo: 'Mis cuentas', icono: '🧭', grupo: 'P3' }).then(ok => { if (ok) cargar(); });
+</script>
+<!-- REGLA DE ORO · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
+<script>
+window.VAO_PAGINA = { id: 'miscuentas', nombre: 'Mis cuentas', version: '1', ocupado: function () { return !!(ED && ED.dirty); } };
+</script>
+<script src="vao-version.js"></script>
+</body>
+</html>
