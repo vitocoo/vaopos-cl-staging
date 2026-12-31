@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D47A1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vao-comun.css">
+<title>[STAGING] Suscriptores · VAO POS</title>
+<style>
+/* suscriptores.html v1 (servidor v049.9) — complemento opcional 💌 Suscriptores (extra_suscriptores). CON SESIÓN (el mismo PIN del POS).
+   La lista de tus suscriptores, su estado y quién pagó cada mes, más el enlace del formulario público para compartir.
+   Todo lo guarda y lo valida el servidor (suscEstado / suscGuardar). Nada se borra: dar de baja es un estado. */
+html, body { overscroll-behavior-y: contain; }
+.ayuda { color: var(--suave); font-size: .86rem; margin: 0 0 10px; }
+.enlace { display: flex; gap: 6px; align-items: center; background: var(--fondo); border: 1px dashed var(--borde); border-radius: 10px; padding: 8px 10px; font-size: .85rem; overflow-wrap: anywhere; margin-bottom: 8px; }
+.resumen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 420px) { .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.resumen button { border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 12px; padding: 8px 4px; font: inherit; cursor: pointer; text-align: center; min-height: 58px; }
+.resumen button b { display: block; font-size: 1.35rem; }
+.resumen button small { font-size: .74rem; color: var(--suave); font-weight: 700; }
+.resumen button.activo { border-color: var(--grupo); }
+.resumen .ok b { color: #2E7D32; } .resumen .mal b { color: #C62828; }
+.mesbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 6px; }
+.mesbar b { font-size: 1rem; text-transform: capitalize; }
+.mesbar button { min-width: 44px; }
+.buscar { width: 100%; box-sizing: border-box; min-height: 44px; border: 2px solid var(--borde); border-radius: 12px; padding: 8px 12px; font: inherit; background: var(--papel); color: var(--texto); margin-bottom: 8px; }
+.sus { border-bottom: 1px solid var(--borde); padding: 10px 0; }
+.sus:last-child { border-bottom: 0; }
+.sus .fila1 { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.sus .nom { font-weight: 800; font-size: 1rem; overflow-wrap: anywhere; background: none; border: 0; padding: 0; text-align: left; color: var(--texto); font-family: inherit; cursor: pointer; }
+.sus .sub { color: var(--suave); font-size: .8rem; margin-top: 2px; overflow-wrap: anywhere; }
+.est { flex: none; font-size: .72rem; font-weight: 800; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.est.NUEVA { background: #E3F2FD; color: #0D47A1; } .est.ACTIVA { background: #E8F5E9; color: #1B5E20; } .est.FALTAN_DATOS { background: #FFF3E0; color: #8A4B00; }
+.est.PAUSADA { background: #ECEFF1; color: #455A64; } .est.BAJA { background: #FDECEA; color: #B71C1C; }
+.pagos { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.pagos button { flex: 1 1 0; min-height: 40px; border: 2px solid var(--borde); background: var(--papel); color: var(--texto); border-radius: 10px; font: 700 .8rem inherit; cursor: pointer; padding: 4px 6px; }
+.pagos button.on.PAGO { background: #2E7D32; border-color: #2E7D32; color: #fff; }
+.pagos button.on.NO_PAGO { background: #C62828; border-color: #C62828; color: #fff; }
+.pagos button.on.NO_VA { background: #607D8B; border-color: #607D8B; color: #fff; }
+.pagos button:disabled { opacity: .55; cursor: wait; }
+.acciones { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+@media (max-width: 480px) { .dos { grid-template-columns: 1fr; } }
+.modal-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.modal-cab h2 { margin: 0; font-size: 1.1rem; }
+.pend { display: none; color: var(--naranja); font-weight: 700; font-size: .85rem; }
+.pend.si { display: inline; }
+.oculto { display: none !important; }
+</style>
+</head>
+<body>
+<header id="vaoCabecera"></header>
+<div id="vaoBloqueo" class="oculto"></div>
+<main class="vao oculto" id="vaoContenido">
+  <div id="vaoAviso" class="oculto"></div>
+
+  <section class="vao-tarjeta">
+    <h2 style="margin:0 0 4px">🔗 Tu formulario</h2>
+    <p class="ayuda">Mandale este enlace a quien se quiera sumar: deja sus datos y aparece abajo como «Nueva». No ve a nadie más.</p>
+    <div class="enlace"><span id="enlace">…</span></div>
+    <div class="vao-fila">
+      <button class="vao-btn primario" id="btnWa" type="button">💬 Compartir por WhatsApp</button>
+      <button class="vao-btn" id="btnCopiar" type="button">📋 Copiar enlace</button>
+      <a class="vao-btn" id="btnVer" target="_blank" rel="noopener" href="#">👀 Ver formulario</a>
+    </div>
+  </section>
+
+  <section class="vao-tarjeta">
+    <div class="mesbar">
+      <button class="vao-btn chico" id="mesAnt" type="button" aria-label="Mes anterior">◀</button>
+      <b id="mesNom">Este mes</b>
+      <button class="vao-btn chico" id="mesSig" type="button" aria-label="Mes siguiente">▶</button>
+    </div>
+    <div class="resumen" id="resumen"></div>
+  </section>
+
+  <section class="vao-tarjeta">
+    <div class="vao-fila" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2 style="margin:0" id="tituloLista">💌 Suscriptores</h2>
+      <div class="vao-fila">
+        <button class="vao-btn chico vao-escribe" id="btnNuevo" type="button">＋ Agregar</button>
+        <button class="vao-btn chico" id="btnRef" type="button" aria-label="Actualizar la lista">🔄</button>
+      </div>
+    </div>
+    <input class="buscar" id="buscar" type="search" placeholder="🔍 Buscar por nombre, email o WhatsApp" autocomplete="off" aria-label="Buscar suscriptor">
+    <div id="msgLista" class="oculto"></div>
+    <div id="lista"></div>
+  </section>
+</main>
+<div class="staging-badge">STAGING</div>
+<script src="vao-comun.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const NOM_EST = { NUEVA: 'Nueva', ACTIVA: 'Activa', FALTAN_DATOS: 'Faltan datos', PAUSADA: 'Pausada', BAJA: 'Baja' };
+const NOM_PAGO = { PAGO: '✅ Pagó', NO_PAGO: '❌ No pagó', NO_VA: '➖ No va' };
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+let E = null, MES = '', FILTRO = 'TODOS', ED = null, GUARDANDO = {};
+const CLAVE_BORR = () => 'vao_susc_ed_' + VAO.prefijo;
+
+function msg(texto, tipo) { VAO.msg('msgLista', texto, tipo); }
+function mesTexto(m) { const p = /^(\d{4})-(\d\d)$/.exec(m || ''); return p ? MESES[Number(p[2]) - 1] + ' ' + p[1] : m; }
+function moverMes(m, d) { const p = /^(\d{4})-(\d\d)$/.exec(m); let a = Number(p[1]), n = Number(p[2]) - 1 + d; a += Math.floor(n / 12); n = ((n % 12) + 12) % 12; return a + '-' + String(n + 1).padStart(2, '0'); }
+function enlace() { return location.origin + '/s/' + (E && E.codigo || ''); }
+
+// ── carga ──
+async function cargar() {
+  msg('');
+  try {
+    const r = await VAO.api('suscEstado', {});
+    if (!r || !r.success) { msg((r && r.error) || 'No se pudo cargar la lista.', 'error'); return false; }
+    aplicar(r);
+    if (r.primeraVez) VAO.toast('💌 Tu lista de suscriptores está lista. Compartí tu formulario para empezar.', 'ok');
+    return true;
+  } catch (e) { msg(VAO.sinConexion, 'error'); return false; }
+}
+function aplicar(r) {
+  E = r; if (!MES) MES = r.mes;
+  $('tituloLista').textContent = '💌 ' + (r.titulo || 'Suscriptores');
+  $('enlace').textContent = r.codigo ? enlace() : 'Todavía no hay enlace.';
+  $('btnVer').href = r.codigo ? enlace() : '#';
+  pintar();
+}
+
+// ── resumen del mes elegido (lo calcula la pantalla con lo que mandó el servidor) ──
+function resumenMes() {
+  const s = { activas: 0, pagaron: 0, falta: 0, nuevas: 0 };
+  (E.suscriptores || []).forEach(x => {
+    if (x.estado === 'NUEVA') s.nuevas++;
+    if (x.estado !== 'ACTIVA') return;
+    s.activas++; const p = x.pagos[MES]; if (p === 'PAGO') s.pagaron++; else if (p !== 'NO_VA') s.falta++;
+  });
+  return s;
+}
+function pasa(x) {
+  if (FILTRO === 'ACTIVAS') return x.estado === 'ACTIVA';
+  if (FILTRO === 'PAGARON') return x.estado === 'ACTIVA' && x.pagos[MES] === 'PAGO';
+  if (FILTRO === 'FALTA') return x.estado === 'ACTIVA' && x.pagos[MES] !== 'PAGO' && x.pagos[MES] !== 'NO_VA';
+  if (FILTRO === 'NUEVAS') return x.estado === 'NUEVA';
+  return FILTRO === 'BAJAS' ? x.estado === 'BAJA' : x.estado !== 'BAJA';
+}
+function pintar() {
+  if (!E) return;
+  $('mesNom').textContent = mesTexto(MES) + (MES === E.mes ? ' (este mes)' : '');
+  const s = resumenMes(), bajas = (E.suscriptores || []).filter(x => x.estado === 'BAJA').length;
+  const b = (k, n, t, c) => '<button type="button" data-f="' + k + '" class="' + (c || '') + (FILTRO === k ? ' activo' : '') + '"><b>' + n + '</b><small>' + t + '</small></button>';
+  $('resumen').innerHTML = b('ACTIVAS', s.activas, 'Activas') + b('PAGARON', s.pagaron, 'Pagaron', 'ok') + b('FALTA', s.falta, 'Falta pagar', 'mal') + b('NUEVAS', s.nuevas, 'Nuevas');
+  $('resumen').querySelectorAll('button').forEach(x => x.onclick = () => { FILTRO = FILTRO === x.dataset.f ? 'TODOS' : x.dataset.f; pintar(); });
+  const q = VAO.sinTildes($('buscar').value.trim());
+  const l = (E.suscriptores || []).filter(pasa).filter(x => !q || VAO.sinTildes([x.nombre, x.como, x.email, x.whatsapp, x.instagram, x.ciudad].join(' ')).indexOf(q) !== -1);
+  let h = '';
+  if (FILTRO !== 'TODOS') h += '<div class="vao-msg info">Mostrando: <b>' + { ACTIVAS: 'activas', PAGARON: 'pagaron en ' + mesTexto(MES), FALTA: 'falta pagar en ' + mesTexto(MES), NUEVAS: 'nuevas', BAJAS: 'bajas' }[FILTRO] + '</b> · <a href="#" id="verTodos">ver todos</a></div>';
+  if (!l.length) h += VAO.vacio('💌', (E.suscriptores || []).length ? 'Nadie con ese filtro o búsqueda.' : 'Todavía no hay suscriptores. Compartí tu formulario o agregá uno a mano.');
+  h += l.map(x => {
+    const p = x.pagos[MES] || '', ocupado = !!GUARDANDO[x.id];
+    const sub = [x.modalidad, x.whatsapp, x.email, x.ciudad].filter(Boolean).map(VAO.esc).join(' · ');
+    const pagos = x.estado === 'ACTIVA' ? '<div class="pagos vao-escribe" role="group" aria-label="Pago de ' + VAO.esc(mesTexto(MES)) + '">' +
+      Object.keys(NOM_PAGO).map(k => '<button type="button" data-id="' + VAO.esc(x.id) + '" data-pago="' + k + '" class="' + k + (p === k ? ' on' : '') + '"' + (ocupado ? ' disabled' : '') + ' aria-pressed="' + (p === k) + '">' + NOM_PAGO[k] + '</button>').join('') + '</div>' : '';
+    const nueva = x.estado === 'NUEVA' ? '<div class="acciones vao-escribe"><button type="button" class="vao-btn chico primario" data-activar="' + VAO.esc(x.id) + '"' + (ocupado ? ' disabled' : '') + '>✅ Pasar a activa</button></div>' : '';
+    return '<div class="sus"><div class="fila1"><button type="button" class="nom" data-abrir="' + VAO.esc(x.id) + '">' + VAO.esc(x.nombre) + (x.como && x.como !== x.nombre.split(' ')[0] ? ' <small style="color:var(--suave);font-weight:600">(' + VAO.esc(x.como) + ')</small>' : '') + '</button>' +
+      '<span class="est ' + x.estado + '">' + NOM_EST[x.estado] + '</span></div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + (x.observaciones && /repetid/i.test(x.observaciones) ? '<div class="sub" style="color:var(--naranja)">⚠️ Puede estar repetido: revisá</div>' : '') + pagos + nueva + '</div>';
+  }).join('');
+  if (bajas && FILTRO !== 'BAJAS') h += '<p class="ayuda" style="margin-top:10px"><a href="#" id="verBajas">Ver ' + bajas + ' dado' + (bajas === 1 ? '' : 's') + ' de baja</a></p>';
+  $('lista').innerHTML = h;
+  const vt = $('verTodos'); if (vt) vt.onclick = e => { e.preventDefault(); FILTRO = 'TODOS'; pintar(); };
+  const vb = $('verBajas'); if (vb) vb.onclick = e => { e.preventDefault(); FILTRO = 'BAJAS'; pintar(); };
+  $('lista').querySelectorAll('[data-pago]').forEach(x => x.onclick = () => marcarPago(x.dataset.id, x.dataset.pago));
+  $('lista').querySelectorAll('[data-activar]').forEach(x => x.onclick = () => guardarRapido(x.dataset.activar, { estado: 'ACTIVA' }, 'Pasado a activa.'));
+  $('lista').querySelectorAll('[data-abrir]').forEach(x => x.onclick = () => abrirFicha(x.dataset.abrir));
+}
+function buscar(id) { return (E.suscriptores || []).find(x => x.id === id); }
+
+// ── cambios rápidos desde la lista (pago del mes, pasar a activa) ──
+function marcarPago(id, valor) {
+  const x = buscar(id); if (!x) return;
+  const nuevo = x.pagos[MES] === valor ? '' : valor;   // tocar el mismo otra vez lo desmarca
+  guardarRapido(id, { pago: { mes: MES, valor: nuevo } }, nuevo ? x.nombre + ': ' + NOM_PAGO[nuevo] + ' en ' + mesTexto(MES) : x.nombre + ': sin marcar en ' + mesTexto(MES));
+}
+async function guardarRapido(id, cambios, texto) {
+  const x = buscar(id); if (!x || GUARDANDO[id]) return;
+  GUARDANDO[id] = true; pintar();
+  try {
+    const r = await VAO.api('suscGuardar', Object.assign({ id: id, actualizado: x.actualizado }, cambios));
+    delete GUARDANDO[id];
+    if (r && r.success) { aplicar(r); VAO.toast('✅ ' + texto, 'ok'); }
+    else { pintar(); VAO.toast((r && r.error) || 'No se pudo guardar.', 'error'); if (r && r.cambioOtroEquipo) cargar(); }
+  } catch (e) { delete GUARDANDO[id]; pintar(); VAO.toast(VAO.sinConexion, 'error'); }
+}
+
+// ── ficha (ver, editar o agregar a mano). Con cambios pendientes aparece 💾 y se autoguarda un borrador en este celular. ──
+const CAMPOS = [['comoLeDigo', 'como', '¿Cómo le decís?', 'text', 40], ['nombre', 'nombre', 'Nombre y apellido *', 'text', 80], ['email', 'email', 'Email', 'email', 100],
+                ['whatsapp', 'whatsapp', 'WhatsApp', 'tel', 25], ['instagram', 'instagram', 'Instagram', 'text', 40], ['direccion', 'direccion', 'Dirección', 'text', 120],
+                ['ciudad', 'ciudad', 'Ciudad y código postal', 'text', 80], ['provincia', 'provincia', 'Provincia / país', 'text', 80]];
+function abrirFicha(id) {
+  const x = id ? buscar(id) : null; if (id && !x) return;
+  let borr = null; try { borr = JSON.parse(localStorage.getItem(CLAVE_BORR()) || 'null'); } catch (e) {}
+  if (borr && (borr.id || '') !== (id || '')) borr = null;
+  const val = (k, prop) => borr && borr.v && borr.v[k] !== undefined ? borr.v[k] : (x ? (x[prop] || '') : '');
+  const mods = (E.modalidades || []).slice(); const modAct = val('modalidad', 'modalidad'); if (modAct && mods.indexOf(modAct) === -1) mods.push(modAct);
+  const estAct = val('estado', 'estado') || 'ACTIVA';
+  const m = document.createElement('div'); m.className = 'vao-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', x ? 'Ficha de ' + x.nombre : 'Agregar suscriptor');
+  m.innerHTML = '<div><div class="modal-cab"><h2>' + (x ? '💌 ' + VAO.esc(x.nombre) : '＋ Agregar suscriptor') + ' <span class="pend" id="edPend">💾 sin guardar</span></h2><button class="vao-btn chico" type="button" data-cerrar aria-label="Cerrar">✕</button></div>' +
+    (x ? '<p class="ayuda">Alta: ' + VAO.esc(x.alta) + ' · ' + (x.origen === 'COMERCIO' ? 'cargado a mano' : 'desde el formulario') + '</p>' : '') +
+    '<div id="edMsg" class="oculto"></div>' +
+    '<div class="dos">' + CAMPOS.slice(0, 2).map(c => campo(c, val(c[0], c[1]))).join('') + '</div>' +
+    '<div class="dos"><div class="vao-campo"><label for="ed_modalidad">Cómo lo recibe</label><select id="ed_modalidad"><option value="">—</option>' + mods.map(o => '<option' + (o === modAct ? ' selected' : '') + '>' + VAO.esc(o) + '</option>').join('') + '</select></div>' +
+    '<div class="vao-campo"><label for="ed_estado">Estado</label><select id="ed_estado">' + (E.estados || []).map(k => '<option value="' + k + '"' + (k === estAct ? ' selected' : '') + '>' + NOM_EST[k] + '</option>').join('') + '</select></div></div>' +
+    '<div class="dos">' + CAMPOS.slice(2, 4).map(c => campo(c, val(c[0], c[1]))).join('') + '</div>' +
+    '<div class="dos">' + CAMPOS.slice(4, 6).map(c => campo(c, val(c[0], c[1]))).join('') + '</div>' +
+    '<div class="dos">' + CAMPOS.slice(6, 8).map(c => campo(c, val(c[0], c[1]))).join('') + '</div>' +
+    (x && x.mensaje ? '<p class="ayuda"><b>Su mensaje:</b> ' + VAO.esc(x.mensaje) + '</p>' : '') +
+    '<div class="vao-campo"><label for="ed_obs">Observaciones (solo las ves vos)</label><textarea id="ed_obs" maxlength="500" rows="3">' + VAO.esc(val('obs', 'observaciones')) + '</textarea></div>' +
+    '<div class="vao-fila" style="margin-top:6px">' +
+    '<button class="vao-btn primario vao-escribe" type="button" id="edGuardar"' + (borr ? '' : ' disabled') + '>💾 Guardar</button>' +
+    (x && x.whatsapp ? '<button class="vao-btn" type="button" id="edWa">💬 WhatsApp</button>' : '') +
+    '<button class="vao-btn" type="button" data-cerrar>Volver</button></div></div>';
+  document.body.appendChild(m);
+  ED = { id: id || '', actualizado: x ? x.actualizado : undefined, dirty: !!borr, m: m };
+  if (borr) { $('edPend').classList.add('si'); VAO.msg('edMsg', 'Recuperé lo que estabas cargando y no guardaste.', 'info'); }
+  if (VAO.soloLectura) m.querySelectorAll('input,select,textarea').forEach(i => i.disabled = true);
+  const marcar = () => { ED.dirty = true; $('edPend').classList.add('si'); $('edGuardar').disabled = false; VAO.msg('edMsg', '');
+    try { localStorage.setItem(CLAVE_BORR(), JSON.stringify({ id: ED.id, v: leerFicha() })); } catch (e) {} };
+  m.querySelectorAll('input,select,textarea').forEach(i => { i.addEventListener('input', marcar); i.addEventListener('change', marcar); });
+  m.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => cerrarFicha());
+  m.addEventListener('click', e => { if (e.target === m) cerrarFicha(); });
+  $('edGuardar').onclick = guardarFicha;
+  const w = $('edWa'); if (w) w.onclick = () => VAO.whatsapp('Hola ' + (x.como || x.nombre.split(' ')[0]) + '! ', x.whatsapp);
+  history.pushState({ susc: 'ficha' }, '');
+}
+function campo(c, v) { return '<div class="vao-campo"><label for="ed_' + c[0] + '">' + c[2] + '</label><input id="ed_' + c[0] + '" type="' + (c[3] === 'tel' ? 'text' : c[3]) + '"' + (c[3] === 'tel' ? ' inputmode="tel"' : '') + ' maxlength="' + c[4] + '" value="' + VAO.esc(v) + '"></div>'; }
+function leerFicha() {
+  const v = {}; CAMPOS.forEach(c => { v[c[0]] = ($('ed_' + c[0]).value || '').trim(); });
+  v.modalidad = $('ed_modalidad').value; v.estado = $('ed_estado').value; v.obs = $('ed_obs').value.trim(); return v;
+}
+async function cerrarFicha(forzar) {
+  if (!ED) return;
+  if (!forzar && ED.dirty && !window.confirm('Tenés cambios sin guardar. ¿Salir igual? (quedan guardados en este celular para la próxima vez)')) return;
+  ED.m.remove(); ED = null;
+}
+async function guardarFicha() {
+  if (!ED) return;
+  const v = leerFicha();
+  if (v.nombre.length < 2) { VAO.msg('edMsg', 'Escribí el nombre y apellido.', 'error'); return; }
+  if (!v.email && !v.whatsapp) { VAO.msg('edMsg', 'Dejá al menos un email o un WhatsApp.', 'error'); return; }
+  const b = $('edGuardar'); b.disabled = true; b.textContent = '⏳ Guardando…';
+  const datos = { comoLeDigo: v.comoLeDigo, nombre: v.nombre, modalidad: v.modalidad, email: v.email, whatsapp: v.whatsapp, instagram: v.instagram, direccion: v.direccion, ciudad: v.ciudad, provincia: v.provincia };
+  const pedido = { datos: datos, estado: v.estado, observaciones: v.obs };
+  if (ED.id) { pedido.id = ED.id; pedido.actualizado = ED.actualizado; }
+  try {
+    const r = await VAO.api('suscGuardar', pedido);
+    if (r && r.success) {
+      try { localStorage.removeItem(CLAVE_BORR()); } catch (e) {}
+      aplicar(r); cerrarFicha(true); VAO.toast('✅ ' + (r.mensaje || 'Guardado.'), 'ok');
+    } else { VAO.msg('edMsg', (r && r.error) || 'No se pudo guardar.', 'error'); b.disabled = false; b.textContent = '💾 Guardar'; }
+  } catch (e) { VAO.msg('edMsg', VAO.sinConexion, 'error'); b.disabled = false; b.textContent = '💾 Guardar'; }
+}
+
+// ── enlace del formulario ──
+$('btnWa').onclick = () => { if (!E || !E.codigo) return; VAO.whatsapp('¡Hola! Para sumarte, dejá tus datos acá: ' + enlace()); };
+$('btnCopiar').onclick = async () => {
+  if (!E || !E.codigo) return;
+  try { await navigator.clipboard.writeText(enlace()); VAO.toast('📋 Enlace copiado', 'ok'); }
+  catch (e) { window.prompt('Copiá el enlace:', enlace()); }
+};
+$('mesAnt').onclick = () => { MES = moverMes(MES, -1); pintar(); };
+$('mesSig').onclick = () => { MES = moverMes(MES, 1); pintar(); };
+$('buscar').addEventListener('input', pintar);
+$('btnNuevo').onclick = () => abrirFicha('');
+$('btnRef').onclick = async () => { $('btnRef').disabled = true; if (await cargar()) VAO.toast('🔄 Lista actualizada', 'ok'); $('btnRef').disabled = false; };
+
+// ── no salir sin confirmación (atrás del celular) ──
+history.pushState({ susc: 1 }, '');
+window.addEventListener('popstate', () => {
+  if (ED) { if (ED.dirty && !window.confirm('Tenés cambios sin guardar. ¿Salir igual? (quedan guardados en este celular)')) { history.pushState({ susc: 'ficha' }, ''); return; } ED.m.remove(); ED = null; return; }
+  if (window.confirm('¿Volver al POS?')) location.href = VAO.urlPos(); else history.pushState({ susc: 1 }, '');
+});
+window.addEventListener('beforeunload', e => { if (ED && ED.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+VAO.iniciar({ modulo: 'extra_suscriptores', titulo: 'Suscriptores', icono: '💌', grupo: 'C' }).then(ok => { if (ok) cargar(); });
+</script>
+<!-- REGLA DE ORO · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
+<script>
+window.VAO_PAGINA = { id: 'suscriptores', nombre: 'Suscriptores', version: '1', ocupado: function () { return !!(ED && ED.dirty); } };
+</script>
+<script src="vao-version.js"></script>
+</body>
+</html>

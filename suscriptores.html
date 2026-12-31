@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="vao-comun.css">
 <title>[STAGING] Suscriptores · VAO POS</title>
 <style>
-/* suscriptores.html v1 (servidor v049.9) — complemento opcional 💌 Suscriptores (extra_suscriptores). CON SESIÓN (el mismo PIN del POS).
+/* suscriptores.html v2 (31/12/2026): un alta a mano sin observaciones queda con la nota «Cargado a mano el dd/mm» (antes quedaba vacía).
+   suscriptores.html v1 (servidor v049.9) — complemento opcional 💌 Suscriptores (extra_suscriptores). CON SESIÓN (el mismo PIN del POS).
    La lista de tus suscriptores, su estado y quién pagó cada mes, más el enlace del formulario público para compartir.
    Todo lo guarda y lo valida el servidor (suscEstado / suscGuardar). Nada se borra: dar de baja es un estado. */
 html, body { overscroll-behavior-y: contain; }
@@ -248,6 +249,7 @@ async function guardarFicha() {
   const b = $('edGuardar'); b.disabled = true; b.textContent = '⏳ Guardando…';
   const datos = { comoLeDigo: v.comoLeDigo, nombre: v.nombre, modalidad: v.modalidad, email: v.email, whatsapp: v.whatsapp, instagram: v.instagram, direccion: v.direccion, ciudad: v.ciudad, provincia: v.provincia };
   const pedido = { datos: datos, estado: v.estado, observaciones: v.obs };
+  if (!ED.id && !v.obs) delete pedido.observaciones;   // v2: alta a mano sin observaciones → el servidor anota «Cargado a mano el dd/mm»
   if (ED.id) { pedido.id = ED.id; pedido.actualizado = ED.actualizado; }
   try {
     const r = await VAO.api('suscGuardar', pedido);
@@ -283,7 +285,7 @@ VAO.iniciar({ modulo: 'extra_suscriptores', titulo: 'Suscriptores', icono: '💌
 </script>
 <!-- REGLA DE ORO · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'suscriptores', nombre: 'Suscriptores', version: '1', ocupado: function () { return !!(ED && ED.dirty); } };
+window.VAO_PAGINA = { id: 'suscriptores', nombre: 'Suscriptores', version: '2', ocupado: function () { return !!(ED && ED.dirty); } };
 </script>
 <script src="vao-version.js"></script>
 </body>
