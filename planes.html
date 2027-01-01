@@ -703,7 +703,7 @@ async function cargarPlanes() {
 // ── registro ────────────────────────────────────────────────────────
 function marcar(campo) {
   ['comercio', 'responsable', 'telefono', 'correo', 'acepta'].forEach(c => { const el = $('c_' + c); if (el) el.classList.toggle('mal', c === campo); });
-  if (campo && $(campo)) $(campo).focus();
+  if (campo && $(campo)) { try { $(campo).focus({ preventScroll: true }); } catch (e) { $(campo).focus(); } }   // 5.13: el cursor va al campo pero la pantalla queda en el aviso de error
 }
 function iniciarReenvio() {
   let s = 60; const b = $('btnReenviar'); b.disabled = true;
@@ -858,7 +858,7 @@ cargarPlanes().then(retomar);
 </script>
 <!-- v045.9 · aviso de versión: «se actualizó» y «hay una versión nueva» (vao-version.js + versiones.json) -->
 <script>
-window.VAO_PAGINA = { id: 'planes', nombre: 'Planes', version: '5.12-CL' };   // 5.12-CL: el aviso de error se muestra solo (la pantalla va hasta él) ·   // 5.11 (servidor v046.8): si P1/P2 + complementos cuesta igual o más que P3 PRO, se recomienda P3 en el resumen ·   // 5.10: nombres y descripción de cada plan desde la planilla (PLANES_VAO)
+window.VAO_PAGINA = { id: 'planes', nombre: 'Planes', version: '5.13-CL' };   // 5.13-CL (01/01/2027): con error en un campo, la pantalla se queda en el aviso (el campo queda marcado) ·   // 5.12-CL: el aviso de error se muestra solo (la pantalla va hasta él) ·   // 5.11 (servidor v046.8): si P1/P2 + complementos cuesta igual o más que P3 PRO, se recomienda P3 en el resumen ·   // 5.10: nombres y descripción de cada plan desde la planilla (PLANES_VAO)
 </script>
 <script src="vao-version.js"></script>
 </body>

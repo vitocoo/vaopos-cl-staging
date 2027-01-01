@@ -1,13 +1,13 @@
 {
   "_nota": "Versión publicada de cada página de VAO POS. La lee vao-version.js para avisar «Hay una versión nueva». Se actualiza en cada entrega, junto con la página.",
-  "actualizado": "2026-12-31",
+  "actualizado": "2027-01-01",
   "paginas": {
     "pos": "44.2",
     "admin": "41",
     "index": "12",
     "fiados": "10",
     "reportes": "16",
-    "planes": "5.12-CL",
+    "planes": "5.13-CL",
     "misdatos": "2.9",
     "contrato": "3.3",
     "terminos": "2",
