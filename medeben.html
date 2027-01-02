@@ -275,7 +275,8 @@ function abrirAnotar(nombre, tipo) {
   m.querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { ponerTipo(b.dataset.tipo); marcar(); });
   const marcar = () => { ED.dirty = true; VAO.msg('aMsg', ''); try { localStorage.setItem(CLAVE_BORR(), JSON.stringify(leerAnotar())); } catch (e) {} };
   m.querySelectorAll('input,select').forEach(i => { i.addEventListener('input', marcar); i.addEventListener('change', marcar); });
-  const ip = $('aPersona'); if (ip && ip.type !== 'hidden') ip.addEventListener('change', () => { const pp = persona(ip.value); if (pp && pp.telefono && !$('aTel').value) $('aTel').value = pp.telefono; ponerTipo(ED.t); });
+  const ip = $('aPersona'); if (ip && ip.type !== 'hidden') ip.addEventListener('input', () => { if ($('aParecido').innerHTML) { $('aParecido').innerHTML = ''; $('aGuardar').parentElement.style.display = ''; } });   // v3: si cambia el nombre, se cierra la pregunta
+  if (ip && ip.type !== 'hidden') ip.addEventListener('change', () => { const pp = persona(ip.value); if (pp && pp.telefono && !$('aTel').value) $('aTel').value = pp.telefono; ponerTipo(ED.t); });
   ponerTipo(v.tipo || 'DEBE');
   $('aGuardar').onclick = guardarAnotar;
   setTimeout(() => { const f = nombre ? (v.tipo === 'PAGO' ? $('aMonto') : $('aConcepto')) : $('aPersona'); if (f) f.focus(); }, 50);
@@ -305,11 +306,12 @@ async function guardarAnotar() {
         const io = $('aOtroNombre'); try { io.focus(); io.setSelectionRange(io.value.length, io.value.length); } catch (e) {}
         $('aAnotarAsi').onclick = () => { const nn = nombreCanon(io.value); if (nn.length < 2) { io.focus(); return; } $('aPersona').value = nn; ED.nuevoOk = clave(nn); $('aParecido').innerHTML = ''; guardarAnotar(); };
       };
+      $('aGuardar').parentElement.style.display = 'none';   // v3: sin botones repetidos mientras pregunta
       try { $('aParecido').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
       return;
     }
   }
-  $('aParecido').innerHTML = '';
+  $('aParecido').innerHTML = ''; $('aGuardar').parentElement.style.display = '';
   { const ex = persona(v.persona); v.persona = ex ? ex.nombre : nombreCanon(v.persona); }   // v3: una sola forma en la planilla
   const b = $('aGuardar'); b.disabled = true; b.textContent = '⏳ Guardando…';
   try {
